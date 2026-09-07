@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+
+data/pdfs/*
+data/processed/*
+reports/*
+
+.vscode/
+.idea/
+
+*.log
