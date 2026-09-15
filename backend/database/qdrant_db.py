@@ -172,3 +172,11 @@ class QdrantDatabase:
         )
 
         return result.count
+
+    def close(self):
+        """
+        Explicitly close the Qdrant client.
+        """
+        if self.client is not None:
+            self.client.close()
+            self.client = None

@@ -60,9 +60,11 @@ if __name__ == "__main__":
 
     indexer = QdrantIndexer()
 
-    indexer.index_document(
-        document
-    )
+    try:
+        indexer.index_document(document)
+
+    finally:
+        indexer.close()
 
     print(
         "\n================================"

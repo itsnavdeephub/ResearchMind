@@ -1,5 +1,8 @@
-from pathlib import Path
+import os
+import shutil
 import subprocess
+import sys
+from pathlib import Path
 
 
 class MinerUParser:
@@ -10,6 +13,37 @@ class MinerUParser:
             parents=True,
             exist_ok=True
         )
+
+    def _resolve_cli(self) -> str:
+        python_dir = Path(sys.executable).resolve().parent
+
+        for candidate in [
+            python_dir / "mineru.exe",
+            python_dir / "mineru",
+        ]:
+            if candidate.exists():
+                return str(candidate)
+
+        resolved = shutil.which("mineru")
+        if resolved:
+            return resolved
+
+        raise FileNotFoundError(
+            "MinerU CLI not found in the active Python environment. "
+            "Activate the project venv and install dependencies before running the pipeline."
+        )
+
+    @staticmethod
+    def _environment() -> dict:
+        env = os.environ.copy()
+        for key in [
+            "OPENBLAS_NUM_THREADS",
+            "OMP_NUM_THREADS",
+            "MKL_NUM_THREADS",
+            "NUMEXPR_NUM_THREADS",
+        ]:
+            env[key] = "1"
+        return env
 
     def parse(self, pdf_path: str) -> dict:
 
@@ -35,13 +69,15 @@ class MinerUParser:
         )
 
         command = [
-            "mineru",
+            self._resolve_cli(),
             "-p",
             str(pdf_path),
             "-o",
             str(paper_output),
             "-b",
-            "pipeline"
+            "pipeline",
+            "-m",
+            "txt",
         ]
 
         try:
@@ -49,7 +85,8 @@ class MinerUParser:
                 command,
                 capture_output=True,
                 text=True,
-                check=True
+                check=True,
+                env=self._environment(),
             )
 
         except subprocess.CalledProcessError as e:
@@ -59,7 +96,6 @@ class MinerUParser:
                 f"STDERR:\n{e.stderr}"
             )
 
-        # Find generated files
         markdown_files = list(
             paper_output.rglob("*.md")
         )
@@ -92,5 +128,6 @@ class MinerUParser:
             "image_files": [
                 str(p) for p in image_files
             ],
-            "stdout": result.stdout
+            "stdout": result.stdout,
+            "stderr": result.stderr
         }

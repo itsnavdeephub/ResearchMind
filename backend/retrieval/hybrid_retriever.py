@@ -1,245 +1,345 @@
-from pathlib import Path
+from collections import defaultdict
 
-from backend.retrieval.embeddings import BGEEmbedder
-from backend.database.qdrant_db import QdrantDatabase
 from backend.retrieval.bm25 import BM25Retriever
+from backend.database.qdrant_db import QdrantDatabase
+from backend.retrieval.embeddings import BGEEmbedder
 
 
 class HybridRetriever:
+    """
+    Hybrid dense + sparse retriever.
+
+    Retrieval pipeline:
+
+        Query
+          │
+          ├── BGE-M3 → Qdrant
+          │
+          └── BM25
+                 │
+                 ▼
+                RRF
+                 │
+                 ▼
+          Hybrid results
+
+    RRF combines rank positions rather than raw retrieval scores.
+    """
 
     def __init__(
         self,
-        embeddings_file: str
+        dense_top_k: int = 20,
+        bm25_top_k: int = 20,
+        rrf_k: int = 60,
     ):
+        self.dense_top_k = dense_top_k
+        self.bm25_top_k = bm25_top_k
+        self.rrf_k = rrf_k
 
-        print("Loading BGE-M3...")
-
+        print("\nLoading BGE-M3...")
         self.embedder = BGEEmbedder()
 
         print("Connecting to Qdrant...")
-
         self.qdrant = QdrantDatabase()
 
         print("Loading BM25...")
+        self.bm25 = BM25Retriever()
 
-        self.bm25 = BM25Retriever(
-            embeddings_file
-        )
-
-    # ---------------------------------
-    # Dense retrieval
-    # ---------------------------------
+    # ==========================================================
+    # DENSE RETRIEVAL
+    # ==========================================================
 
     def dense_search(
         self,
         query: str,
-        top_k: int = 10
+        top_k: int = None,
     ):
+        """
+        Search Qdrant using a BGE-M3 query embedding.
+        """
 
-        query_vector = (
-            self.embedder.encode_query(
-                query
-            )
+        if not query or not query.strip():
+            return []
+
+        if top_k is None:
+            top_k = self.dense_top_k
+
+        # --------------------------------------------------
+        # Encode query
+        # --------------------------------------------------
+
+        query_vector = self.embedder.encode_query(
+            query
         )
+
+        # --------------------------------------------------
+        # Search Qdrant
+        # --------------------------------------------------
 
         results = self.qdrant.search(
             query_vector=query_vector,
-            limit=top_k
+            limit=top_k,
         )
 
         return results
 
-    # ---------------------------------
-    # BM25 retrieval
-    # ---------------------------------
+    # ==========================================================
+    # BM25 RETRIEVAL
+    # ==========================================================
 
     def sparse_search(
         self,
         query: str,
-        top_k: int = 10
+        top_k: int = None,
     ):
+        """
+        Search the complete BM25 corpus.
+        """
+
+        if not query or not query.strip():
+            return []
+
+        if top_k is None:
+            top_k = self.bm25_top_k
 
         return self.bm25.search(
             query=query,
-            top_k=top_k
+            top_k=top_k,
         )
 
-    # ---------------------------------
-    # Reciprocal Rank Fusion
-    # ---------------------------------
+    # ==========================================================
+    # RRF
+    # ==========================================================
 
-    @staticmethod
     def reciprocal_rank_fusion(
+        self,
         dense_results,
         sparse_results,
-        k: int = 60
+        top_k: int = 10,
     ):
+        """
+        Combine dense and BM25 rankings using
+        Reciprocal Rank Fusion.
 
-        fused = {}
+        RRF score:
 
-        # -----------------------------
-        # Dense results
-        # -----------------------------
+            RRF(d) = Σ 1 / (k + rank)
+
+        where k is the RRF constant.
+
+        IMPORTANT:
+        Raw BGE and BM25 scores are NOT combined.
+        Only rank positions are used.
+        """
+
+        scores = defaultdict(float)
+        documents = {}
+
+        # --------------------------------------------------
+        # Dense ranking
+        # --------------------------------------------------
 
         for rank, result in enumerate(
             dense_results,
             start=1
         ):
 
-            payload = result.payload
-
-            chunk_id = payload.get(
-                "chunk_id"
+            chunk_id = self._get_chunk_id(
+                result
             )
 
             if not chunk_id:
                 continue
 
-            if chunk_id not in fused:
-
-                fused[chunk_id] = {
-
-                    "chunk_id":
-                        chunk_id,
-
-                    "payload":
-                        payload,
-
-                    "dense_rank":
-                        rank,
-
-                    "sparse_rank":
-                        None,
-
-                    "dense_score":
-                        float(
-                            result.score
-                        ),
-
-                    "sparse_score":
-                        0.0,
-
-                    "rrf_score":
-                        0.0
-                }
-
-            fused[chunk_id][
-                "rrf_score"
-            ] += 1 / (
-                k + rank
+            scores[chunk_id] += (
+                1.0 /
+                (self.rrf_k + rank)
             )
 
-        # -----------------------------
-        # Sparse / BM25 results
-        # -----------------------------
+            documents[chunk_id] = result
+
+        # --------------------------------------------------
+        # BM25 ranking
+        # --------------------------------------------------
 
         for rank, result in enumerate(
             sparse_results,
             start=1
         ):
 
-            chunk = result["chunk"]
-
-            chunk_id = chunk.get(
-                "chunk_id"
+            chunk_id = self._get_chunk_id(
+                result
             )
 
             if not chunk_id:
                 continue
 
-            if chunk_id not in fused:
-
-                fused[chunk_id] = {
-
-                    "chunk_id":
-                        chunk_id,
-
-                    "payload":
-                        chunk,
-
-                    "dense_rank":
-                        None,
-
-                    "sparse_rank":
-                        rank,
-
-                    "dense_score":
-                        0.0,
-
-                    "sparse_score":
-                        float(
-                            result["score"]
-                        ),
-
-                    "rrf_score":
-                        0.0
-                }
-
-            else:
-
-                fused[chunk_id][
-                    "sparse_rank"
-                ] = rank
-
-                fused[chunk_id][
-                    "sparse_score"
-                ] = float(
-                    result["score"]
-                )
-
-            fused[chunk_id][
-                "rrf_score"
-            ] += 1 / (
-                k + rank
+            scores[chunk_id] += (
+                1.0 /
+                (self.rrf_k + rank)
             )
 
-        # -----------------------------
-        # Sort by fused score
-        # -----------------------------
+            # Prefer the existing dense result if
+            # the chunk appeared in both systems.
+            if chunk_id not in documents:
+                documents[chunk_id] = result
 
-        ranked = sorted(
-            fused.values(),
-            key=lambda x: x[
-                "rrf_score"
+        # --------------------------------------------------
+        # Sort by RRF score
+        # --------------------------------------------------
+
+        ranked_chunk_ids = sorted(
+            scores.keys(),
+            key=lambda chunk_id: scores[
+                chunk_id
             ],
-            reverse=True
+            reverse=True,
         )
 
-        return ranked
+        # --------------------------------------------------
+        # Build final results
+        # --------------------------------------------------
 
-    # ---------------------------------
-    # Complete hybrid search
-    # ---------------------------------
+        final_results = []
+
+        for chunk_id in ranked_chunk_ids[:top_k]:
+
+            result = dict(
+                documents[chunk_id]
+            )
+
+            result["chunk_id"] = chunk_id
+
+            result["rrf_score"] = float(
+                scores[chunk_id]
+            )
+
+            final_results.append(
+                result
+            )
+
+        return final_results
+
+    # ==========================================================
+    # COMPLETE HYBRID SEARCH
+    # ==========================================================
 
     def search(
         self,
         query: str,
-        dense_top_k: int = 10,
-        sparse_top_k: int = 10,
-        final_top_k: int = 5
+        top_k: int = 10,
     ):
+        """
+        Execute:
 
-        dense_results = (
-            self.dense_search(
-                query=query,
-                top_k=dense_top_k
-            )
+            BGE-M3
+              +
+            BM25
+              ↓
+            RRF
+
+        Returns hybrid-ranked chunks.
+        """
+
+        if not query or not query.strip():
+            return []
+
+        print(
+            f"\nHybrid search: {query}"
         )
 
-        sparse_results = (
-            self.sparse_search(
-                query=query,
-                top_k=sparse_top_k
-            )
+        # --------------------------------------------------
+        # Dense
+        # --------------------------------------------------
+
+        dense_results = self.dense_search(
+            query=query,
+            top_k=self.dense_top_k,
         )
 
-        fused_results = (
+        print(
+            "Dense results:",
+            len(dense_results)
+        )
+
+        # --------------------------------------------------
+        # BM25
+        # --------------------------------------------------
+
+        sparse_results = self.sparse_search(
+            query=query,
+            top_k=self.bm25_top_k,
+        )
+
+        print(
+            "BM25 results:",
+            len(sparse_results)
+        )
+
+        # --------------------------------------------------
+        # RRF
+        # --------------------------------------------------
+
+        hybrid_results = (
             self.reciprocal_rank_fusion(
-                dense_results,
-                sparse_results
+                dense_results=dense_results,
+                sparse_results=sparse_results,
+                top_k=top_k,
             )
         )
 
-        return fused_results[
-            :final_top_k
-        ]
+        print(
+            "RRF results:",
+            len(hybrid_results)
+        )
+
+        return hybrid_results
+
+    # ==========================================================
+    # HELPERS
+    # ==========================================================
+
+    @staticmethod
+    def _get_chunk_id(result):
+        """
+        Extract the canonical chunk_id from different
+        result formats.
+        """
+
+        if not isinstance(result, dict):
+            return None
+
+        # Normal dictionary result.
+        chunk_id = result.get(
+            "chunk_id"
+        )
+
+        if chunk_id:
+            return chunk_id
+
+        # Some Qdrant wrappers may expose payload.
+        payload = result.get(
+            "payload"
+        )
+
+        if isinstance(payload, dict):
+            return payload.get(
+                "chunk_id"
+            )
+
+        return None
+
+    # ==========================================================
+    # CLOSE
+    # ==========================================================
+
+    def close(self):
+        """
+        Explicitly release Qdrant resources.
+        """
+
+        if hasattr(
+            self.qdrant,
+            "close"
+        ):
+            self.qdrant.close()

@@ -1,10 +1,26 @@
 fastapi
 uvicorn[standard]
 python-multipart
+pydantic
 pydantic-settings
 python-dotenv
+
+requests
+pymupdf
+
 mineru
-BGE-M3
+
+torch
+transformers
+sentence-transformers
+rank-bm25
+
+qdrant-client
+neo4j
+
+langgraph
+langchain
+langchain-core
 
 Step 4A: MinerU installation + one PDF test ← we are here
 

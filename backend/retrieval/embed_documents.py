@@ -4,315 +4,287 @@ from pathlib import Path
 from backend.retrieval.embeddings import BGEEmbedder
 
 
-PROCESSED_DIR = Path(
-    "data/processed"
-)
+class DocumentEmbedder:
+    """
+    Generate BGE-M3 embeddings for an already processed document.
 
+    IMPORTANT:
+    This class does NOT create or renumber chunk identities.
 
-def load_document(
-    document_id: str
-) -> dict:
+    Canonical chunk_id and chunk_number values must come from
+    the ingestion pipeline.
+    """
 
-    document_path = (
-        PROCESSED_DIR /
-        f"{document_id}.json"
-    )
+    def __init__(self):
+        print("\nLoading BGE-M3...")
+        self.embedder = BGEEmbedder()
 
-    if not document_path.exists():
+    def embed_document(self, document: dict):
+        """
+        Generate embeddings for all chunks in a document.
 
-        raise FileNotFoundError(
-            f"Document not found:\n"
-            f"{document_path}"
-        )
+        Returns a list containing the original chunk metadata
+        plus the generated embedding.
+        """
 
-    with open(
-        document_path,
-        "r",
-        encoding="utf-8"
-    ) as file:
+        # --------------------------------------------------
+        # Validate document
+        # --------------------------------------------------
 
-        return json.load(file)
+        document_id = document.get("document_id")
 
-
-def create_embeddings(
-    document_id: str
-) -> list[dict]:
-
-    # -----------------------------
-    # Load document
-    # -----------------------------
-
-    document = load_document(
-        document_id
-    )
-
-    chunks = document.get(
-        "chunks",
-        []
-    )
-
-    if not chunks:
-
-        raise ValueError(
-            "No chunks found in document."
-        )
-
-    print(
-        f"Found {len(chunks)} chunks."
-    )
-
-    # -----------------------------
-    # Extract text
-    # -----------------------------
-
-    valid_chunks = []
-
-    for chunk in chunks:
-
-        text = chunk.get(
-            "text",
-            ""
-        ).strip()
-
-        if text:
-
-            valid_chunks.append(
-                chunk
+        if not document_id:
+            raise ValueError(
+                "Document is missing required 'document_id'."
             )
 
-    if not valid_chunks:
+        chunks = document.get("chunks", [])
 
-        raise ValueError(
-            "No valid chunk text found."
+        if not chunks:
+            raise ValueError(
+                "Document contains no chunks."
+            )
+
+        # --------------------------------------------------
+        # Validate canonical chunk identity
+        # --------------------------------------------------
+
+        chunk_ids = []
+        chunk_numbers = []
+
+        for index, chunk in enumerate(chunks):
+
+            if not isinstance(chunk, dict):
+                raise ValueError(
+                    f"Chunk at index {index} is not a dictionary."
+                )
+
+            chunk_id = chunk.get("chunk_id")
+
+            if not chunk_id:
+                raise ValueError(
+                    f"Chunk at index {index} is missing "
+                    "'chunk_id'."
+                )
+
+            chunk_number = chunk.get("chunk_number")
+
+            if chunk_number is None:
+                raise ValueError(
+                    f"Chunk '{chunk_id}' is missing "
+                    "'chunk_number'."
+                )
+
+            text = chunk.get("text")
+
+            if not text or not isinstance(text, str):
+                raise ValueError(
+                    f"Chunk '{chunk_id}' contains empty "
+                    "or invalid text."
+                )
+
+            chunk_ids.append(chunk_id)
+            chunk_numbers.append(chunk_number)
+
+        # --------------------------------------------------
+        # Check duplicate IDs
+        # --------------------------------------------------
+
+        if len(chunk_ids) != len(set(chunk_ids)):
+            raise ValueError(
+                "Duplicate chunk_id values detected."
+            )
+
+        # --------------------------------------------------
+        # Check duplicate numbers
+        # --------------------------------------------------
+
+        if len(chunk_numbers) != len(set(chunk_numbers)):
+            raise ValueError(
+                "Duplicate chunk_number values detected."
+            )
+
+        # --------------------------------------------------
+        # Verify canonical chunk ID format
+        # --------------------------------------------------
+
+        for chunk in chunks:
+
+            expected_chunk_id = (
+                f"{document_id}_chunk_{chunk['chunk_number']}"
+            )
+
+            if chunk["chunk_id"] != expected_chunk_id:
+                raise ValueError(
+                    f"Invalid chunk_id "
+                    f"'{chunk['chunk_id']}'. "
+                    f"Expected '{expected_chunk_id}'."
+                )
+
+        # --------------------------------------------------
+        # Extract text
+        # --------------------------------------------------
+
+        texts = [
+            chunk["text"]
+            for chunk in chunks
+        ]
+
+        print(
+            f"\nEmbedding {len(texts)} chunks..."
         )
 
-    print(
-        f"Valid chunks: "
-        f"{len(valid_chunks)}"
-    )
+        # --------------------------------------------------
+        # Generate BGE-M3 embeddings
+        # --------------------------------------------------
 
-    # -----------------------------
-    # Prepare texts
-    # -----------------------------
-
-    texts = [
-        chunk["text"].strip()
-        for chunk in valid_chunks
-    ]
-
-    # -----------------------------
-    # Load BGE-M3
-    # -----------------------------
-
-    print(
-        "\nLoading BGE-M3..."
-    )
-
-    embedder = BGEEmbedder()
-
-    # -----------------------------
-    # Generate embeddings
-    # -----------------------------
-
-    print(
-        "\nGenerating embeddings..."
-    )
-
-    embeddings = (
-        embedder.encode_documents(
+        embeddings = self.embedder.encode_documents(
             texts
         )
-    )
 
-    # -----------------------------
-    # Create embedded chunks
-    # -----------------------------
+        # --------------------------------------------------
+        # Validate embedding count
+        # --------------------------------------------------
 
-    embedded_chunks = []
+        if len(embeddings) != len(chunks):
+            raise RuntimeError(
+                "Embedding count does not match chunk count. "
+                f"Chunks: {len(chunks)}, "
+                f"Embeddings: {len(embeddings)}"
+            )
 
-    for index, (
-        chunk,
-        embedding
-    ) in enumerate(
-        zip(
-            valid_chunks,
+        # --------------------------------------------------
+        # Build embedded chunks
+        # --------------------------------------------------
+
+        embedded_chunks = []
+
+        for chunk, embedding in zip(
+            chunks,
             embeddings
-        )
-    ):
+        ):
 
-        # IMPORTANT:
-        # Use the actual list index
-        # instead of chunk["chunk_number"]
+            # IMPORTANT:
+            # We preserve the original chunk object.
+            # We do NOT renumber it.
 
-        chunk_number = index
+            embedded_chunk = dict(chunk)
 
-        chunk_id = (
-            f"{document_id}_"
-            f"chunk_{chunk_number}"
-        )
+            embedded_chunk["embedding"] = embedding
 
-        embedded_chunk = {
+            # Explicitly preserve canonical identity.
 
-            "document_id":
-                document[
-                    "document_id"
-                ],
-
-            "filename":
-                document.get(
-                    "filename"
-                ),
-
-            "title":
-                document.get(
-                    "title"
-                ),
-
-            "doi":
-                document.get(
-                    "doi"
-                ),
-
-            "publication_year":
-                document.get(
-                    "publication_year"
-                ),
-
-            "chunk_id":
-                chunk_id,
-
-            "section":
-                chunk.get(
-                    "section"
-                ),
-
-            "section_level":
-                chunk.get(
-                    "section_level"
-                ),
-
-            "chunk_number":
-                chunk_number,
-
-            "text":
-                chunk["text"].strip(),
-
-            "embedding":
-                embedding
-        }
-
-        embedded_chunks.append(
-            embedded_chunk
-        )
-
-    return embedded_chunks
-
-
-def save_embeddings(
-    document_id: str,
-    embedded_chunks: list[dict]
-):
-
-    output_dir = Path(
-        "data/embeddings"
-    )
-
-    output_dir.mkdir(
-        parents=True,
-        exist_ok=True
-    )
-
-    output_file = (
-        output_dir /
-        f"{document_id}_embeddings.json"
-    )
-
-    with open(
-        output_file,
-        "w",
-        encoding="utf-8"
-    ) as file:
-
-        json.dump(
-            embedded_chunks,
-            file,
-            ensure_ascii=False,
-            indent=2
-        )
-
-    return output_file
-
-
-if __name__ == "__main__":
-
-    DOCUMENT_ID = (
-        "b9740e63-392c-490a-9498-6e9ece9144d4"
-    )
-
-    print(
-        "\n================================"
-    )
-
-    print(
-        "   ResearchMind - BGE-M3"
-    )
-
-    print(
-        "================================\n"
-    )
-
-    embedded_chunks = (
-        create_embeddings(
-            DOCUMENT_ID
-        )
-    )
-
-    print(
-        "\n========== RESULT =========="
-    )
-
-    print(
-        "Chunks embedded:",
-        len(embedded_chunks)
-    )
-
-    if embedded_chunks:
-
-        print(
-            "Embedding dimension:",
-            len(
-                embedded_chunks[0][
-                    "embedding"
-                ]
-            )
-        )
-
-        print(
-            "First chunk ID:",
-            embedded_chunks[0][
-                "chunk_id"
-            ]
-        )
-
-        print(
-            "Last chunk ID:",
-            embedded_chunks[-1][
-                "chunk_id"]
+            embedded_chunk["document_id"] = (
+                document_id
             )
 
-    output_file = save_embeddings(
-        DOCUMENT_ID,
-        embedded_chunks
-    )
+            embedded_chunk["chunk_id"] = (
+                chunk["chunk_id"]
+            )
 
-    print(
-        "\nEmbeddings saved to:"
-    )
+            embedded_chunk["chunk_number"] = (
+                chunk["chunk_number"]
+            )
 
-    print(
+            embedded_chunks.append(
+                embedded_chunk
+            )
+
+        print(
+            f"Generated {len(embedded_chunks)} "
+            "embedded chunks."
+        )
+
+        return embedded_chunks
+
+    def save_embeddings(
+        self,
+        embedded_chunks,
         output_file
-    )
+    ):
+        """
+        Save embedded chunks to JSON.
 
-    print(
-        "\nStep 5 embedding complete."
-    )
+        The canonical chunk_id and chunk_number are
+        preserved exactly as generated by ingestion.
+        """
+
+        if not embedded_chunks:
+            raise ValueError(
+                "No embedded chunks to save."
+            )
+
+        output_path = Path(output_file)
+
+        output_path.parent.mkdir(
+            parents=True,
+            exist_ok=True
+        )
+
+        # --------------------------------------------------
+        # Validate before writing
+        # --------------------------------------------------
+
+        for index, chunk in enumerate(
+            embedded_chunks
+        ):
+
+            if not chunk.get("document_id"):
+                raise ValueError(
+                    f"Embedded chunk {index} is missing "
+                    "'document_id'."
+                )
+
+            if not chunk.get("chunk_id"):
+                raise ValueError(
+                    f"Embedded chunk {index} is missing "
+                    "'chunk_id'."
+                )
+
+            if chunk.get("chunk_number") is None:
+                raise ValueError(
+                    f"Embedded chunk {index} is missing "
+                    "'chunk_number'."
+                )
+
+        # --------------------------------------------------
+        # Write JSON
+        # --------------------------------------------------
+
+        with output_path.open(
+            "w",
+            encoding="utf-8"
+        ) as file:
+
+            json.dump(
+                embedded_chunks,
+                file,
+                ensure_ascii=False,
+                indent=2
+            )
+
+        print(
+            f"\nEmbeddings saved to:"
+            f"\n{output_path}"
+        )
+
+    def embed_and_save(
+        self,
+        document: dict,
+        output_file
+    ):
+        """
+        Convenience method:
+        document -> BGE-M3 -> JSON
+        """
+
+        embedded_chunks = self.embed_document(
+            document
+        )
+
+        self.save_embeddings(
+            embedded_chunks,
+            output_file
+        )
+
+        return embedded_chunks

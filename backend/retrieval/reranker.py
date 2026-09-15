@@ -2,27 +2,42 @@ import torch
 
 from transformers import (
     AutoTokenizer,
-    AutoModelForSequenceClassification
+    AutoModelForSequenceClassification,
 )
 
 
 class BGEReranker:
+    """
+    BGE cross-encoder reranker.
+
+    The reranker does NOT perform retrieval.
+
+    It receives a relatively small candidate set from the
+    hybrid retriever and scores:
+
+        query <-> candidate text
+
+    using:
+
+        BAAI/bge-reranker-v2-m3
+    """
 
     MODEL_NAME = (
         "BAAI/bge-reranker-v2-m3"
     )
 
     def __init__(
-        self,
-        device=None
+            self,
+            device=None,
+            batch_size=4,
+            max_length=512,
     ):
 
-        # -----------------------------
-        # Select device
-        # -----------------------------
+        # --------------------------------------------------
+        # Device
+        # --------------------------------------------------
 
         if device is None:
-
             device = (
                 "cuda"
                 if torch.cuda.is_available()
@@ -30,15 +45,17 @@ class BGEReranker:
             )
 
         self.device = device
+        self.batch_size = batch_size
+        self.max_length = max_length
 
         print(
             f"Loading reranker on "
             f"{self.device}..."
         )
 
-        # -----------------------------
+        # --------------------------------------------------
         # Tokenizer
-        # -----------------------------
+        # --------------------------------------------------
 
         self.tokenizer = (
             AutoTokenizer.from_pretrained(
@@ -46,9 +63,9 @@ class BGEReranker:
             )
         )
 
-        # -----------------------------
+        # --------------------------------------------------
         # Model
-        # -----------------------------
+        # --------------------------------------------------
 
         self.model = (
             AutoModelForSequenceClassification
@@ -67,25 +84,49 @@ class BGEReranker:
             "BGE reranker loaded."
         )
 
-    # ---------------------------------
-    # Score query-document pairs
-    # ---------------------------------
+    # ==========================================================
+    # SCORE QUERY-DOCUMENT PAIRS
+    # ==========================================================
 
     def score_pairs(
-        self,
-        query: str,
-        documents: list[str],
-        batch_size: int = 4
+            self,
+            query: str,
+            documents: list[str],
+            batch_size=None,
     ):
+        """
+        Score query-document pairs.
+
+        Returns one reranker score for every document.
+        """
+
+        if not query or not query.strip():
+            raise ValueError(
+                "Query cannot be empty."
+            )
+
+        if not documents:
+            return []
+
+        if batch_size is None:
+            batch_size = self.batch_size
+
+        if batch_size <= 0:
+            raise ValueError(
+                "batch_size must be greater than zero."
+            )
 
         scores = []
 
-        for start in range(
-            0,
-            len(documents),
-            batch_size
-        ):
+        # --------------------------------------------------
+        # Process in batches
+        # --------------------------------------------------
 
+        for start in range(
+                0,
+                len(documents),
+                batch_size,
+        ):
             batch_documents = documents[
                 start:start + batch_size
             ]
@@ -95,24 +136,33 @@ class BGEReranker:
                 for _ in batch_documents
             ]
 
+            # --------------------------------------------------
+            # Tokenize query-document pairs
+            # --------------------------------------------------
+
             inputs = self.tokenizer(
                 queries,
                 batch_documents,
                 padding=True,
                 truncation=True,
-                max_length=512,
-                return_tensors="pt"
+                max_length=self.max_length,
+                return_tensors="pt",
             )
 
+            # --------------------------------------------------
+            # Move tensors to device
+            # --------------------------------------------------
+
             inputs = {
-                key: value.to(
-                    self.device
-                )
+                key: value.to(self.device)
                 for key, value in inputs.items()
             }
 
-            with torch.no_grad():
+            # --------------------------------------------------
+            # Inference
+            # --------------------------------------------------
 
+            with torch.no_grad():
                 outputs = self.model(
                     **inputs
                 )
@@ -129,48 +179,193 @@ class BGEReranker:
                 batch_scores
             )
 
-        return scores
+        # --------------------------------------------------
+        # Safety check
+        # --------------------------------------------------
 
-    # ---------------------------------
-    # Rerank candidates
-    # ---------------------------------
-
-    def rerank(
-        self,
-        query: str,
-        candidates: list[dict],
-        top_k: int = 5
-    ):
-
-        if not candidates:
-
-            return []
-
-        documents = [
-
-            candidate[
-                "payload"
-            ].get(
-                "text",
-                ""
+        if len(scores) != len(documents):
+            raise RuntimeError(
+                "Reranker score count does not match "
+                "document count. "
+                f"Documents: {len(documents)}, "
+                f"Scores: {len(scores)}"
             )
 
-            for candidate in candidates
+        return scores
 
-        ]
+    # ==========================================================
+    # EXTRACT TEXT
+    # ==========================================================
+
+    @staticmethod
+    def _get_text(candidate: dict) -> str:
+        """
+        Extract candidate text while supporting both:
+
+            {"text": "..."}
+
+        and Qdrant-style:
+
+            {"payload": {"text": "..."}}
+        """
+
+        if not isinstance(candidate, dict):
+            return ""
+
+        # --------------------------------------------------
+        # Canonical ResearchMind format
+        # --------------------------------------------------
+
+        text = candidate.get(
+            "text"
+        )
+
+        if isinstance(text, str):
+            return text
+
+        # --------------------------------------------------
+        # Qdrant payload format
+        # --------------------------------------------------
+
+        payload = candidate.get(
+            "payload"
+        )
+
+        if isinstance(payload, dict):
+
+            text = payload.get(
+                "text"
+            )
+
+            if isinstance(text, str):
+                return text
+
+        return ""
+
+    # ==========================================================
+    # EXTRACT CHUNK ID
+    # ==========================================================
+
+    @staticmethod
+    def _get_chunk_id(candidate: dict):
+        """
+        Extract canonical chunk_id from either the normal
+        ResearchMind result or a Qdrant payload.
+        """
+
+        if not isinstance(candidate, dict):
+            return None
+
+        chunk_id = candidate.get(
+            "chunk_id"
+        )
+
+        if chunk_id:
+            return chunk_id
+
+        payload = candidate.get(
+            "payload"
+        )
+
+        if isinstance(payload, dict):
+            return payload.get(
+                "chunk_id"
+            )
+
+        return None
+
+    # ==========================================================
+    # RERANK
+    # ==========================================================
+
+    def rerank(
+            self,
+            query: str,
+            candidates: list[dict],
+            top_k: int = 5,
+    ):
+        """
+        Rerank hybrid retrieval candidates.
+
+        Input:
+
+            candidates
+                ↓
+            RRF-ranked chunks
+
+        Output:
+
+            BGE-reranked chunks
+        """
+
+        if not query or not query.strip():
+            return []
+
+        if not candidates:
+            return []
+
+        if top_k <= 0:
+            return []
+
+        # --------------------------------------------------
+        # Extract candidate texts
+        # --------------------------------------------------
+
+        valid_candidates = []
+        documents = []
+
+        for candidate in candidates:
+
+            text = self._get_text(
+                candidate
+            )
+
+            if not text:
+                continue
+
+            chunk_id = self._get_chunk_id(
+                candidate
+            )
+
+            if not chunk_id:
+                continue
+
+            valid_candidates.append(
+                candidate
+            )
+
+            documents.append(
+                text
+            )
+
+        if not valid_candidates:
+            return []
+
+        # --------------------------------------------------
+        # Score candidates
+        # --------------------------------------------------
 
         scores = self.score_pairs(
             query=query,
-            documents=documents
+            documents=documents,
         )
+
+        if len(scores) != len(valid_candidates):
+            raise RuntimeError(
+                "Number of reranker scores does not "
+                "match number of valid candidates."
+            )
+
+        # --------------------------------------------------
+        # Attach reranker score
+        # --------------------------------------------------
 
         reranked = []
 
         for candidate, score in zip(
-            candidates,
-            scores
+                valid_candidates,
+                scores,
         ):
-
             item = dict(
                 candidate
             )
@@ -183,12 +378,41 @@ class BGEReranker:
                 item
             )
 
+        # --------------------------------------------------
+        # Sort by reranker score
+        # --------------------------------------------------
+
         reranked.sort(
-            key=lambda x:
-                x["reranker_score"],
-            reverse=True
+            key=lambda item:
+            item["reranker_score"],
+            reverse=True,
         )
 
-        return reranked[
-            :top_k
-        ]
+        return reranked[:top_k]
+
+    # ==========================================================
+    # CLOSE
+    # ==========================================================
+
+    def close(self):
+        """
+        Release model resources where possible.
+        """
+
+        if hasattr(
+                self,
+                "model"
+        ):
+            del self.model
+
+        if hasattr(
+                self,
+                "tokenizer"
+        ):
+            del self.tokenizer
+
+        if (
+                self.device == "cuda"
+                and torch.cuda.is_available()
+        ):
+            torch.cuda.empty_cache()
