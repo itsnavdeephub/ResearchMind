@@ -1,162 +1,66 @@
+
 import re
-from typing import Optional
 
 
-def normalize_doi(doi: Optional[str]) -> Optional[str]:
-    """
-    Normalize a DOI into a canonical form.
+class PaperIdentity:
 
-    Examples:
-        10.1234/ABC.DEF
-        https://doi.org/10.1234/ABC.DEF
-        http://dx.doi.org/10.1234/ABC.DEF
+    @staticmethod
+    def normalize_doi(doi):
+        if not doi:
+            return None
 
-    All become:
-        10.1234/abc.def
-    """
+        doi = doi.strip().lower()
+        doi = doi.replace("https://doi.org/", "")
+        doi = doi.replace("http://doi.org/", "")
+        doi = doi.replace("doi:", "")
 
-    if not doi:
-        return None
+        return doi.strip().rstrip(".,;")
 
-    doi = str(doi).strip()
+    @staticmethod
+    def normalize_arxiv_id(arxiv_id):
+        if not arxiv_id:
+            return None
 
-    if not doi:
-        return None
+        arxiv_id = arxiv_id.strip()
 
-    # Remove common DOI URL prefixes
-    doi = re.sub(
-        r"^https?://(dx\.)?doi\.org/",
-        "",
-        doi,
-        flags=re.IGNORECASE,
-    )
+        arxiv_id = re.sub(
+            r"^https?://arxiv.org/(abs|pdf)/",
+            "",
+            arxiv_id
+        )
 
-    # Remove optional "doi:" prefix
-    doi = re.sub(
-        r"^doi:\s*",
-        "",
-        doi,
-        flags=re.IGNORECASE,
-    )
+        arxiv_id = arxiv_id.replace(".pdf", "")
 
-    # Remove surrounding whitespace
-    doi = doi.strip()
+        return arxiv_id
 
-    # Remove trailing punctuation commonly introduced by citations
-    doi = doi.rstrip(".,;")
+    @staticmethod
+    def normalize_title(title):
+        if not title:
+            return ""
 
-    if not doi:
-        return None
+        title = title.lower()
+        title = re.sub(r"[^a-z0-9\s]", " ", title)
+        title = re.sub(r"\s+", " ", title)
 
-    return doi.lower()
+        return title.strip()
 
+    @classmethod
+    def get_identity(cls, paper):
+        doi = cls.normalize_doi(paper.get("doi"))
+        if doi:
+            return "doi", doi
 
-def normalize_arxiv_id(arxiv_id: Optional[str]) -> Optional[str]:
-    """
-    Normalize an arXiv identifier.
-    """
+        arxiv_id = cls.normalize_arxiv_id(
+            paper.get("arxiv_id")
+        )
+        if arxiv_id:
+            return "arxiv", arxiv_id
 
-    if not arxiv_id:
-        return None
+        openalex_id = paper.get("openalex_id")
+        if openalex_id:
+            return "openalex", openalex_id
 
-    arxiv_id = str(arxiv_id).strip()
+        title = cls.normalize_title(paper.get("title"))
+        year = paper.get("publication_year")
 
-    if not arxiv_id:
-        return None
-
-    arxiv_id = re.sub(
-        r"^https?://arxiv\.org/abs/",
-        "",
-        arxiv_id,
-        flags=re.IGNORECASE,
-    )
-
-    arxiv_id = re.sub(
-        r"^arxiv:\s*",
-        "",
-        arxiv_id,
-        flags=re.IGNORECASE,
-    )
-
-    return arxiv_id.strip().lower()
-
-
-def normalize_openalex_id(openalex_id: Optional[str]) -> Optional[str]:
-    """
-    Normalize an OpenAlex work identifier.
-    """
-
-    if not openalex_id:
-        return None
-
-    openalex_id = str(openalex_id).strip()
-
-    if not openalex_id:
-        return None
-
-    # Accept either:
-    # https://openalex.org/W123456789
-    # openalex:W123456789
-    # W123456789
-
-    openalex_id = re.sub(
-        r"^https?://openalex\.org/",
-        "",
-        openalex_id,
-        flags=re.IGNORECASE,
-    )
-
-    openalex_id = re.sub(
-        r"^openalex:\s*",
-        "",
-        openalex_id,
-        flags=re.IGNORECASE,
-    )
-
-    return openalex_id.strip().upper()
-
-
-def normalize_title(title: Optional[str]) -> str:
-    """
-    Normalize a paper title for deduplication/comparison.
-    """
-
-    if not title:
-        return ""
-
-    title = str(title).strip().lower()
-
-    # Collapse whitespace
-    title = re.sub(r"\s+", " ", title)
-
-    # Remove common punctuation
-    title = re.sub(r"[^\w\s]", "", title)
-
-    return title.strip()
-
-
-def get_identity_key(
-    doi: Optional[str] = None,
-    openalex_id: Optional[str] = None,
-    arxiv_id: Optional[str] = None,
-) -> Optional[str]:
-    """
-    Return the strongest available stable paper identity.
-
-    Priority:
-        DOI > OpenAlex ID > arXiv ID
-    """
-
-    normalized_doi = normalize_doi(doi)
-    if normalized_doi:
-        return f"doi:{normalized_doi}"
-
-    normalized_openalex = normalize_openalex_id(openalex_id)
-    if normalized_openalex:
-        return f"openalex:{normalized_openalex}"
-
-    normalized_arxiv = normalize_arxiv_id(arxiv_id)
-    if normalized_arxiv:
-        return f"arxiv:{normalized_arxiv}"
-
-    return None
+        return "title", f"{title}:{year}"

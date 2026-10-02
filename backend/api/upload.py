@@ -1,79 +1,97 @@
-from pathlib import Path
 
-from fastapi import (
-    APIRouter,
-    UploadFile,
-    File,
-    HTTPException,
-)
+from pathlib import Path
+from uuid import uuid4
+
+from fastapi import APIRouter, UploadFile, File, HTTPException
+from starlette.concurrency import run_in_threadpool
 
 from backend.ingestion.service import process_pdf
-from backend.workflow.graph import ResearchPipeline
 
-
-router = APIRouter(
-    prefix="/api",
-    tags=["Documents"],
-)
-
+router = APIRouter(prefix="/api", tags=["Documents"])
 
 UPLOAD_DIR = Path("data/pdfs")
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
-pipeline = ResearchPipeline()
+MAX_FILE_SIZE = 50 * 1024 * 1024  # 50 MB
+CHUNK_SIZE = 1024 * 1024  # 1 MB
 
 
 @router.post("/upload")
-async def upload_pdf(
-    file: UploadFile = File(...),
-):
-
+async def upload_pdf(file: UploadFile = File(...)):
     if not file.filename:
         raise HTTPException(
             status_code=400,
-            detail="No filename provided.",
+            detail="No filename provided."
         )
 
-    if not file.filename.lower().endswith(".pdf"):
+    if Path(file.filename).suffix.lower() != ".pdf":
         raise HTTPException(
             status_code=400,
-            detail="Only PDF files are supported.",
+            detail="Only PDF files are supported."
         )
 
-    file_path = UPLOAD_DIR / file.filename
+    # Generate a server-side filename to avoid path traversal
+    # and accidental overwriting of another upload.
+    safe_filename = f"{uuid4().hex}.pdf"
+    file_path = UPLOAD_DIR / safe_filename
+
+    total_size = 0
+    header = b""
 
     try:
-        contents = await file.read()
-        with open(file_path, "wb") as buffer:
-            buffer.write(contents)
-    except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Failed to save PDF: {str(e)}",
+        with file_path.open("wb") as output:
+            while True:
+                chunk = await file.read(CHUNK_SIZE)
+                if not chunk:
+                    break
+
+                total_size += len(chunk)
+
+                if total_size > MAX_FILE_SIZE:
+                    raise HTTPException(
+                        status_code=413,
+                        detail="PDF exceeds the 50 MB limit."
+                    )
+
+                if len(header) < 5:
+                    header += chunk[:5 - len(header)]
+
+                output.write(chunk)
+
+        if header != b"%PDF-":
+            raise HTTPException(
+                status_code=400,
+                detail="Uploaded file does not have a valid PDF header."
+            )
+
+        # MinerU is a blocking subprocess; avoid blocking
+        # the FastAPI event loop.
+        result = await run_in_threadpool(
+            process_pdf,
+            str(file_path)
         )
-
-    try:
-        parse_result = process_pdf(str(file_path))
-        index_result = pipeline.index_document(str(file_path))
-
-        markdown_files = parse_result.get("markdown_files", [])
-        markdown_file = markdown_files[0] if markdown_files else None
 
         return {
             "status": "success",
             "filename": file.filename,
-            "message": "PDF parsed and indexed successfully.",
+            "stored_filename": safe_filename,
+            "message": "PDF parsed successfully.",
             "parser": "MinerU",
-            "output_directory": parse_result.get("output_directory"),
-            "markdown_file": markdown_file,
-            "markdown_files": markdown_files,
-            "json_files": parse_result.get("json_files", []),
-            "document_id": index_result["document"].get("document_id"),
-            "indexed_chunks": index_result.get("indexed_chunks"),
-            "embeddings_file": index_result.get("embeddings_file"),
+            "output_directory": result["output_directory"],
+            "markdown_file": result["markdown_file"],
+            "json_files": result["json_files"]
         }
-    except Exception as e:
+
+    except HTTPException:
+        file_path.unlink(missing_ok=True)
+        raise
+
+    except Exception as exc:
+        file_path.unlink(missing_ok=True)
         raise HTTPException(
             status_code=500,
-            detail=f"PDF processing pipeline failed: {str(e)}",
-        )
+            detail=f"PDF processing failed: {exc}"
+        ) from exc
+
+    finally:
+        await file.close()
