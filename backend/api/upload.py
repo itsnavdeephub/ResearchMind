@@ -71,6 +71,13 @@ async def upload_pdf(file: UploadFile = File(...)):
             str(file_path)
         )
 
+        markdown_files = result["markdown_files"]
+
+        if not markdown_files:
+            raise RuntimeError(
+                "MinerU completed but did not generate any Markdown files."
+            )
+
         return {
             "status": "success",
             "filename": file.filename,
@@ -78,8 +85,10 @@ async def upload_pdf(file: UploadFile = File(...)):
             "message": "PDF parsed successfully.",
             "parser": "MinerU",
             "output_directory": result["output_directory"],
-            "markdown_file": result["markdown_file"],
-            "json_files": result["json_files"]
+            "markdown_file": markdown_files[0],
+            "markdown_files": markdown_files,
+            "json_files": result["json_files"],
+            "image_files": result["image_files"]
         }
 
     except HTTPException:

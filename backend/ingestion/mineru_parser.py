@@ -3,6 +3,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+import time
 
 
 class MinerUParser:
@@ -80,21 +81,43 @@ class MinerUParser:
             "txt",
         ]
 
+        start_time = time.perf_counter()
+
         try:
+
             result = subprocess.run(
+
                 command,
+
                 capture_output=True,
+
                 text=True,
+
                 check=True,
+
                 env=self._environment(),
+
             )
 
         except subprocess.CalledProcessError as e:
+
+            elapsed_time = time.perf_counter() - start_time
+
+            print(f"MinerU failed after {elapsed_time:.2f} seconds")
+
             raise RuntimeError(
+
                 "MinerU parsing failed.\n"
+
                 f"STDOUT:\n{e.stdout}\n"
+
                 f"STDERR:\n{e.stderr}"
-            )
+
+            ) from e
+
+        elapsed_time = time.perf_counter() - start_time
+
+        print(f"MinerU processing completed in {elapsed_time:.2f} seconds")
 
         markdown_files = list(
             paper_output.rglob("*.md")
