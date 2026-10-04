@@ -1,18 +1,20 @@
+from pathlib import Path
+
+from backend.database.qdrant_db import QdrantDatabase
 from backend.external.discovery import (
     PaperDiscovery
 )
-
 from backend.external.paper_registry import (
     PaperRegistry
 )
-
 from backend.external.pdf_downloader import (
     PDFDownloader
 )
-
+from backend.graph.ingest_graph import PaperGraphIngestor
 from backend.ingestion.pipeline import (
     process_document
 )
+from backend.retrieval.embed_documents import DocumentEmbedder
 
 
 class AutomaticIngestion:
@@ -31,173 +33,136 @@ class AutomaticIngestion:
             PDFDownloader()
         )
 
-    def run(
-        self,
-        query: str,
-        max_results: int = 10
-    ):
+        self.embedder = None
+        self.qdrant = QdrantDatabase()
 
-        print(
-            "\n================================"
+    def run(self, query: str, max_results: int = 10):
+        print("\n================================")
+        print("      AUTOMATIC INGESTION")
+        print("================================")
+
+        papers = self.discovery.search(
+            query=query,
+            per_query=max_results
         )
 
-        print(
-            "      AUTOMATIC INGESTION"
-        )
-
-        print(
-            "================================"
-        )
-
-        # -----------------------------
-        # Discovery
-        # -----------------------------
-
-        papers = (
-            self.discovery.search(
-                query=query,
-                per_query=max_results
-            )
-        )
-
-        print(
-            f"\nDiscovered: "
-            f"{len(papers)} papers"
-        )
+        print(f"\nDiscovered: {len(papers)} papers")
 
         processed = 0
         skipped = 0
         no_pdf = 0
-
-        # -----------------------------
-        # Process candidates
-        # -----------------------------
+        failed = 0
 
         for paper in papers:
+            title = paper.get("title", "Unknown title")
 
-            title = paper.get(
-                "title"
-            )
+            print("\n--------------------------------")
+            print("Paper:", title)
 
-            print(
-                "\n--------------------------------"
-            )
-
-            print(
-                "Paper:",
-                title
-            )
-
-            # -------------------------
-            # Deduplication
-            # -------------------------
-
-            if self.registry.exists(
-                paper
-            ):
-
-                print(
-                    "Already in database."
-                )
-
+            if self.registry.exists(paper):
+                print("Already in registry.")
                 skipped += 1
-
                 continue
 
-            # -------------------------
-            # PDF check
-            # -------------------------
-
-            if not paper.get(
-                "pdf_url"
-            ):
-
-                print(
-                    "No accessible PDF."
-                )
-
+            if not paper.get("pdf_url"):
+                print("No accessible PDF.")
                 no_pdf += 1
-
                 continue
 
-            # -------------------------
-            # Download
-            # -------------------------
-
-            pdf_path = (
-                self.downloader.download(
-                    paper
-                )
-            )
+            pdf_path = self.downloader.download(paper)
 
             if not pdf_path:
-
+                print("PDF download failed.")
                 no_pdf += 1
-
                 continue
 
-            # -------------------------
-            # MinerU pipeline
-            # -------------------------
-
-            print(
-                "\nSending PDF to MinerU..."
-            )
+            graph_ingestor = None
 
             try:
+                # 1. Process PDF
+                print("\nSending PDF to MinerU...")
+                document = process_document(
+                    pdf_path,
+                    paper_metadata=paper,
+                )
 
-                document = (
-                    process_document(
-                        pdf_path
-                    )
+                document_id = document["document_id"]
+                print("Document processed:", document_id)
+
+                if not document.get("chunks"):
+                    raise ValueError("Document contains no chunks.")
+
+                # 2. Generate and save embeddings
+                if self.embedder is None:
+                    self.embedder = DocumentEmbedder()
+
+                embeddings_path = (
+                        Path("data/embeddings")
+                        / f"{document_id}_embeddings.json"
+                )
+                embeddings_path.parent.mkdir(
+                    parents=True,
+                    exist_ok=True
+                )
+
+                embedded_chunks = self.embedder.embed_and_save(
+                    document,
+                    embeddings_path
                 )
 
                 print(
-                    "MinerU processing complete."
+                    f"Embeddings generated: {len(embedded_chunks)}"
                 )
 
+                # 3. Insert vectors into Qdrant
+                self.qdrant.insert_chunks(embedded_chunks)
+                print("Qdrant indexing complete.")
+
+                # 4. Insert paper, sections and chunks into Neo4j
+                processed_path = (
+                        Path("data/processed")
+                        / f"{document_id}.json"
+                )
+
+                graph_ingestor = PaperGraphIngestor(
+                    str(processed_path)
+                )
+                graph_ingestor.run()
+                print("Neo4j indexing complete.")
+
+                # Count as processed only after all stages succeed
                 processed += 1
 
             except Exception as e:
-
+                failed += 1
+                print(f"\nIngestion failed for: {title}")
+                print(f"Error: {e}")
                 print(
-                    "\nMinerU failed:"
+                    "Some stages may already have completed. "
+                    "Check the indexes before retrying."
                 )
 
-                print(
-                    str(e)
-                )
+            finally:
+                if graph_ingestor is not None:
+                    graph_ingestor.db.close()
 
-        print(
-            "\n================================"
-        )
-
-        print(
-            "       INGESTION SUMMARY"
-        )
-
-        print(
-            "================================"
-        )
-
-        print(
-            "Processed:",
-            processed
-        )
-
-        print(
-            "Already existed:",
-            skipped
-        )
-
-        print(
-            "No PDF:",
-            no_pdf
-        )
+        print("\n================================")
+        print("       INGESTION SUMMARY")
+        print("================================")
+        print("Fully processed:", processed)
+        print("Already existed:", skipped)
+        print("No PDF / download failed:", no_pdf)
+        print("Failed:", failed)
+        print("Qdrant points:", self.qdrant.count())
 
     def close(self):
-
         self.registry.close()
+
+        if self.qdrant is not None:
+            self.qdrant.close()
+            self.qdrant = None
+
+
 
 
 if __name__ == "__main__":

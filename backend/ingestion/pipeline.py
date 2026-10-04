@@ -29,11 +29,7 @@ def generate_document_id(
         4. SHA-256 hash of PDF
     """
 
-    identity = (
-        doi
-        or openalex_id
-        or arxiv_id
-    )
+    identity = doi or openalex_id or arxiv_id
 
     if not identity and pdf_path:
         pdf_path = Path(pdf_path)
@@ -78,14 +74,11 @@ def read_markdown(
             "MinerU did not generate a Markdown file."
         )
 
-    markdown_path = Path(
-        markdown_files[0]
-    )
+    markdown_path = Path(markdown_files[0])
 
     if not markdown_path.exists():
         raise FileNotFoundError(
-            f"MinerU Markdown file not found: "
-            f"{markdown_path}"
+            f"MinerU Markdown file not found: {markdown_path}"
         )
 
     return markdown_path.read_text(
@@ -107,9 +100,7 @@ def assign_global_chunk_identity(
 
     for chunk_number, chunk in enumerate(chunks):
         chunk["document_id"] = document_id
-
         chunk["chunk_number"] = chunk_number
-
         chunk["chunk_id"] = (
             f"{document_id}_chunk_{chunk_number}"
         )
@@ -119,11 +110,17 @@ def assign_global_chunk_identity(
 
 def process_document(
     pdf_path: str,
+    paper_metadata: dict | None = None,
 ) -> dict:
     """
     Process one PDF through MinerU, metadata extraction,
     section parsing, and section-aware chunking.
+
+    paper_metadata contains provenance from OpenAlex/arXiv
+    and is preserved in the final structured document.
     """
+
+    paper_metadata = paper_metadata or {}
 
     parser = MinerUParser(
         output_dir="data/processed"
@@ -133,9 +130,7 @@ def process_document(
     # MinerU
     # ---------------------------------
 
-    result = parser.parse(
-        pdf_path
-    )
+    result = parser.parse(pdf_path)
 
     markdown = read_markdown(
         result["markdown_files"]
@@ -145,20 +140,53 @@ def process_document(
     # Metadata
     # ---------------------------------
 
-    title = extract_title(
-        markdown
+    extracted_title = extract_title(markdown)
+    extracted_abstract = extract_abstract(markdown)
+    extracted_doi = extract_doi(markdown)
+    extracted_year = extract_year(markdown)
+
+    title = (
+        paper_metadata.get("title")
+        or extracted_title
     )
 
-    abstract = extract_abstract(
-        markdown
+    abstract = (
+        paper_metadata.get("abstract")
+        or extracted_abstract
     )
 
-    doi = extract_doi(
-        markdown
+    doi = (
+        paper_metadata.get("doi")
+        or extracted_doi
     )
 
-    publication_year = extract_year(
-        markdown
+    publication_year = (
+        paper_metadata.get("publication_year")
+        or extracted_year
+    )
+
+    openalex_id = paper_metadata.get(
+        "openalex_id"
+    )
+
+    arxiv_id = paper_metadata.get(
+        "arxiv_id"
+    )
+
+    source = paper_metadata.get(
+        "source"
+    )
+
+    source_url = paper_metadata.get(
+        "source_url"
+    )
+
+    paper_url = paper_metadata.get(
+        "paper_url"
+    )
+
+    pdf_url = paper_metadata.get(
+        "pdf_url"
     )
 
     # ---------------------------------
@@ -167,6 +195,8 @@ def process_document(
 
     document_id = generate_document_id(
         doi=doi,
+        openalex_id=openalex_id,
+        arxiv_id=arxiv_id,
         pdf_path=pdf_path,
     )
 
@@ -213,6 +243,12 @@ def process_document(
         chunk["publication_year"] = (
             publication_year
         )
+        chunk["openalex_id"] = openalex_id
+        chunk["arxiv_id"] = arxiv_id
+        chunk["source"] = source
+        chunk["source_url"] = source_url
+        chunk["paper_url"] = paper_url
+        chunk["pdf_url"] = pdf_url
 
     # ---------------------------------
     # Build structured document
@@ -220,17 +256,17 @@ def process_document(
 
     document = {
         "document_id": document_id,
-
         "filename": result["filename"],
-
         "title": title,
-
         "abstract": abstract,
-
         "doi": doi,
-
         "publication_year": publication_year,
-
+        "openalex_id": openalex_id,
+        "arxiv_id": arxiv_id,
+        "source": source,
+        "source_url": source_url,
+        "paper_url": paper_url,
+        "pdf_url": pdf_url,
         "sections": [
             {
                 "title": section.title,
@@ -239,16 +275,9 @@ def process_document(
             }
             for section in sections
         ],
-
         "chunks": chunks,
-
-        "images": result[
-            "image_files"
-        ],
-
-        "mineru_output": result[
-            "output_directory"
-        ],
+        "images": result["image_files"],
+        "mineru_output": result["output_directory"],
     }
 
     # ---------------------------------

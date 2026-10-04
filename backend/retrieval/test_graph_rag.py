@@ -1,50 +1,43 @@
 from backend.retrieval.graph_rag import GraphRAGRetriever
 
 
-retriever = GraphRAGRetriever()
+def main():
+    retriever = GraphRAGRetriever()
 
-query = "What are the major challenges of quantum mechanics in drug design?"
+    try:
+        query = (
+            "multimodal deep learning for early diagnosis "
+            "of diabetic retinopathy"
+        )
 
-results = retriever.search(
-    query=query,
-    candidate_k=20,
-    final_k=5,
-)
+        print("\n--- GRAPH RAG TEST ---")
+        print(f"Query: {query}")
 
-print("\n================================")
-print("      RESEARCHMIND GRAPH RAG")
-print("================================")
+        results = retriever.search(
+            query=query,
+            candidate_k=10,
+            final_k=3
+        )
 
-print("\nResult count:", len(results))
+        print(f"\nResults returned: {len(results)}")
 
-for i, result in enumerate(results, start=1):
+        for i, result in enumerate(results, start=1):
+            print(f"\n--- RESULT {i} ---")
+            print("Chunk ID:", result.get("chunk_id"))
+            print("Document ID:", result.get("document_id"))
+            print("Section:", result.get("section"))
+            print("Reranker score:", result.get("reranker_score"))
+            print("Text:", result.get("text", "")[:500])
+            print("Graph context:", result.get("graph_context"))
 
-    print(f"\n--- Result {i} ---")
+        if results:
+            print("\nPASS: GraphRAG returned results.")
+        else:
+            print("\nFAIL: GraphRAG returned no results.")
 
-    print(
-        "Chunk ID:",
-        result.get("chunk_id")
-    )
-
-    print(
-        "Reranker score:",
-        result.get("reranker_score")
-    )
-
-    print(
-        "RRF score:",
-        result.get("rrf_score")
-    )
-
-    print(
-        "Text:",
-        result.get("text", "")[:500]
-    )
-
-    print(
-        "Graph context:",
-        result.get("graph_context")
-    )
+    finally:
+        retriever.close()
 
 
-retriever.close()
+if __name__ == "__main__":
+    main()

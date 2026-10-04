@@ -22,7 +22,7 @@ class ResearchAgentTeam:
     def run(self, query: str, evidence: list[dict]) -> dict:
         plan = self.planner.plan(query, evidence)
         summary = self.reader.read(query, evidence)
-        verification = self.verifier.verify(query, evidence)
+        verification = self.verifier.verify(query, summary, evidence)
         return {
             "plan": plan,
             "summary": summary,
@@ -64,7 +64,7 @@ class ResearchPipeline:
             embedded_chunks.append(
                 {
                     "document_id": document["document_id"],
-                    "chunk_id": f"{document['document_id']}:{chunk['chunk_number']}",
+                    "chunk_id": f"{document['document_id']}_chunk_{chunk['chunk_number']}",
                     "filename": document["filename"],
                     "title": document.get("title"),
                     "doi": document.get("doi"),
@@ -110,7 +110,7 @@ class ResearchPipeline:
             )
 
         latest_file = embedding_files[0]
-        retriever = ResearchRetriever(str(latest_file))
+        retriever = ResearchRetriever()
 
         try:
             evidence = retriever.search(

@@ -70,14 +70,16 @@ class MinerUParser:
 
         command = [
             self._resolve_cli(),
-            "-p",
+            "parse",
             str(pdf_path),
-            "-o",
-            str(paper_output),
-            "-b",
-            "pipeline",
-            "-m",
-            "txt",
+            "--tier",
+            "flash",
+            "--format",
+            "markdown",
+            "--output",
+            "--output",
+            "--output",
+            str(paper_output / f"{pdf_path.stem}.md"),
         ]
 
         try:

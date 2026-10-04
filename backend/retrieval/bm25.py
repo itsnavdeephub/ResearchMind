@@ -10,146 +10,123 @@ from rank_bm25 import BM25Okapi
 
 class BM25Retriever:
     """
-    Corpus-wide BM25 retriever.
+    Dynamic corpus-wide BM25 retriever.
 
-    Source of truth:
-        data/processed/*.json
+    Loads all *_embeddings.json files from embeddings_dir.
 
-    Each processed document contains:
+    Each chunk must contain:
         document_id
-        chunks[]
-
-    Each chunk contains:
         chunk_id
         chunk_number
-        document_id
         text
-        section
-        section_level
-        title
-        doi
-        publication_year
 
-    BM25 must preserve the canonical chunk_id assigned during ingestion.
+    Keeps the result format compatible with HybridRetriever:
+        {
+            "score": float,
+            "chunk": dict
+        }
     """
 
     def __init__(
         self,
-        processed_dir: str = "data/processed",
+        embeddings_dir: str = "data/embeddings",
     ):
-        self.processed_dir = Path(processed_dir)
+        self.embeddings_dir = Path(embeddings_dir)
 
-        if not self.processed_dir.exists():
+        if not self.embeddings_dir.exists():
             raise FileNotFoundError(
-                f"Processed directory not found: {self.processed_dir}"
+                f"Embeddings directory not found: "
+                f"{self.embeddings_dir}"
             )
 
         self.documents: Dict[str, Dict[str, Any]] = {}
         self.chunks: List[Dict[str, Any]] = []
+        self.bm25: Optional[BM25Okapi] = None
+        self.tokenized_corpus: List[List[str]] = []
 
-        self._load_processed_documents()
+        self.refresh()
 
-        if not self.chunks:
-            raise RuntimeError(
-                f"No valid chunks found in {self.processed_dir}"
+    # ==========================================
+    # LOAD / REFRESH CORPUS
+    # ==========================================
+
+    def refresh(self) -> None:
+        """
+        Discover and load all embedding files dynamically.
+
+        Call this after adding new embedding JSON files
+        if the BM25Retriever instance is already running.
+        """
+        embedding_files = sorted(
+            self.embeddings_dir.glob("*_embeddings.json")
+        )
+
+        if not embedding_files:
+            raise FileNotFoundError(
+                "No embedding files found in "
+                f"{self.embeddings_dir}"
             )
 
-        self.tokenized_corpus = [
-            self._tokenize(chunk["text"])
-            for chunk in self.chunks
-        ]
-
-        self.bm25 = BM25Okapi(self.tokenized_corpus)
-
-        print(
-            f"Processed documents: {len(self.documents)}"
-        )
-        print(
-            f"Unique BM25 chunks: {len(self.chunks)}"
-        )
-
-    # ------------------------------------------------------------------
-    # Loading
-    # ------------------------------------------------------------------
-
-    def _load_processed_documents(self) -> None:
-        """
-        Load all processed JSON documents.
-
-        Duplicate chunk_ids are ignored so the BM25 corpus contains
-        exactly one entry per canonical chunk.
-        """
+        self.documents.clear()
+        self.chunks.clear()
 
         seen_chunk_ids = set()
+        seen_document_chunk_numbers = set()
 
-        files = sorted(
-            self.processed_dir.glob("*.json")
-        )
-
-        for path in files:
+        for path in embedding_files:
             try:
                 with path.open(
                     "r",
                     encoding="utf-8",
-                ) as f:
-                    document = json.load(f)
+                ) as file:
+                    records = json.load(file)
 
             except (json.JSONDecodeError, OSError) as exc:
-                print(
-                    f"Skipping invalid processed file "
-                    f"{path.name}: {exc}"
+                raise RuntimeError(
+                    f"Could not load embedding file "
+                    f"{path}: {exc}"
+                ) from exc
+
+            if not isinstance(records, list):
+                raise ValueError(
+                    f"Embedding file must contain a list: "
+                    f"{path}"
                 )
-                continue
 
-            if not isinstance(document, dict):
-                print(
-                    f"Skipping {path.name}: "
-                    f"expected JSON object"
-                )
-                continue
+            file_document_ids = set()
 
-            document_id = document.get("document_id")
-
-            if not document_id:
-                print(
-                    f"Skipping {path.name}: "
-                    f"missing document_id"
-                )
-                continue
-
-            chunks = document.get("chunks")
-
-            if not isinstance(chunks, list):
-                print(
-                    f"Skipping {path.name}: "
-                    f"'chunks' is not a list"
-                )
-                continue
-
-            valid_document_chunks = 0
-
-            for chunk in chunks:
-
+            for chunk in records:
                 if not isinstance(chunk, dict):
-                    continue
+                    raise ValueError(
+                        f"{path.name}: chunk must be a dictionary"
+                    )
 
+                document_id = chunk.get("document_id")
                 chunk_id = chunk.get("chunk_id")
                 chunk_number = chunk.get("chunk_number")
                 text = chunk.get("text")
 
-                if not chunk_id:
+                if not document_id:
                     raise ValueError(
-                        f"{path.name}: chunk is missing chunk_id"
+                        f"{path.name}: missing document_id"
                     )
 
-                if chunk_number is None:
+                if not chunk_id:
                     raise ValueError(
-                        f"{path.name}: "
-                        f"{chunk_id} is missing chunk_number"
+                        f"{path.name}: missing chunk_id"
+                    )
+
+                if not isinstance(chunk_number, int):
+                    raise ValueError(
+                        f"{path.name}: invalid chunk_number "
+                        f"for {chunk_id}"
                     )
 
                 if not isinstance(text, str) or not text.strip():
-                    continue
+                    raise ValueError(
+                        f"{path.name}: empty or invalid text "
+                        f"for {chunk_id}"
+                    )
 
                 expected_chunk_id = (
                     f"{document_id}_chunk_{chunk_number}"
@@ -157,85 +134,88 @@ class BM25Retriever:
 
                 if chunk_id != expected_chunk_id:
                     raise ValueError(
-                        "Canonical chunk ID mismatch: "
-                        f"expected '{expected_chunk_id}', "
-                        f"got '{chunk_id}'"
+                        f"{path.name}: non-canonical chunk ID. "
+                        f"Expected {expected_chunk_id}, "
+                        f"received {chunk_id}"
                     )
+
+                pair = (document_id, chunk_number)
 
                 if chunk_id in seen_chunk_ids:
-                    print(
-                        f"Skipping duplicate chunk: {chunk_id}"
+                    raise ValueError(
+                        f"Duplicate chunk_id: {chunk_id}"
                     )
-                    continue
+
+                if pair in seen_document_chunk_numbers:
+                    raise ValueError(
+                        f"Duplicate document/chunk number: {pair}"
+                    )
 
                 normalized_chunk = dict(chunk)
-
-                # Ensure document-level metadata is preserved even if
-                # an older chunk does not contain it.
-                normalized_chunk.setdefault(
-                    "document_id",
-                    document_id,
-                )
-
-                normalized_chunk.setdefault(
-                    "title",
-                    document.get("title"),
-                )
-
-                normalized_chunk.setdefault(
-                    "doi",
-                    document.get("doi"),
-                )
-
-                normalized_chunk.setdefault(
-                    "publication_year",
-                    document.get("publication_year"),
-                )
-
-                normalized_chunk.setdefault(
-                    "filename",
-                    document.get("filename"),
-                )
-
                 self.chunks.append(normalized_chunk)
+
                 seen_chunk_ids.add(chunk_id)
+                seen_document_chunk_numbers.add(pair)
+                file_document_ids.add(document_id)
 
-                valid_document_chunks += 1
+                # Create or update document-level metadata.
+                if document_id not in self.documents:
+                    self.documents[document_id] = {
+                        "document_id": document_id,
+                        "filename": chunk.get("filename"),
+                        "title": chunk.get("title"),
+                        "doi": chunk.get("doi"),
+                        "publication_year": chunk.get(
+                            "publication_year"
+                        ),
+                        "chunk_count": 0,
+                        "source_file": str(path),
+                    }
 
-            if valid_document_chunks:
-                self.documents[document_id] = {
-                    "document_id": document_id,
-                    "filename": document.get("filename"),
-                    "title": document.get("title"),
-                    "abstract": document.get("abstract"),
-                    "doi": document.get("doi"),
-                    "publication_year": document.get(
-                        "publication_year"
-                    ),
-                    "chunk_count": valid_document_chunks,
-                    "source_file": str(path),
-                }
+                self.documents[document_id]["chunk_count"] += 1
 
-    # ------------------------------------------------------------------
-    # Tokenization
-    # ------------------------------------------------------------------
+            print(
+                f"Loaded {len(records)} chunks from {path.name}"
+            )
+
+        if not self.chunks:
+            raise RuntimeError(
+                "No valid chunks found in embedding files."
+            )
+
+        self.tokenized_corpus = [
+            self.tokenize(chunk["text"])
+            for chunk in self.chunks
+        ]
+
+        self.bm25 = BM25Okapi(
+            self.tokenized_corpus
+        )
+
+        print(
+            f"BM25 index created: "
+            f"{len(self.documents)} documents, "
+            f"{len(self.chunks)} chunks, "
+            f"{len(embedding_files)} embedding files."
+        )
+
+    # ==========================================
+    # TOKENIZATION
+    # ==========================================
 
     @staticmethod
-    def _tokenize(text: str) -> List[str]:
+    def tokenize(text: str) -> List[str]:
         """
-        Deterministic lightweight tokenizer.
-
-        Lowercases text and keeps alphanumeric terms.
+        Lowercase and tokenize text into alphanumeric terms.
         """
-
         return re.findall(
             r"\b[a-zA-Z0-9]+\b",
             text.lower(),
         )
 
-    # ------------------------------------------------------------------
-    # Search
-    # ------------------------------------------------------------------
+    # ==========================================
+    # SEARCH
+    # ==========================================
 
     def search(
         self,
@@ -243,19 +223,23 @@ class BM25Retriever:
         top_k: int = 10,
     ) -> List[Dict[str, Any]]:
         """
-        Search the complete BM25 corpus.
+        Search the dynamically loaded BM25 corpus.
 
-        Returns canonical chunk records with:
-            bm25_score
+        Returns a result format compatible with
+        HybridRetriever.reciprocal_rank_fusion().
         """
-
         if not query or not query.strip():
             return []
 
         if top_k <= 0:
             return []
 
-        query_tokens = self._tokenize(query)
+        if self.bm25 is None:
+            raise RuntimeError(
+                "BM25 index is not initialized."
+            )
+
+        query_tokens = self.tokenize(query)
 
         if not query_tokens:
             return []
@@ -270,14 +254,16 @@ class BM25Retriever:
 
         results: List[Dict[str, Any]] = []
 
-        for index in ranked_indices[:top_k]:
+        for index in ranked_indices:
+            if len(results) >= top_k:
+                break
+
             chunk = dict(self.chunks[index])
 
-            chunk["bm25_score"] = float(
-                scores[index]
-            )
-
-            results.append(chunk)
+            results.append({
+                "score": float(scores[index]),
+                "chunk": chunk,
+            })
 
         return results
 
@@ -292,9 +278,9 @@ class BM25Retriever:
             top_k=top_k,
         )
 
-    # ------------------------------------------------------------------
-    # Corpus helpers
-    # ------------------------------------------------------------------
+    # ==========================================
+    # CORPUS HELPERS
+    # ==========================================
 
     def count(self) -> int:
         return len(self.chunks)
@@ -318,13 +304,12 @@ class BM25Retriever:
 
         return None
 
-    # ------------------------------------------------------------------
-    # Cleanup
-    # ------------------------------------------------------------------
+    # ==========================================
+    # CLEANUP
+    # ==========================================
 
     def close(self) -> None:
         """
-        BM25Okapi does not require an explicit close operation.
-        Kept for interface compatibility.
+        BM25Okapi does not require explicit cleanup.
         """
         return None

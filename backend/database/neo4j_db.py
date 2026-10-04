@@ -10,7 +10,6 @@ load_dotenv()
 class Neo4jDatabase:
 
     def __init__(self):
-
         self.uri = os.getenv(
             "NEO4J_URI",
             "bolt://localhost:7687"
@@ -31,30 +30,43 @@ class Neo4jDatabase:
         )
 
         if not self.password:
-
             raise ValueError(
-                "NEO4J_PASSWORD is not set "
-                "in .env"
+                "NEO4J_PASSWORD is not set in .env"
             )
 
-        self.driver = (
-            GraphDatabase.driver(
-                self.uri,
-                auth=(
-                    self.username,
-                    self.password
-                )
+        self.driver = GraphDatabase.driver(
+            self.uri,
+            auth=(
+                self.username,
+                self.password
             )
         )
 
     def verify_connection(self):
-
         self.driver.verify_connectivity()
 
-        print(
-            "Neo4j connection successful."
-        )
+        with self.driver.session(
+            database=self.database
+        ) as session:
+            result = session.run(
+                "RETURN 1 AS connected"
+            )
+
+            record = result.single()
+
+            if record is None:
+                raise RuntimeError(
+                    "Neo4j connection test returned no result."
+                )
+
+            if record["connected"] != 1:
+                raise RuntimeError(
+                    "Neo4j connection test failed."
+                )
+
+        print("Neo4j connection successful.")
+        print(f"Neo4j database configured: {self.database}")
 
     def close(self):
-
-        self.driver.close()
+        if self.driver:
+            self.driver.close()

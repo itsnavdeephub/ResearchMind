@@ -1,13 +1,28 @@
 .venv/
 __pycache__/
 *.pyc
-.env
 
-data/pdfs/*
-data/processed/*
-reports/*
+# Generated research data
+data/pdfs/
+data/processed/
+data/external/pdfs/
+data/embeddings/
+data/qdrant/
+data/qdrant_backup/
+data/mineru_output/
 
+# Generated reports
+reports/
+
+# IDE files
 .vscode/
 .idea/
 
+# Logs
 *.log
+
+# Backup files
+*.backup
+
+# Jupyter checkpoints
+.ipynb_checkpoints/

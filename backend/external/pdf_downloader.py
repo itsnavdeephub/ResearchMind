@@ -9,7 +9,6 @@ class PDFDownloader:
         self,
         output_dir: str = "data/external/pdfs"
     ):
-
         self.output_dir = Path(
             output_dir
         )
@@ -27,7 +26,6 @@ class PDFDownloader:
         self,
         paper: dict
     ):
-
         identity = (
             paper.get("doi")
             or
@@ -55,6 +53,102 @@ class PDFDownloader:
         )
 
     # ---------------------------------
+    # Resolve PDF URL
+    # ---------------------------------
+
+    def resolve_pdf_url(
+        self,
+        paper: dict
+    ):
+        pdf_url = paper.get(
+            "pdf_url"
+        )
+
+        if pdf_url:
+            return pdf_url
+
+        paper_url = (
+            paper.get("paper_url")
+            or
+            paper.get("landing_page")
+        )
+
+        if not paper_url:
+            return None
+
+        # Currently support Zenodo repository fallback.
+        try:
+            response = requests.get(
+                paper_url,
+                timeout=30,
+                allow_redirects=True,
+                headers={
+                    "User-Agent":
+                    "ResearchMind/1.0"
+                }
+            )
+
+            response.raise_for_status()
+
+            final_url = response.url
+
+            if "zenodo.org/records/" not in final_url:
+                return None
+
+            record_id = (
+                final_url
+                .rstrip("/")
+                .split("/")[-1]
+            )
+
+            api_url = (
+                f"https://zenodo.org/api/records/"
+                f"{record_id}"
+            )
+
+            api_response = requests.get(
+                api_url,
+                timeout=30,
+                headers={
+                    "User-Agent":
+                    "ResearchMind/1.0"
+                }
+            )
+
+            api_response.raise_for_status()
+
+            record = api_response.json()
+
+            for file_info in record.get(
+                "files",
+                []
+            ):
+                key = file_info.get(
+                    "key",
+                    ""
+                )
+
+                file_url = (
+                    file_info
+                    .get("links", {})
+                    .get("self")
+                )
+
+                if (
+                    key.lower().endswith(".pdf")
+                    and file_url
+                ):
+                    return file_url
+
+        except requests.RequestException as e:
+            print(
+                "Repository PDF resolution failed:",
+                str(e)
+            )
+
+        return None
+
+    # ---------------------------------
     # Download PDF
     # ---------------------------------
 
@@ -62,13 +156,11 @@ class PDFDownloader:
         self,
         paper: dict
     ):
-
-        pdf_url = paper.get(
-            "pdf_url"
+        pdf_url = self.resolve_pdf_url(
+            paper
         )
 
         if not pdf_url:
-
             print(
                 "\nNo PDF URL available:"
             )
@@ -94,7 +186,6 @@ class PDFDownloader:
 
         # Already downloaded
         if output_path.exists():
-
             print(
                 "\nPDF already downloaded:"
             )
@@ -123,7 +214,6 @@ class PDFDownloader:
         )
 
         try:
-
             response = requests.get(
                 pdf_url,
                 timeout=60,
@@ -147,13 +237,11 @@ class PDFDownloader:
 
             # Don't blindly save HTML
             if (
-                "pdf"
-                not in content_type
+                "pdf" not in content_type
                 and not pdf_url.lower().endswith(
                     ".pdf"
-                )
+                )and "/files/" not in pdf_url.lower()
             ):
-
                 print(
                     "URL did not return a PDF."
                 )
@@ -169,13 +257,10 @@ class PDFDownloader:
                 output_path,
                 "wb"
             ) as f:
-
                 for chunk in response.iter_content(
                     chunk_size=1024 * 1024
                 ):
-
                     if chunk:
-
                         f.write(
                             chunk
                         )
@@ -193,7 +278,6 @@ class PDFDownloader:
             )
 
         except requests.RequestException as e:
-
             print(
                 "\nDownload failed:"
             )

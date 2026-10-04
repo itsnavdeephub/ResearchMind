@@ -1,8 +1,12 @@
-import torch
 
+from __future__ import annotations
+
+from typing import Any, Dict, List, Optional
+
+import torch
 from transformers import (
-    AutoTokenizer,
     AutoModelForSequenceClassification,
+    AutoTokenizer,
 )
 
 
@@ -20,18 +24,42 @@ class BGEReranker:
     using:
 
         BAAI/bge-reranker-v2-m3
+
+    Expected candidate format:
+
+        {
+            "document_id": "...",
+            "chunk_id": "...",
+            "chunk_number": 0,
+            "text": "...",
+            "rrf_score": ...,
+            "dense_score": ...,
+            "bm25_score": ...
+        }
+
+    The reranker preserves the original candidate metadata and
+    adds:
+
+        reranker_score
     """
 
-    MODEL_NAME = (
-        "BAAI/bge-reranker-v2-m3"
-    )
+    MODEL_NAME = "BAAI/bge-reranker-v2-m3"
 
     def __init__(
-            self,
-            device=None,
-            batch_size=4,
-            max_length=512,
+        self,
+        device: Optional[str] = None,
+        batch_size: int = 4,
+        max_length: int = 512,
     ):
+        if batch_size <= 0:
+            raise ValueError(
+                "batch_size must be greater than zero."
+            )
+
+        if max_length <= 0:
+            raise ValueError(
+                "max_length must be greater than zero."
+            )
 
         # --------------------------------------------------
         # Device
@@ -44,13 +72,22 @@ class BGEReranker:
                 else "cpu"
             )
 
+        if device not in {"cpu", "cuda"}:
+            raise ValueError(
+                "device must be either 'cpu', 'cuda', or None."
+            )
+
+        if device == "cuda" and not torch.cuda.is_available():
+            raise RuntimeError(
+                "CUDA was requested, but CUDA is not available."
+            )
+
         self.device = device
         self.batch_size = batch_size
         self.max_length = max_length
 
         print(
-            f"Loading reranker on "
-            f"{self.device}..."
+            f"Loading reranker on {self.device}..."
         )
 
         # --------------------------------------------------
@@ -68,8 +105,7 @@ class BGEReranker:
         # --------------------------------------------------
 
         self.model = (
-            AutoModelForSequenceClassification
-            .from_pretrained(
+            AutoModelForSequenceClassification.from_pretrained(
                 self.MODEL_NAME
             )
         )
@@ -89,15 +125,15 @@ class BGEReranker:
     # ==========================================================
 
     def score_pairs(
-            self,
-            query: str,
-            documents: list[str],
-            batch_size=None,
-    ):
+        self,
+        query: str,
+        documents: List[str],
+        batch_size: Optional[int] = None,
+    ) -> List[float]:
         """
         Score query-document pairs.
 
-        Returns one reranker score for every document.
+        Returns exactly one reranker score for every document.
         """
 
         if not query or not query.strip():
@@ -116,17 +152,18 @@ class BGEReranker:
                 "batch_size must be greater than zero."
             )
 
-        scores = []
+        scores: List[float] = []
 
         # --------------------------------------------------
         # Process in batches
         # --------------------------------------------------
 
         for start in range(
-                0,
-                len(documents),
-                batch_size,
+            0,
+            len(documents),
+            batch_size,
         ):
+
             batch_documents = documents[
                 start:start + batch_size
             ]
@@ -167,8 +204,21 @@ class BGEReranker:
                     **inputs
                 )
 
+            logits = outputs.logits
+
+            # BGE reranker normally returns one logit
+            # per query-document pair.
+            if logits.ndim == 2 and logits.shape[1] == 1:
                 batch_scores = (
-                    outputs.logits
+                    logits[:, 0]
+                    .float()
+                    .cpu()
+                    .tolist()
+                )
+
+            else:
+                batch_scores = (
+                    logits
                     .view(-1)
                     .float()
                     .cpu()
@@ -176,7 +226,8 @@ class BGEReranker:
                 )
 
             scores.extend(
-                batch_scores
+                float(score)
+                for score in batch_scores
             )
 
         # --------------------------------------------------
@@ -198,13 +249,17 @@ class BGEReranker:
     # ==========================================================
 
     @staticmethod
-    def _get_text(candidate: dict) -> str:
+    def _get_text(
+        candidate: Dict[str, Any],
+    ) -> str:
         """
-        Extract candidate text while supporting both:
+        Extract candidate text.
+
+        Supports:
 
             {"text": "..."}
 
-        and Qdrant-style:
+        and:
 
             {"payload": {"text": "..."}}
         """
@@ -220,7 +275,7 @@ class BGEReranker:
             "text"
         )
 
-        if isinstance(text, str):
+        if isinstance(text, str) and text.strip():
             return text
 
         # --------------------------------------------------
@@ -237,7 +292,7 @@ class BGEReranker:
                 "text"
             )
 
-            if isinstance(text, str):
+            if isinstance(text, str) and text.strip():
                 return text
 
         return ""
@@ -247,10 +302,11 @@ class BGEReranker:
     # ==========================================================
 
     @staticmethod
-    def _get_chunk_id(candidate: dict):
+    def _get_chunk_id(
+        candidate: Dict[str, Any],
+    ) -> Optional[str]:
         """
-        Extract canonical chunk_id from either the normal
-        ResearchMind result or a Qdrant payload.
+        Extract canonical chunk_id.
         """
 
         if not isinstance(candidate, dict):
@@ -261,41 +317,121 @@ class BGEReranker:
         )
 
         if chunk_id:
-            return chunk_id
+            return str(chunk_id)
 
         payload = candidate.get(
             "payload"
         )
 
         if isinstance(payload, dict):
-            return payload.get(
+
+            chunk_id = payload.get(
                 "chunk_id"
             )
 
+            if chunk_id:
+                return str(chunk_id)
+
         return None
+
+    # ==========================================================
+    # VALIDATE CANDIDATE
+    # ==========================================================
+
+    @staticmethod
+    def _validate_candidate(
+        candidate: Dict[str, Any],
+    ) -> bool:
+        """
+        Validate the canonical ResearchMind candidate.
+
+        Required:
+
+            document_id
+            chunk_id
+            chunk_number
+            text
+        """
+
+        if not isinstance(candidate, dict):
+            return False
+
+        document_id = candidate.get(
+            "document_id"
+        )
+
+        chunk_id = candidate.get(
+            "chunk_id"
+        )
+
+        chunk_number = candidate.get(
+            "chunk_number"
+        )
+
+        text = candidate.get(
+            "text"
+        )
+
+        if not document_id:
+            return False
+
+        if not chunk_id:
+            return False
+
+        if chunk_number is None:
+            return False
+
+        if not isinstance(text, str):
+            return False
+
+        if not text.strip():
+            return False
+
+        expected_chunk_id = (
+            f"{document_id}_chunk_{chunk_number}"
+        )
+
+        if str(chunk_id) != expected_chunk_id:
+            raise ValueError(
+                "Canonical chunk ID mismatch.\n"
+                f"Expected: {expected_chunk_id}\n"
+                f"Received: {chunk_id}"
+            )
+
+        return True
 
     # ==========================================================
     # RERANK
     # ==========================================================
 
     def rerank(
-            self,
-            query: str,
-            candidates: list[dict],
-            top_k: int = 5,
-    ):
+        self,
+        query: str,
+        candidates: List[Dict[str, Any]],
+        top_k: int = 5,
+    ) -> List[Dict[str, Any]]:
         """
         Rerank hybrid retrieval candidates.
 
         Input:
 
-            candidates
-                ↓
-            RRF-ranked chunks
+            Hybrid/RRF candidates
+
+        Processing:
+
+            candidate text
+                 ↓
+            BGE cross-encoder
+                 ↓
+            reranker score
+                 ↓
+            descending sort
 
         Output:
 
-            BGE-reranked chunks
+            Top-k reranked candidates.
+
+        Original candidate metadata is preserved.
         """
 
         if not query or not query.strip():
@@ -308,19 +444,26 @@ class BGEReranker:
             return []
 
         # --------------------------------------------------
-        # Extract candidate texts
+        # Extract valid candidates
         # --------------------------------------------------
 
-        valid_candidates = []
-        documents = []
+        valid_candidates: List[
+            Dict[str, Any]
+        ] = []
+
+        documents: List[str] = []
+
+        seen_chunk_ids = set()
 
         for candidate in candidates:
 
-            text = self._get_text(
-                candidate
-            )
+            if not isinstance(candidate, dict):
+                continue
 
-            if not text:
+            # Validate canonical identity.
+            if not self._validate_candidate(
+                candidate
+            ):
                 continue
 
             chunk_id = self._get_chunk_id(
@@ -329,6 +472,22 @@ class BGEReranker:
 
             if not chunk_id:
                 continue
+
+            # Prevent duplicate chunks from entering
+            # the reranker.
+            if chunk_id in seen_chunk_ids:
+                continue
+
+            text = self._get_text(
+                candidate
+            )
+
+            if not text:
+                continue
+
+            seen_chunk_ids.add(
+                chunk_id
+            )
 
             valid_candidates.append(
                 candidate
@@ -360,12 +519,15 @@ class BGEReranker:
         # Attach reranker score
         # --------------------------------------------------
 
-        reranked = []
+        reranked: List[
+            Dict[str, Any]
+        ] = []
 
         for candidate, score in zip(
-                valid_candidates,
-                scores,
+            valid_candidates,
+            scores,
         ):
+
             item = dict(
                 candidate
             )
@@ -383,9 +545,10 @@ class BGEReranker:
         # --------------------------------------------------
 
         reranked.sort(
-            key=lambda item:
-            item["reranker_score"],
-            reverse=True,
+            key=lambda item: (
+                -item["reranker_score"],
+                str(item["chunk_id"]),
+            )
         )
 
         return reranked[:top_k]
@@ -400,19 +563,24 @@ class BGEReranker:
         """
 
         if hasattr(
-                self,
-                "model"
+            self,
+            "model",
         ):
             del self.model
 
         if hasattr(
-                self,
-                "tokenizer"
+            self,
+            "tokenizer",
         ):
             del self.tokenizer
 
         if (
-                self.device == "cuda"
-                and torch.cuda.is_available()
+            getattr(
+                self,
+                "device",
+                None,
+            ) == "cuda"
+            and torch.cuda.is_available()
         ):
             torch.cuda.empty_cache()
+

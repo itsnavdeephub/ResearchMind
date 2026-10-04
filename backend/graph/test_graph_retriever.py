@@ -1,145 +1,34 @@
-from backend.graph.graph_retriever import (
-    GraphRetriever
+from backend.graph.graph_retriever import GraphRetriever
+
+DOCUMENT_ID = (
+    "528007024733278c19d1cb9b7ccb3b1ed1c54192dbcc661efc3ed3e1e46c958a"
 )
 
+def main():
+    retriever = GraphRetriever()
 
-CHUNK_ID = (
-    "b9740e63-392c-490a-9498-6e9ece9144d4"
-    "_chunk_30"
-)
+    try:
+        chunk_id = f"{DOCUMENT_ID}_chunk_0"
+
+        print("\n--- GRAPH RETRIEVER TEST ---")
+        print(f"Chunk ID: {chunk_id}")
+
+        result = retriever.retrieve(
+            chunk_id=chunk_id,
+            neighbor_limit=5
+        )
+
+        print("\n--- RETRIEVED GRAPH CONTEXT ---")
+        print(result)
+
+        if result:
+            print("\nPASS: Graph context retrieved.")
+        else:
+            print("\nFAIL: No graph context returned.")
+
+    finally:
+        retriever.close()
 
 
 if __name__ == "__main__":
-
-    print(
-        "\n================================"
-    )
-
-    print(
-        "       GRAPH RETRIEVAL"
-    )
-
-    print(
-        "================================"
-    )
-
-    retriever = GraphRetriever()
-
-    result = retriever.retrieve(
-        chunk_id=CHUNK_ID,
-        neighbor_limit=5
-    )
-
-    if result is None:
-
-        print(
-            "\nChunk not found in Neo4j."
-        )
-
-    else:
-
-        source = result[
-            "source"
-        ]
-
-        print(
-            "\n========== SOURCE =========="
-        )
-
-        print(
-            "Paper:",
-            source[
-                "paper_title"
-            ]
-        )
-
-        print(
-            "DOI:",
-            source[
-                "doi"
-            ]
-        )
-
-        print(
-            "Section:",
-            source[
-                "section_name"
-            ]
-        )
-
-        print(
-            "Chunk:",
-            source[
-                "chunk_number"
-            ]
-        )
-
-        print(
-            "\nSource text:"
-        )
-
-        print(
-            source[
-                "chunk_text"
-            ][:1000]
-        )
-
-        print(
-            "\n========== RELATED CHUNKS =========="
-        )
-
-        for item in result[
-            "related_chunks"
-        ]:
-
-            print(
-                "\nChunk:",
-                item[
-                    "chunk_number"
-                ]
-            )
-
-            print(
-                "Section:",
-                item[
-                    "section"
-                ]
-            )
-
-            print(
-                "Text:",
-                item[
-                    "text"
-                ][:300]
-            )
-
-        print(
-            "\n========== PAPER =========="
-        )
-
-        paper = result[
-            "paper"
-        ]
-
-        print(
-            "Title:",
-            paper[
-                "title"
-            ]
-        )
-
-        print(
-            "DOI:",
-            paper[
-                "doi"
-            ]
-        )
-
-        print(
-            "Year:",
-            paper[
-                "year"
-            ]
-        )
-
-    retriever.close()
+    main()
