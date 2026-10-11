@@ -1,0 +1,76 @@
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic
+pydantic-settings
+python-dotenv
+
+requests
+pymupdf
+
+mineru
+
+torch
+transformers
+sentence-transformers
+rank-bm25
+
+qdrant-client
+neo4j
+
+langgraph
+langchain
+langchain-core
+
+Step 4A: MinerU installation + one PDF test ← we are here
+
+Step 4B: MinerU → structured Markdown/JSON
+
+Step 4C: Metadata extraction
+
+Step 4D: Section-aware chunking
+
+Step 5: BGE-M3 embeddings
+
+Step 6: Qdrant vector database
+
+Step 7: BM25 retrieval
+
+Step 8: Neo4j knowledge graph
+
+Step 9: Graph retrieval
+
+Step 10: Hybrid retrieval + BGE reranker
+
+Step 11: Qwen 2.5
+
+Step 12: LangGraph multi-agent system
+
+Step 13: Dynamic OpenAlex/arXiv ingestion
+
+Step 14: Connect your Stitch UI
+
+Step 15: Evaluation
+
+.venv\Scripts\activate
+
+current {BGE-M3 → Top 10
+BM25   → Top 10
+        ↓
+       RRF
+        ↓
+      Top 5}
+
+      for good results{
+      BGE-M3 → Top 20
+BM25   → Top 20
+        ↓
+       RRF
+        ↓
+   Top 10–15 candidates
+        ↓
+   BGE Reranker
+        ↓
+     Top 5
+      }
+

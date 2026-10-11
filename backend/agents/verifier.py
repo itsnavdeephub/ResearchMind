@@ -1,13 +1,19 @@
+
 import json
 import requests
 
 
 class VerifierAgent:
-    """Use the local Qwen model to verify an answer against retrieved evidence."""
+    """Verify a generated answer against retrieved evidence."""
 
     def __init__(self):
         self.api_url = "http://127.0.0.1:8100/v1/chat/completions"
         self.model = "qwen-research"
+
+        self.max_total_evidence_chars = 3000
+        self.max_chunk_chars = 1000
+        self.max_answer_chars = 2500
+        self.max_output_tokens = 500
 
     def verify(
         self,
@@ -25,13 +31,26 @@ class VerifierAgent:
             }
 
         evidence_text = []
+        total_chars = 0
 
         for i, item in enumerate(evidence[:3], start=1):
             text = (item.get("text") or "").strip()
-            if text:
-                evidence_text.append(
-                    f"[Evidence {i}]\n{text}"
-                )
+
+            if not text:
+                continue
+
+            remaining = self.max_total_evidence_chars - total_chars
+
+            if remaining <= 0:
+                break
+
+            excerpt = text[:min(self.max_chunk_chars, remaining)]
+
+            if len(text) > len(excerpt):
+                excerpt += "\n[Excerpt truncated]"
+
+            evidence_text.append(f"[Evidence {i}]\n{excerpt}")
+            total_chars += len(excerpt)
 
         if not evidence_text:
             return {
@@ -41,6 +60,10 @@ class VerifierAgent:
                 "message": "No usable evidence was found for verification.",
                 "checks": [],
             }
+
+        answer = (answer or "").strip()
+        if len(answer) > self.max_answer_chars:
+            answer = answer[:self.max_answer_chars] + "\n[Answer excerpt truncated]"
 
         prompt = f"""You are the verification agent for ResearchMind.
 
@@ -81,6 +104,7 @@ Rules:
 - Set verified to true only when the answer is adequately supported.
 - Do not add facts that are not present in the evidence.
 - If evidence is insufficient, say so.
+- Return valid JSON without Markdown code fences.
 """
 
         response = requests.post(
@@ -98,28 +122,68 @@ Rules:
                     },
                 ],
                 "temperature": 0.1,
-                "max_tokens": 700,
+                "max_tokens": self.max_output_tokens,
             },
             timeout=120,
         )
 
+        if not response.ok:
+            print(
+                "VERIFIER QWEN ERROR:",
+                response.status_code,
+                response.text[:3000],
+                flush=True,
+            )
+
         response.raise_for_status()
 
         result = response.json()
-        content = result["choices"][0]["message"]["content"].strip()
+        content = (
+            result["choices"][0]["message"].get("content") or ""
+        ).strip()
 
-        # Handle accidental markdown code fences from the model.
+        # Handle accidental Markdown code fences.
         if content.startswith("```"):
-            content = content.strip("`")
-            if content.startswith("json"):
-                content = content[4:].strip()
+            lines = content.splitlines()
 
-        verification = json.loads(content)
+            if lines and lines[0].strip().startswith("```"):
+                lines = lines[1:]
+
+            if lines and lines[-1].strip() == "```":
+                lines = lines[:-1]
+
+            content = "\n".join(lines).strip()
+
+        try:
+            verification = json.loads(content)
+        except json.JSONDecodeError:
+            return {
+                "query": query,
+                "verified": False,
+                "support_score": 0.0,
+                "message": "The verifier returned invalid JSON; verification could not be completed.",
+                "checks": [],
+            }
+
+        # Validate the score before returning it.
+        try:
+            score = float(verification.get("support_score", 0.0))
+        except (TypeError, ValueError):
+            score = 0.0
+
+        score = max(0.0, min(1.0, score))
 
         return {
             "query": query,
-            "verified": bool(verification.get("verified", False)),
-            "support_score": float(verification.get("support_score", 0.0)),
+            "verified": (
+                verification.get("verified") is True
+                and score > 0.0
+            ),
+            "support_score": score,
             "message": str(verification.get("message", "")),
-            "checks": verification.get("checks", []),
+            "checks": (
+                verification.get("checks", [])
+                if isinstance(verification.get("checks", []), list)
+                else []
+            ),
         }

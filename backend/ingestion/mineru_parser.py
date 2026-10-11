@@ -2,6 +2,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 
@@ -59,9 +60,7 @@ class MinerUParser:
                 "Only PDF files are supported."
             )
 
-        paper_output = (
-            self.output_dir / pdf_path.stem
-        )
+        paper_output = self.output_dir / pdf_path.stem
 
         paper_output.mkdir(
             parents=True,
@@ -77,10 +76,10 @@ class MinerUParser:
             "--format",
             "markdown",
             "--output",
-            "--output",
-            "--output",
             str(paper_output / f"{pdf_path.stem}.md"),
         ]
+
+        start_time = time.perf_counter()
 
         try:
             result = subprocess.run(
@@ -92,11 +91,21 @@ class MinerUParser:
             )
 
         except subprocess.CalledProcessError as e:
+            elapsed_time = time.perf_counter() - start_time
+
+            print(f"MinerU failed after {elapsed_time:.2f} seconds")
+
             raise RuntimeError(
                 "MinerU parsing failed.\n"
                 f"STDOUT:\n{e.stdout}\n"
                 f"STDERR:\n{e.stderr}"
-            )
+            ) from e
+
+        elapsed_time = time.perf_counter() - start_time
+
+        print(
+            f"MinerU processing completed in {elapsed_time:.2f} seconds"
+        )
 
         markdown_files = list(
             paper_output.rglob("*.md")

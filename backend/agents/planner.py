@@ -1,3 +1,4 @@
+
 import requests
 
 
@@ -8,6 +9,10 @@ class PlannerAgent:
         self.api_url = "http://127.0.0.1:8100/v1/chat/completions"
         self.model = "qwen-research"
 
+        # Keep the prompt small enough for Qwen's 8192-token context.
+        self.max_total_evidence_chars = 8000
+        self.max_chunk_chars = 1600
+
     def plan(self, query: str, evidence: list[dict]) -> list[str]:
         if not evidence:
             return [
@@ -16,13 +21,27 @@ class PlannerAgent:
             ]
 
         evidence_text = []
+        total_chars = 0
 
         for i, item in enumerate(evidence[:5], start=1):
             text = (item.get("text") or "").strip()
-            if text:
-                evidence_text.append(
-                    f"[Evidence {i}]\n{text}"
-                )
+
+            if not text:
+                continue
+
+            remaining = self.max_total_evidence_chars - total_chars
+
+            if remaining <= 0:
+                break
+
+            # Limit both individual chunks and combined evidence.
+            excerpt = text[: min(self.max_chunk_chars, remaining)]
+
+            if len(text) > len(excerpt):
+                excerpt += "\n[Excerpt truncated]"
+
+            evidence_text.append(f"[Evidence {i}]\n{excerpt}")
+            total_chars += min(len(text), remaining)
 
         if not evidence_text:
             return [
@@ -50,6 +69,7 @@ Instructions:
 - Return ONLY the numbered plan, one step per line.
 """
 
+        # Reserve room for the prompt, response, and safety margin.
         response = requests.post(
             self.api_url,
             json={
@@ -70,15 +90,25 @@ Instructions:
             timeout=120,
         )
 
+        if not response.ok:
+            print(
+                "PLANNER QWEN ERROR:",
+                response.status_code,
+                response.text[:3000],
+                flush=True,
+            )
+
         response.raise_for_status()
 
         result = response.json()
-        content = result["choices"][0]["message"]["content"].strip()
+        content = result["choices"][0]["message"]["content"] or ""
+        content = content.strip()
 
         plan = []
 
         for line in content.splitlines():
             line = line.strip()
+
             if not line:
                 continue
 
@@ -90,5 +120,13 @@ Instructions:
 
             if cleaned:
                 plan.append(cleaned)
+
+        # Fallback if the model returns an empty response.
+        if not plan:
+            return [
+                f"Identify the evidence relevant to: {query}",
+                "Compare the retrieved evidence and determine what it supports.",
+                "Check whether the evidence is sufficient to answer the question.",
+            ]
 
         return plan[:5]

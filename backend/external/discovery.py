@@ -198,42 +198,69 @@ class PaperDiscovery:
         direct_threshold=0.55,
         related_threshold=0.42
     ):
-        """
-        Classify a paper using semantic similarity and
-        dynamic keyword overlap.
+        """Classify papers using semantic, lexical, and topic-specific checks."""
 
-        Thresholds are initial heuristics and must be
-        calibrated against manually reviewed papers.
-        """
-        lexical = cls.relevance_score(
-            paper,
-            research_question
+        lexical = cls.relevance_score(paper, research_question)
+
+        title = (paper.get("title") or "").lower()
+        abstract = (paper.get("abstract") or "").lower()
+        text = f"{title} {abstract}"
+
+        query = research_question.lower()
+
+        # Apply this extra constraint only when the query explicitly
+        # asks about graph neural networks and diabetic retinopathy.
+        asks_for_gnn = (
+            "graph neural network" in query
+            or "graph neural networks" in query
+            or "gnn" in query
+        )
+        asks_for_dr = (
+            "diabetic retinopathy" in query
+            or "retinopathy" in query
         )
 
-        if semantic_score is None:
-            # Keyword-only fallback if semantic scoring is unavailable.
-            if lexical >= 0.55:
+        if asks_for_gnn and asks_for_dr:
+            has_disease = (
+                "diabetic retinopathy" in text
+                or "retinopathy" in text
+            )
+
+            has_gnn = any(term in text for term in (
+                "graph neural network",
+                "graph neural networks",
+                "graph convolutional network",
+                "graph convolutional networks",
+                "graph attention network",
+                "graph attention networks",
+                "graph correlation network",
+                "gnn",
+            ))
+
+            if has_disease and has_gnn:
                 return "direct"
 
-            if lexical >= 0.20:
+            if has_disease:
                 return "related"
 
+            if semantic_score is None:
+                return "unrelated"
+
+        if semantic_score is None:
+            if lexical >= 0.55:
+                return "direct"
+            if lexical >= 0.20:
+                return "related"
             return "unrelated"
 
-        # Combine semantic similarity with keyword overlap.
-        # Semantic meaning has more weight than exact wording.
-        combined_score = (
-            0.70 * semantic_score
-            + 0.30 * lexical
-        )
+        combined_score = 0.70 * semantic_score + 0.30 * lexical
 
         if combined_score >= direct_threshold:
             return "direct"
-
         if combined_score >= related_threshold:
             return "related"
-
         return "unrelated"
+
 
     @classmethod
     def is_relevant(cls, paper, research_question, threshold=0.35):
@@ -266,11 +293,44 @@ class PaperDiscovery:
 
         results_by_identity = {}
         title_to_identity = {}
+        
+        
+        def is_usable_abstract(abstract):
+            """Reject missing, short, or citation-like abstracts."""
+            if not isinstance(abstract, str):
+                return False
+
+            abstract = " ".join(abstract.split())
+
+            if len(abstract) < 100:
+                return False
+
+            words = abstract.split()
+            lower = abstract.lower()
+
+            metadata_phrases = (
+                "proceedings of the ",
+                "journal of ",
+                "conference on ",
+                "in proceedings of ",
+            )
+
+            # Short citation-like records are not research abstracts.
+            if (
+                len(words) < 60
+                and any(phrase in lower for phrase in metadata_phrases)
+            ):
+                return False
+
+            return True
 
         def add_paper(paper):
-            # Copy so that normalization results aren't unexpectedly
-            # modified outside this discovery operation.
+            """Merge records while preserving the best available metadata."""
             paper = dict(paper)
+
+            # Discard citation metadata mistakenly stored as an abstract.
+            if not is_usable_abstract(paper.get("abstract")):
+                paper["abstract"] = None
 
             title_key = self._title_key(paper.get("title"))
             identity = self._identity(paper)
@@ -280,10 +340,11 @@ class PaperDiscovery:
 
             identity = str(identity).lower()
 
-            # Merge matching titles across different sources.
+            # Merge records with matching titles across providers.
             existing_identity = (
                 title_to_identity.get(title_key)
-                if title_key else None
+                if title_key
+                else None
             )
 
             if existing_identity:
@@ -297,12 +358,12 @@ class PaperDiscovery:
             else:
                 existing = results_by_identity[identity]
 
+                # Preserve every provider that contributed this record.
                 source = paper.get("source")
                 if source and source not in existing["sources"]:
                     existing["sources"].append(source)
 
-                # Fill missing metadata without overwriting
-                # values already present.
+                # Fill missing metadata without replacing existing values.
                 for key, value in paper.items():
                     if key == "sources":
                         continue
@@ -311,9 +372,27 @@ class PaperDiscovery:
                         if value not in (None, "", []):
                             existing[key] = value
 
+                # Prefer a usable incoming abstract if the existing one
+                # is missing or invalid.
+                existing_abstract = existing.get("abstract")
+                incoming_abstract = paper.get("abstract")
+
+                if (
+                    is_usable_abstract(incoming_abstract)
+                    and not is_usable_abstract(existing_abstract)
+                ):
+                    existing["abstract"] = incoming_abstract
+
                 # Prefer a usable PDF URL if one is available.
                 if not existing.get("pdf_url") and paper.get("pdf_url"):
                     existing["pdf_url"] = paper["pdf_url"]
+
+                # Preserve arXiv identifiers and landing pages when available.
+                if not existing.get("arxiv_id") and paper.get("arxiv_id"):
+                    existing["arxiv_id"] = paper["arxiv_id"]
+
+                if not existing.get("landing_page") and paper.get("landing_page"):
+                    existing["landing_page"] = paper["landing_page"]
 
             if title_key:
                 title_to_identity[title_key] = identity
