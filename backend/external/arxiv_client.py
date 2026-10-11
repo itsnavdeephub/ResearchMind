@@ -17,7 +17,7 @@ class ArxivClient:
     def search(
         self,
         query: str,
-        max_results: int = 10
+        max_results: int = 50
     ):
 
         params = {

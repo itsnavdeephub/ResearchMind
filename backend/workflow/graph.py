@@ -9,6 +9,8 @@ from backend.graph.ingest_graph import PaperGraphIngestor
 from backend.ingestion.pipeline import process_document
 from backend.retrieval.embeddings import BGEEmbedder
 from backend.retrieval.rag_retriever import ResearchRetriever
+from backend.agents.gap_analyzer import GapAnalyzer
+from backend.workflow.langgraph_workflow import ResearchLangGraphWorkflow
 
 
 class ResearchAgentTeam:
@@ -18,15 +20,31 @@ class ResearchAgentTeam:
         self.planner = PlannerAgent()
         self.reader = ReaderAgent()
         self.verifier = VerifierAgent()
+        self.gap_analyzer = GapAnalyzer()
 
     def run(self, query: str, evidence: list[dict]) -> dict:
-        plan = self.planner.plan(query, evidence)
+        """
+        Run the research agents against the same retrieved evidence.
+        """
+        plan = self.planner.plan(query)
         summary = self.reader.read(query, evidence)
         verification = self.verifier.verify(query, evidence)
+
+        try:
+            gaps = self.gap_analyzer.detect_gaps(query, evidence)
+            gap_analysis_error = None
+        except (RuntimeError, ValueError) as exc:
+            # Preserve the other agent results if gap analysis fails.
+            gaps = []
+            gap_analysis_error = str(exc)
+
         return {
+            "query": query,
             "plan": plan,
             "summary": summary,
             "verification": verification,
+            "potential_research_gaps": gaps,
+            "gap_analysis_error": gap_analysis_error,
             "results": evidence,
         }
 
@@ -102,25 +120,45 @@ class ResearchPipeline:
             "embeddings_file": str(embedding_file),
         }
 
-    def answer_query(self, query: str, candidate_k: int = 20, final_k: int = 5) -> dict:
-        embedding_files = self._find_latest_embeddings()
-        if not embedding_files:
-            raise FileNotFoundError(
-                "No embeddings are available yet. Upload and index a PDF before querying the research pipeline."
+    def answer_query(
+            self,
+            query: str,
+            candidate_k: int = 20,
+            final_k: int = 5,
+    ) -> dict:
+        """Run a research question through the compiled LangGraph workflow."""
+
+        if not isinstance(query, str) or not query.strip():
+            raise ValueError("The research query must not be empty.")
+
+        if candidate_k <= 0 or final_k <= 0 or final_k > candidate_k:
+            raise ValueError(
+                "Require candidate_k > 0 and 0 < final_k <= candidate_k."
             )
 
-        latest_file = embedding_files[0]
-        retriever = ResearchRetriever(str(latest_file))
+        embedding_files = self._find_latest_embeddings()
+
+        if not embedding_files:
+            raise FileNotFoundError(
+                "No embeddings are available yet. Upload and index a PDF "
+                "before querying the research pipeline."
+            )
+
+        retriever = ResearchRetriever()
 
         try:
-            evidence = retriever.search(
-                query=query,
+            workflow = ResearchLangGraphWorkflow(
+                retriever=retriever,
+                planner=self.agents.planner,
+                reader=self.agents.reader,
+                verifier=self.agents.verifier,
+                gap_analyzer=self.agents.gap_analyzer,
                 candidate_k=candidate_k,
                 final_k=final_k,
             )
-            return self.agents.run(query, evidence)
+
+            return workflow.run(query)
+
         finally:
-            try:
-                retriever.hybrid.qdrant.client.close()
-            except Exception:
-                pass
+            retriever.close()
+

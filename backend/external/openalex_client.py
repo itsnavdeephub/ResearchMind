@@ -19,7 +19,7 @@ class OpenAlexClient:
     def search(
             self,
             query: str,
-            per_page: int = 10
+            per_page: int = 50
     ):
         params = {
             "search": query,
