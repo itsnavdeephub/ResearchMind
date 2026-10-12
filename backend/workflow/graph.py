@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-
+import re
 from backend.agents.planner import PlannerAgent
 from backend.agents.reader import ReaderAgent
 from backend.agents.verifier import VerifierAgent
@@ -9,6 +9,7 @@ from backend.graph.ingest_graph import PaperGraphIngestor
 from backend.ingestion.pipeline import process_document
 from backend.retrieval.embeddings import BGEEmbedder
 from backend.retrieval.rag_retriever import ResearchRetriever
+from backend.external.auto_ingest import AutomaticIngestion
 
 
 class ResearchAgentTeam:
@@ -101,26 +102,162 @@ class ResearchPipeline:
             "indexed_chunks": len(embedded_chunks),
             "embeddings_file": str(embedding_file),
         }
+    
 
-    def answer_query(self, query: str, candidate_k: int = 20, final_k: int = 5) -> dict:
+    @staticmethod
+    def _evidence_is_insufficient(
+        query: str,
+        evidence: list[dict],
+    ) -> bool:
+        if not evidence:
+            return True
+
+        usable_evidence = [
+            item for item in evidence
+            if isinstance(item, dict)
+            and len((item.get("text") or "").strip()) >= 150
+        ]
+
+        if len(usable_evidence) < 2:
+            return True
+
+        paper_ids = {
+            item.get("document_id") or item.get("filename")
+            for item in usable_evidence
+            if item.get("document_id") or item.get("filename")
+        }
+
+        
+        # Prioritize distinctive topic terms over generic words.
+        stopwords = {
+            "what", "which", "where", "when", "who", "why",
+            "how", "does", "did", "are", "is", "the", "a",
+            "an", "and", "or", "to", "of", "in", "on", "for",
+            "with", "from", "by", "about", "can", "could",
+            "would", "should", "explain", "describe", "discuss",
+            "compare", "latest", "research", "paper", "papers",
+            "large", "models", "model", "language", "languages",
+        }
+
+        query_terms = {
+            token for token in re.findall(r"[a-z0-9]+", query.lower())
+            if len(token) > 2 and token not in stopwords
+        }
+
+        if not query_terms:
+            return False
+
+        relevant_chunks = 0
+
+        for item in usable_evidence:
+            text = (item.get("text") or "").lower()
+            title = (item.get("title") or "").lower()
+            content = set(
+                re.findall(r"[a-z0-9]+", f"{title} {text}")
+            )
+
+            matched_terms = query_terms.intersection(content)
+            coverage = len(matched_terms) / len(query_terms)
+
+            # Require at least 60% of distinctive query terms.
+            # For a single distinctive term, require that term.
+            if coverage >= 0.6:
+                relevant_chunks += 1
+            print(
+                "[EvidenceCheck] Paper:",
+                item.get("title") or item.get("filename"),
+            )
+            print(
+                "[EvidenceCheck] Excerpt:",
+                (item.get("text") or "")[:250].replace("\n", " "),
+            )       
+
+        
+        print(
+            f"[EvidenceCheck] Distinctive query terms: "
+            f"{sorted(query_terms)}"
+        )
+        print(
+            f"[EvidenceCheck] Relevant chunks: "
+            f"{relevant_chunks}/{len(usable_evidence)}"
+        )
+        print(f"[EvidenceCheck] Distinct papers: {len(paper_ids)}")
+
+        return relevant_chunks < 2
+
+    def answer_query(
+        self,
+        query: str,
+        candidate_k: int = 20,
+        final_k: int = 5,
+    ) -> dict:
         embedding_files = self._find_latest_embeddings()
+
         if not embedding_files:
             raise FileNotFoundError(
-                "No embeddings are available yet. Upload and index a PDF before querying the research pipeline."
+                "No embeddings are available yet. "
+                "Upload and index a PDF before querying the research pipeline."
             )
 
-        latest_file = embedding_files[0]
-        retriever = ResearchRetriever()
+        def retrieve_evidence():
+            retriever = ResearchRetriever()
+            try:
+                return retriever.search(
+                    query=query,
+                    candidate_k=candidate_k,
+                    final_k=final_k,
+                )
+            finally:
+                try:
+                    retriever.hybrid.qdrant.client.close()
+                except Exception:
+                    pass
+
+
+        print("\n[ResearchPipeline] Searching existing evidence...")
+        evidence = retrieve_evidence()
+
+        print(
+            "[ResearchPipeline] Automatically discovering papers "
+            "for every query..."
+        )
+
+        ingestion = None
+        ingestion_result = None
 
         try:
-            evidence = retriever.search(
+            ingestion = AutomaticIngestion()
+            ingestion_result = ingestion.run(
                 query=query,
-                candidate_k=candidate_k,
-                final_k=final_k,
+                max_results=3,
             )
-            return self.agents.run(query, evidence)
+        except Exception as exc:
+            print(f"[ResearchPipeline] Automatic ingestion failed: {exc}")
         finally:
-            try:
-                retriever.hybrid.qdrant.client.close()
-            except Exception:
-                pass
+            if ingestion is not None:
+                try:
+                    ingestion.close()
+                except Exception as exc:
+                    print(
+                        f"[ResearchPipeline] Ingestion cleanup warning: {exc}"
+                    )
+
+        newly_indexed = (
+            ingestion_result.get("processed", 0)
+            if isinstance(ingestion_result, dict)
+            else 0
+        )
+
+        if newly_indexed > 0:
+            print(
+                f"[ResearchPipeline] Indexed {newly_indexed} new paper(s). "
+                "Retrieving evidence again..."
+            )
+            evidence = retrieve_evidence()
+        else:
+            print(
+                "[ResearchPipeline] No new papers indexed. "
+                "Using existing evidence."
+            )
+
+        return self.agents.run(query, evidence)

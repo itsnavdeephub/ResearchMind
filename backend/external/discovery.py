@@ -27,14 +27,45 @@ class PaperDiscovery:
      print("\nLoading BGE-M3 for relevance screening...")
      self.relevance_embedder = BGEEmbedder()
 
+        
+
     def generate_queries(self, query: str):
-        """Preserve the user's complete research question."""
+        """Generate concise academic queries from a research question."""
         query = " ".join(query.strip().split())
 
         if not query:
             return []
 
-        return [query]
+        normalized = re.sub(r"[^\w\s+-]", " ", query.lower())
+        tokens = normalized.split()
+
+        keywords = [
+            token for token in tokens
+            if token not in self.STOPWORDS and len(token) > 1
+        ]
+
+        if not keywords:
+            return [query]
+
+        queries = []
+
+        def add_query(parts):
+            candidate = " ".join(parts).strip()
+            if candidate and candidate not in queries:
+                queries.append(candidate)
+
+        # Main topic query.
+        add_query(keywords)
+
+        # Shorter variants for academic search providers.
+        if len(keywords) > 5:
+            add_query(keywords[:6])
+
+        if len(keywords) > 8:
+            add_query(keywords[2:8])
+
+        return queries
+
 
     @staticmethod
     def _title_key(title):

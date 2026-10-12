@@ -344,8 +344,8 @@
 
     <!-- Gap Analysis -->
     <a class="flex items-center gap-4 text-on-surface-variant hover:bg-surface-container-high rounded-xl px-4 py-3 hover:bg-surface-container-highest/50 transition-all duration-200 hover:translate-x-1" href="#">
-        <span class="material-symbols-outlined">query_stats</span>
-        <span class="font-title-md text-title-md">Gap Analysis</span>
+        <span class="material-symbols-outlined"></span>
+        <span class="font-title-md text-title-md"></span>
     </a>
 
 </div>
@@ -860,6 +860,40 @@ function renderChatList() {
         }
     }
 
+function extractDatasetUsed(paper) {
+    // Use a structured value if one is added by the backend later.
+    if (
+        typeof paper.dataset_used === 'string' &&
+        paper.dataset_used.trim()
+    ) {
+        return paper.dataset_used.trim();
+    }
+
+    // Paper Search currently provides abstracts, not a dedicated
+    // dataset_used field. Detect only explicit dataset mentions.
+    const text = paper.abstract || '';
+    const patterns = [
+        /\b([A-Z][A-Za-z0-9-]*(?:\s+[A-Z][A-Za-z0-9-]*){0,4})\s+(?:dataset|benchmark|corpus)\b/g,
+        /\b(?:dataset|benchmark|corpus)\s+(?:named|called)\s+([A-Z][A-Za-z0-9-]*(?:\s+[A-Z][A-Za-z0-9-]*){0,4})/g
+    ];
+
+    const found = [];
+
+    for (const pattern of patterns) {
+        for (const match of text.matchAll(pattern)) {
+            const name = match[1]?.trim();
+
+            if (name && !found.includes(name)) {
+                found.push(name);
+            }
+        }
+    }
+
+    return found.length
+        ? found.join(', ')
+        : 'Not identified in abstract';
+}
+
 
 function renderPaperResults(papers, query = '') {
     paperResults.replaceChildren();
@@ -953,6 +987,126 @@ function renderPaperResults(papers, query = '') {
     });
 
     paperResults.appendChild(list);
+    
+    // ---------- Paper summary table ----------
+    // Keep the existing paper cards above; append a table below them.
+
+    const summarySection = document.createElement('section');
+    summarySection.className = 'mx-auto mt-10 max-w-6xl';
+
+    const summaryTitle = document.createElement('h2');
+    summaryTitle.className = 'mb-2 text-xl font-bold text-slate-900';
+    summaryTitle.textContent = 'Paper comparison table';
+
+    const summaryNote = document.createElement('p');
+    summaryNote.className = 'mb-4 text-sm text-slate-500';
+    summaryNote.textContent =
+        'Dataset names are identified from abstracts when explicitly mentioned. ' +
+        'Relevance scores are shown as percentages.';
+
+    const tableWrapper = document.createElement('div');
+    tableWrapper.className =
+        'overflow-x-auto rounded-xl border border-slate-200 bg-white';
+
+    const table = document.createElement('table');
+    table.className =
+        'min-w-full divide-y divide-slate-200 text-left text-sm';
+
+    const headers = [
+        'Paper title',
+        'Publication year',
+        'Relevance score',
+        'Dataset used',
+        'Paper link'
+    ];
+
+    const thead = document.createElement('thead');
+    thead.className = 'bg-slate-50';
+
+    const headerRow = document.createElement('tr');
+
+    headers.forEach(label => {
+        const th = document.createElement('th');
+        th.scope = 'col';
+        th.className =
+            'px-4 py-3 font-semibold text-slate-700 whitespace-nowrap';
+        th.textContent = label;
+        headerRow.appendChild(th);
+    });
+
+    thead.appendChild(headerRow);
+
+    const tbody = document.createElement('tbody');
+    tbody.className = 'divide-y divide-slate-100';
+
+    papers.forEach(paper => {
+        const row = document.createElement('tr');
+        row.className = 'hover:bg-slate-50';
+
+        const score = Number(paper.relevance_score);
+        const scoreText =
+            paper.relevance_score !== null &&
+            paper.relevance_score !== undefined &&
+            paper.relevance_score !== '' &&
+            Number.isFinite(score)
+                ? `${(score * 100).toFixed(1)}%`
+                : 'Not available';
+
+        const values = [
+            paper.title || 'Untitled paper',
+            paper.publication_year || 'Unknown',
+            scoreText,
+            extractDatasetUsed(paper)
+        ];
+
+        values.forEach(value => {
+            const td = document.createElement('td');
+            td.className =
+                'px-4 py-3 align-top text-slate-700 min-w-[130px]';
+            td.textContent = String(value);
+            row.appendChild(td);
+        });
+
+        const linkCell = document.createElement('td');
+        linkCell.className = 'px-4 py-3 align-top whitespace-nowrap';
+
+        const paperUrl = paper.landing_page || paper.pdf_url;
+
+        if (paperUrl) {
+            try {
+                const parsedUrl = new URL(paperUrl);
+
+                if (
+                    parsedUrl.protocol === 'https:' ||
+                    parsedUrl.protocol === 'http:'
+                ) {
+                    const link = document.createElement('a');
+                    link.href = parsedUrl.href;
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    link.className =
+                        'font-semibold text-indigo-700 underline hover:text-indigo-900';
+                    link.textContent = 'Open paper';
+                    linkCell.appendChild(link);
+                }
+            } catch (_) {
+                // Ignore invalid paper URLs.
+            }
+        }
+
+        if (!linkCell.childElementCount) {
+            linkCell.textContent = 'Unavailable';
+        }
+
+        row.appendChild(linkCell);
+        tbody.appendChild(row);
+    });
+
+    table.append(thead, tbody);
+    tableWrapper.appendChild(table);
+    summarySection.append(summaryTitle, summaryNote, tableWrapper);
+    paperResults.appendChild(summarySection);
+
 }
 
 

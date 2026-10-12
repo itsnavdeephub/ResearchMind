@@ -1,6 +1,7 @@
 from pathlib import Path
 import hashlib
 import requests
+import re
 
 
 class PDFDownloader:
@@ -56,38 +57,44 @@ class PDFDownloader:
     # Resolve PDF URL
     # ---------------------------------
 
-    def resolve_pdf_url(
-        self,
-        paper: dict
-    ):
-        pdf_url = paper.get(
-            "pdf_url"
-        )
+    def resolve_pdf_url(self, paper: dict):
+        pdf_url = paper.get("pdf_url")
 
         if pdf_url:
             return pdf_url
 
         paper_url = (
             paper.get("paper_url")
-            or
-            paper.get("landing_page")
+            or paper.get("landing_page")
         )
 
         if not paper_url:
             return None
 
-        # Currently support Zenodo repository fallback.
+        # Resolve arXiv abstract pages to their PDF URLs.
+        if "arxiv.org/" in paper_url.lower():
+            arxiv_id = paper.get("arxiv_id")
+
+            if not arxiv_id:
+                match = re.search(
+                    r"arxiv\.org/(?:abs|pdf)/([^/?#]+)",
+                    paper_url,
+                    re.IGNORECASE,
+                )
+                if match:
+                    arxiv_id = match.group(1).removesuffix(".pdf")
+
+            if arxiv_id:
+                return f"https://arxiv.org/pdf/{arxiv_id}.pdf"
+
+        # Existing Zenodo repository fallback.
         try:
             response = requests.get(
                 paper_url,
                 timeout=30,
                 allow_redirects=True,
-                headers={
-                    "User-Agent":
-                    "ResearchMind/1.0"
-                }
+                headers={"User-Agent": "ResearchMind/1.0"},
             )
-
             response.raise_for_status()
 
             final_url = response.url
@@ -95,58 +102,30 @@ class PDFDownloader:
             if "zenodo.org/records/" not in final_url:
                 return None
 
-            record_id = (
-                final_url
-                .rstrip("/")
-                .split("/")[-1]
-            )
-
-            api_url = (
-                f"https://zenodo.org/api/records/"
-                f"{record_id}"
-            )
+            record_id = final_url.rstrip("/").split("/")[-1]
+            api_url = f"https://zenodo.org/api/records/{record_id}"
 
             api_response = requests.get(
                 api_url,
                 timeout=30,
-                headers={
-                    "User-Agent":
-                    "ResearchMind/1.0"
-                }
+                headers={"User-Agent": "ResearchMind/1.0"},
             )
-
             api_response.raise_for_status()
 
             record = api_response.json()
 
-            for file_info in record.get(
-                "files",
-                []
-            ):
-                key = file_info.get(
-                    "key",
-                    ""
-                )
+            for file_info in record.get("files", []):
+                key = file_info.get("key", "")
+                file_url = file_info.get("links", {}).get("self")
 
-                file_url = (
-                    file_info
-                    .get("links", {})
-                    .get("self")
-                )
-
-                if (
-                    key.lower().endswith(".pdf")
-                    and file_url
-                ):
+                if key.lower().endswith(".pdf") and file_url:
                     return file_url
 
-        except requests.RequestException as e:
-            print(
-                "Repository PDF resolution failed:",
-                str(e)
-            )
+        except requests.RequestException as exc:
+            print("Repository PDF resolution failed:", str(exc))
 
         return None
+
 
     # ---------------------------------
     # Download PDF

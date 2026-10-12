@@ -11,8 +11,8 @@ class ReaderAgent:
 
         # Conservative prompt budget for Qwen's 8192-token context.
         self.max_total_evidence_chars = 5000
-        self.max_chunk_chars = 1200
-        self.max_output_tokens = 1100
+        self.max_chunk_chars = 2500
+        self.max_output_tokens = 2500
 
     def read(self, query: str, evidence: list[dict]) -> str:
         if not evidence:

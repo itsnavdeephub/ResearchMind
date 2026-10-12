@@ -64,15 +64,10 @@ class AutomaticIngestion:
                 skipped += 1
                 continue
 
-            if not paper.get("pdf_url"):
-                print("No accessible PDF.")
-                no_pdf += 1
-                continue
-
             pdf_path = self.downloader.download(paper)
 
             if not pdf_path:
-                print("PDF download failed.")
+                print("PDF unavailable or download failed.")
                 no_pdf += 1
                 continue
 
@@ -151,9 +146,21 @@ class AutomaticIngestion:
         print("================================")
         print("Fully processed:", processed)
         print("Already existed:", skipped)
-        print("No PDF / download failed:", no_pdf)
+        print("No PDF / download failed:", no_pdf)   
         print("Failed:", failed)
-        print("Qdrant points:", self.qdrant.count())
+
+        qdrant_points = self.qdrant.count()
+        print("Qdrant points:", qdrant_points)
+
+        return {
+            "discovered": len(papers),
+            "processed": processed,
+            "skipped": skipped,
+            "no_pdf": no_pdf,
+            "failed": failed,
+            "qdrant_points": qdrant_points,
+        }
+
 
     def close(self):
         self.registry.close()
