@@ -1,12 +1,16 @@
 from fastapi import APIRouter, HTTPException
+import json
+import re
+from pathlib import Path
 
 from backend.models import ResearchQuery, ResearchResponse
 from backend.workflow.graph import ResearchPipeline
 from fastapi import APIRouter, HTTPException
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
-
+from backend.external.auto_ingest import AutomaticIngestion
 from backend.external.discovery import PaperDiscovery
+from backend.agents.research_extractor import extract_paper
 
 router = APIRouter(
     prefix="/api",
@@ -113,6 +117,7 @@ async def search_papers(request: PaperSearchRequest):
                 "source": paper.get("source"),
                 "doi": paper.get("doi"),
                 "arxiv_id": paper.get("arxiv_id"),
+                "openalex_id": paper.get("openalex_id"),
                 "landing_page": paper.get("landing_page"),
                 "pdf_url": paper.get("pdf_url"),
                 "is_open_access": paper.get("is_open_access"),
@@ -138,4 +143,115 @@ async def search_papers(request: PaperSearchRequest):
         raise HTTPException(
             status_code=500,
             detail=f"Paper discovery failed: {str(exc)}",
+        ) from ex
+
+
+class PaperProcessRequest(BaseModel):
+    title: str = Field(min_length=1, max_length=1000)
+    doi: str | None = Field(default=None, max_length=300)
+    arxiv_id: str | None = Field(default=None, max_length=100)
+    openalex_id: str | None = Field(default=None, max_length=200)
+    abstract: str | None = Field(default=None, max_length=50000)
+    publication_year: int | None = Field(default=None, ge=1900, le=2100)
+    source: str | None = Field(default=None, max_length=100)
+    landing_page: str | None = Field(default=None, max_length=2000)
+    pdf_url: str | None = Field(default=None, max_length=2000)
+    is_open_access: bool | None = None
+
+
+def _process_selected_paper(paper: dict):
+    ingestion = AutomaticIngestion()
+    try:
+        return ingestion.process_paper(paper)
+    finally:
+        ingestion.close()
+
+
+@router.post("/papers/process")
+async def process_selected_paper(request: PaperProcessRequest):
+    paper = request.model_dump(exclude_none=True)
+
+    if not any(
+        paper.get(key)
+        for key in ("doi", "arxiv_id", "openalex_id")
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="A DOI, arXiv ID, or OpenAlex ID is required.",
+        )
+
+    try:
+        result = await run_in_threadpool(
+            _process_selected_paper,
+            paper,
+        )
+        return result
+    except Exception as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Selected paper processing failed: {str(exc)}",
         ) from exc
+
+
+class PaperExtractionRequest(BaseModel):
+    document_id: str = Field(min_length=16, max_length=64)
+
+
+def _validate_document_id(document_id: str) -> str:
+    # Prevent path traversal; processed IDs may be hex IDs or existing
+    # project-specific names containing letters, numbers, underscores or hyphens.
+    if not re.fullmatch(r"[A-Za-z0-9_-]{16,64}", document_id):
+        raise HTTPException(status_code=400, detail="Invalid document ID.")
+    return document_id
+
+
+def _read_extraction(document_id: str):
+    document_id = _validate_document_id(document_id)
+    output_path = (
+        Path("data/extractions")
+        / f"{document_id}_extraction.json"
+    )
+
+    if not output_path.is_file():
+        raise HTTPException(
+            status_code=404,
+            detail="No saved extraction exists for this document yet.",
+        )
+
+    try:
+        return json.loads(output_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise HTTPException(
+            status_code=500,
+            detail="The saved extraction could not be read.",
+        ) from exc
+
+
+@router.post("/papers/extract")
+async def extract_selected_paper(request: PaperExtractionRequest):
+    """Extract structured research details from an already processed paper."""
+    document_id = _validate_document_id(request.document_id)
+    processed_path = Path("data/processed") / f"{document_id}.json"
+
+    if not processed_path.is_file():
+        raise HTTPException(
+            status_code=404,
+            detail="Processed paper not found. Process the full paper first.",
+        )
+
+    try:
+        await run_in_threadpool(extract_paper, document_id)
+        return await run_in_threadpool(_read_extraction, document_id)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Paper extraction failed: {str(exc)}",
+        ) from exc
+
+
+@router.get("/papers/extractions/{document_id}")
+async def get_paper_extraction(document_id: str):
+    """Return the saved extraction JSON for a processed paper."""
+    return await run_in_threadpool(_read_extraction, document_id)

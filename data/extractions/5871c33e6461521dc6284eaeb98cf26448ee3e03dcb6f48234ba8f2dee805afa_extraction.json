@@ -1,0 +1,465 @@
+{
+  "document_id": "5871c33e6461521dc6284eaeb98cf26448ee3e03dcb6f48234ba8f2dee805afa",
+  "title": "Reducing ANN-SNN Conversion Error via Residual Membrane Potential Alignment",
+  "source_file": "data/processed/5871c33e6461521dc6284eaeb98cf26448ee3e03dcb6f48234ba8f2dee805afa.json",
+  "extraction_model": "qwen-research",
+  "source_sections": 24,
+  "segments_processed": 14,
+  "extraction": {
+    "datasets": [
+      {
+        "name": "CIFAR-10",
+        "size": null,
+        "sources": [],
+        "subjects_or_variables": [
+          "classes"
+        ],
+        "split_or_usage": null,
+        "details": null,
+        "evidence": [
+          {
+            "section": "Reducing ANN-SNN Conversion Error via Residual Membrane Potential Alignment",
+            "quote": "Evaluations on CIFAR-10, CIFAR-100 and ImageNet"
+          }
+        ]
+      },
+      {
+        "name": "CIFAR-100",
+        "size": null,
+        "sources": [],
+        "subjects_or_variables": [
+          "classes"
+        ],
+        "split_or_usage": null,
+        "details": null,
+        "evidence": [
+          {
+            "section": "Reducing ANN-SNN Conversion Error via Residual Membrane Potential Alignment",
+            "quote": "Evaluations on CIFAR-10, CIFAR-100 and ImageNet"
+          }
+        ]
+      },
+      {
+        "name": "ImageNet",
+        "size": null,
+        "sources": [],
+        "subjects_or_variables": [
+          "classes"
+        ],
+        "split_or_usage": null,
+        "details": null,
+        "evidence": [
+          {
+            "section": "Reducing ANN-SNN Conversion Error via Residual Membrane Potential Alignment",
+            "quote": "Evaluations on CIFAR-10, CIFAR-100 and ImageNet"
+          }
+        ]
+      },
+      {
+        "name": "ImageNet1k",
+        "size": null,
+        "sources": [],
+        "subjects_or_variables": [
+          "classification tasks"
+        ],
+        "split_or_usage": null,
+        "details": "Used for evaluating the conversion methods on ViT models.",
+        "evidence": [
+          {
+            "section": "C. Comparison to Other Conversion Methods on ViT Models",
+            "quote": "Our experiments on the ImageNet1k dataset outperforms most of the Transformer-SNN and ANN-SNN methods"
+          }
+        ]
+      }
+    ],
+    "methods": [
+      {
+        "name": "SCR-Conv2d Competitive Refinement Layer",
+        "details": "Built with grouped convolution to sharpen feature discrimination, eliminate redundant spikes, and stabilize encoding under tiny time windows.",
+        "parameters": [
+          "grouped convolution"
+        ],
+        "evidence": [
+          {
+            "section": "Reducing ANN-SNN Conversion Error via Residual Membrane Potential Alignment",
+            "quote": "A dedicated SCR-Conv2d competitive refinement layer with grouped convolution is further built to sharpen feature discrimination, eliminate redundant spikes and stabilize encoding under tiny time windows."
+          }
+        ]
+      },
+      {
+        "name": "SRMP method",
+        "details": "Introduces a regularization term L_RMPD to regularize residual membrane potential and incorporates a competitive refinement layer to boost optimization performance.",
+        "parameters": [
+          "L_RMPD regularization term",
+          "competitive refinement layer"
+        ],
+        "evidence": [
+          {
+            "section": "I. INTRODUCTION",
+            "quote": "a competitive refinement layer is incorporated to further boost the optimization performance of the SRMP method."
+          }
+        ]
+      },
+      {
+        "name": "QCFS Scheme",
+        "details": "Replaces the standard ReLU activation with a specialized activation function to minimize the error term in ANN-SNN conversion.",
+        "parameters": [
+          "λ^l = θl",
+          "φ = 0.5"
+        ],
+        "evidence": [
+          {
+            "section": "A. ANN-SNN Conversion",
+            "quote": "It replaces the standard ReLU activation with a specialized activation function matching the temporal dynamics of spiking neurons, thereby minimizing the error term in Eq. (9)"
+          }
+        ]
+      },
+      {
+        "name": "SRMP Method",
+        "details": "Centers on residual membrane potential distribution to alleviate issues related to conversion errors.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "B. Constraints on Membrane Potential",
+            "quote": "Our SRMP method also centers on residual membrane potential distribution, with a stronger focus on its impact on layer-wise accumulated conversion errors."
+          }
+        ]
+      },
+      {
+        "name": "IF Neuron Model",
+        "details": "The model uses a membrane potential update rule and a soft reset mechanism.",
+        "parameters": [
+          "membrane potential m^l(t)",
+          "firing threshold θ^l",
+          "synaptic weight matrix W^l"
+        ],
+        "evidence": [
+          {
+            "section": "III. PRELIMINARIES",
+            "quote": "To precisely retain analog activation information during conversion, we adopt the soft (subtractive) reset mechanism"
+          }
+        ]
+      },
+      {
+        "name": "Analysis of Residual Membrane Potential Distribution",
+        "details": "The analysis focuses on the distribution of residual membrane potential (RMP) under quantization, using simulated membrane potential derived from the ANN branch.",
+        "parameters": [
+          "Central Limit Theorem (CLT)",
+          "Normal distribution approximation",
+          "Partitioning of input range into subintervals"
+        ],
+        "evidence": [
+          {
+            "section": "A. Distribution of Residual Membrane Potential under Quantization",
+            "quote": "We adopt the simulated membrane potential derived from the ANN branch for analysis."
+          },
+          {
+            "section": "A. Distribution of Residual Membrane Potential under Quantization",
+            "quote": "Based on the Central Limit Theorem (CLT), the input signal received by each neuron approximately obeys a normal distribution."
+          }
+        ]
+      },
+      {
+        "name": "SRMP-based Regularization",
+        "details": "A regularization strategy that reduces conversion errors by shifting the membrane potential distribution.",
+        "parameters": [
+          "m_init (trainable parameter initialized to 0.5)",
+          "λ (hyperparameter controlling the strength of regularization)",
+          "λ_n (class-specific regularization weights)"
+        ],
+        "evidence": [
+          {
+            "section": "A. SRMP-based Regularization",
+            "quote": "We propose a regularization strategy named SRMP, which reduces conversion errors by shifting the membrane potential distribution."
+          }
+        ]
+      },
+      {
+        "name": "L_RMPD Regularizer",
+        "details": "Designed to minimize the overall 2 error while preserving the mean value of membrane potentials in networks with general activations.",
+        "parameters": [
+          "λn = f(d^k · p) with f′ > 0",
+          "shift compensation for neuron outputs"
+        ],
+        "evidence": [
+          {
+            "section": "A. SRMP-based Regularization",
+            "quote": "the regularizer LRMPD remains valid for tuning mLinit"
+          },
+          {
+            "section": "A. SRMP-based Regularization",
+            "quote": "we introduce a constant shift compensation for neuron outputs"
+          }
+        ]
+      },
+      {
+        "name": "Spike Competitive Refinement (SCR)",
+        "details": "Enhances feature contrast and stabilizes input distributions by inserting SCR-Conv2d layer after standard convolution layers.",
+        "parameters": [
+          "Grouped convolution layer named SCR-Conv2d",
+          "Neurons within the same channel mutually suppress one another through trainable convolution kernels",
+          "Refinement signals directly act on spike sequences"
+        ],
+        "evidence": [
+          {
+            "section": "B. Spike Competitive Refinement",
+            "quote": "To resolve this fundamental limitation from within the network architecture, we introduce the Spike Competitive Refinement (SCR) mechanism."
+          },
+          {
+            "section": "A. SRMP-based Regularization",
+            "quote": "Fig. 5. Architecture of SCR-Conv2d. The SCR-Conv2d layer is inserted after the standard convolutional layer."
+          }
+        ]
+      },
+      {
+        "name": "SRMP",
+        "details": "Fine-tuning the initial membrane potential via the designed regularizer.",
+        "parameters": [
+          "Regularization constraints applied to fine-tune the initial membrane potentials of IF layers placed after fully-connected (FC) layers and convolutional layers."
+        ],
+        "evidence": [
+          {
+            "section": "A. Experiment settings",
+            "quote": "In this section, we validate the performance of two proposed strategies: fine-tuning the initial membrane potential via the designed regularizer, and integrating the SCR-Conv2d module. We name these two methods SRMP and SCR-SRMP, respectively."
+          }
+        ]
+      },
+      {
+        "name": "SCR-SRMP",
+        "details": "Integrating the SCR-Conv2d module into the network backbone and then performing fine-tuning on the initial membrane potentials.",
+        "parameters": [
+          "Trainable SCR-Conv2d layers inserted into the network backbone.",
+          "Batch size set to 500 during fine-tuning.",
+          "Learning rate set to 0.1 during fine-tuning."
+        ],
+        "evidence": [
+          {
+            "section": "A. Experiment settings",
+            "quote": "In this section, we validate the performance of two proposed strategies: fine-tuning the initial membrane potential via the designed regularizer, and integrating the SCR-Conv2d module. We name these two methods SRMP and SCR-SRMP, respectively."
+          }
+        ]
+      },
+      {
+        "name": "SRMP (Residual Membrane Potential Alignment)",
+        "details": "Used for aligning residual membrane potential during ANN-SNN conversion.",
+        "parameters": [
+          "time steps (T)"
+        ],
+        "evidence": [
+          {
+            "section": "C. Comparison to Other Conversion Methods on ViT Models",
+            "quote": "SRMP achieves an accuracy of 78.12% at 6 time steps for ViT-B/16"
+          }
+        ]
+      },
+      {
+        "name": "ECMT (Enhanced Continuous Membrane Threshold) Framework",
+        "details": "Used for evaluating the classification accuracy of fine-tuned ViT models with SRMP.",
+        "parameters": [
+          "positive and negative thresholds unified"
+        ],
+        "evidence": [
+          {
+            "section": "D. Effect of SRMP on ViT under ECMT Framework",
+            "quote": "equipped with the SRMP regularizer based on the ECMT framework"
+          }
+        ]
+      },
+      {
+        "name": "Fixed Constant Regularization Weight",
+        "details": "used as a comparison method to demonstrate the effectiveness of dynamic weight",
+        "parameters": [
+          "fixed weight"
+        ],
+        "evidence": [
+          {
+            "section": "H. Ablation Study on Dynamic Regularization Weight",
+            "quote": "L<sub>RMPD</sub> with fixed regularization weight achieves inferior convergence performance on CIFAR-10 compared to the dynamic weight"
+          }
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "claim": "The SRMP method achieves competitive accuracy under ultrashort time steps T = 2, 4, 8.",
+        "values": [
+          "T = 2, 4, 8"
+        ],
+        "evidence": [
+          {
+            "section": "I. INTRODUCTION",
+            "quote": "This strategy is compatible with diverse spiking neuron architectures and achieves competitive accuracy under ultrashort time steps T = 2, 4, 8."
+          }
+        ]
+      },
+      {
+        "claim": "Residual errors persist due to unevenness of layerwise conversion errors.",
+        "values": [],
+        "evidence": [
+          {
+            "section": "A. ANN-SNN Conversion",
+            "quote": "Nevertheless, the unevenness of conversion errors cannot be completely eliminated even with QCFS, resulting in progressive error accumulation across network layers."
+          }
+        ]
+      },
+      {
+        "claim": "Boundary-heavy multimodal RMP distribution introduces systematic clipping error leading to mismatch between ANN and SNN outputs.",
+        "values": [],
+        "evidence": [
+          {
+            "section": "A. Distribution of Residual Membrane Potential under Quantization",
+            "quote": "the boundary-heavy multimodal RMP distribution induced by quantization introduces systematic clipping error, which ultimately leads to an inherent mismatch between the mean activation of the ANN and the statistical mean spike output of the converted SNN."
+          }
+        ]
+      },
+      {
+        "claim": "The regularized RMPD is closer to a Gaussian distribution after adjustment.",
+        "values": [],
+        "evidence": [
+          {
+            "section": "A. SRMP-based Regularization",
+            "quote": "the regularized RMPD is closer to Gaussian distribution after adjustment."
+          }
+        ]
+      },
+      {
+        "claim": "SCR mechanism enhances feature contrast and stabilizes input distributions",
+        "values": [],
+        "evidence": [
+          {
+            "section": "B. Spike Competitive Refinement",
+            "quote": "SCR enhances feature contrast, which equivalently reduces the variance of neuron input signals and stabilizes input distributions."
+          }
+        ]
+      },
+      {
+        "claim": "Our model outperforms almost all the other conversion methods on CIFAR-10 and CIFAR-100 datasets when T=2,4,8.",
+        "values": [],
+        "evidence": [
+          {
+            "section": "B. Comparison with Other Competitive CNN-based Conversion Algorithms",
+            "quote": "On CIFAR-10, CIFAR-100 datasets, our model outperforms almost all the other conversion methods when T=2,4,8 (note that SRP needs 4 extra time steps)."
+          }
+        ]
+      },
+      {
+        "claim": "SCR-SRMP achieves an accuracy of 56.46% at 16 timesteps for VGG16 on ImageNet, 5.54% higher compared with QCFS.",
+        "values": [
+          "56.46%",
+          "5.54%"
+        ],
+        "evidence": [
+          {
+            "section": "B. Comparison with Other Competitive CNN-based Conversion Algorithms",
+            "quote": "Besides, on ImageNet, SCR-SRMP achieves an accuracy of 56.46% at 16 timesteps for VGG16, 5.54% higher compared with QCFS, and also outperforms QCFS at other time steps."
+          }
+        ]
+      },
+      {
+        "claim": "SRMP outperforms other methods on ViT-B/16 at 6 time steps on ImageNet1k.",
+        "values": [
+          "78.12% accuracy"
+        ],
+        "evidence": [
+          {
+            "section": "C. Comparison to Other Conversion Methods on ViT Models",
+            "quote": "SRMP achieves an accuracy of 78.12% at 6 time steps for ViT-B/16"
+          }
+        ]
+      },
+      {
+        "claim": "SRMP improves classification accuracy on ImageNet with ViT-B/16.",
+        "values": [
+          "7.19% higher accuracy at T=2"
+        ],
+        "evidence": [
+          {
+            "section": "D. Effect of SRMP on ViT under ECMT Framework",
+            "quote": "We achieve an accuracy of 7.19% higher at T=2 for ViT-B/16 on ImageNet"
+          }
+        ]
+      },
+      {
+        "claim": "average distribution shift gradually decreases and converges to a plateau during the fine-tuning process on most of the ViT models",
+        "values": [],
+        "evidence": [
+          {
+            "section": "F. Effect of Loss Induction on ViT",
+            "quote": "the average distribution shift gradually decreases and converges to a plateau during the fine-tuning process on most of the ViT models."
+          }
+        ]
+      },
+      {
+        "claim": "SRMP and SCR-SRMP achieve consistent accuracy gains over vanilla QCFS",
+        "values": [
+          "92.84% at T = 2 for SCR-SRMP on VGG-16"
+        ],
+        "evidence": [
+          {
+            "section": "G. Conversion Accuracy Evaluation",
+            "quote": "both SRMP and SCR-SRMP achieve consistent accuracy gains over vanilla QCFS"
+          }
+        ]
+      },
+      {
+        "claim": "Fixed weight leads to overfitting and degradation of ANN's accuracy",
+        "values": [],
+        "evidence": [
+          {
+            "section": "H. Ablation Study on Dynamic Regularization Weight",
+            "quote": "This stems from overfitting induced by the constant large regularization weight, which drastically degrades the original ANN’s accuracy."
+          }
+        ]
+      }
+    ],
+    "explicit_limitations": [
+      {
+        "description": "The ideal premise of identical input distributions between ANN and SNN is hard to guarantee in practice, leading to systematic shifts and residual errors.",
+        "evidence": [
+          {
+            "section": "A. ANN-SNN Conversion",
+            "quote": "The ideal premise of identical input distributions between ANN and SNN is hard to guarantee in practice, which introduces systematic shifts caused by the unevenness of layerwise conversion errors."
+          }
+        ]
+      }
+    ],
+    "observed_failure_cases": [
+      {
+        "description": "Unevenness of layerwise conversion errors leads to progressive error accumulation across network layers.",
+        "evidence": [
+          {
+            "section": "A. ANN-SNN Conversion",
+            "quote": "Nevertheless, the unevenness of conversion errors cannot be completely eliminated even with QCFS, resulting in progressive error accumulation across network layers."
+          }
+        ]
+      },
+      {
+        "description": "Multimodal RMP distribution causes systematic clipping error, leading to mismatch between the mean activation of the ANN and the statistical mean spike output of the converted SNN.",
+        "evidence": [
+          {
+            "section": "A. Distribution of Residual Membrane Potential under Quantization",
+            "quote": "the boundary-heavy multimodal RMP distribution induced by quantization introduces systematic clipping error, which ultimately leads to an inherent mismatch between the mean activation of the ANN and the statistical mean spike output of the converted SNN."
+          }
+        ]
+      },
+      {
+        "description": "At larger time steps, the baseline accuracy saturates with little potential for further improvement.",
+        "evidence": [
+          {
+            "section": "B. Comparison with Other Competitive CNN-based Conversion Algorithms",
+            "quote": "At larger time steps, the baseline accuracy saturates with little potential for further improvement."
+          }
+        ]
+      },
+      {
+        "description": "Fixed weight scheme yields a faster drop of L<sub>RMPD</sub> but leads to overfitting and poor performance",
+        "evidence": [
+          {
+            "section": "H. Ablation Study on Dynamic Regularization Weight",
+            "quote": "the fixed-weight scheme yields a faster drop of L<sub>RMPD</sub>. This stems from overfitting induced by the constant large regularization weight, which drastically degrades the original ANN’s accuracy."
+          }
+        ]
+      }
+    ]
+  }
+}

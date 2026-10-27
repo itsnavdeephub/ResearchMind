@@ -306,6 +306,69 @@
             box-shadow: 0 0 0 3px rgba(70, 72, 212, 0.1);
         }
     </style>
+    <style>
+    body.research-modal-open {
+        overflow: hidden;
+    }
+
+    #researchExtractionModal {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: rgba(15, 23, 42, 0.38);
+        backdrop-filter: blur(7px);
+        -webkit-backdrop-filter: blur(7px);
+    }
+
+    #researchExtractionModal[hidden] {
+        display: none;
+    }
+
+    #researchExtractionDialog {
+        width: min(900px, 100%);
+        max-height: 88vh;
+        overflow-y: auto;
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        box-shadow: 0 25px 80px rgba(15, 23, 42, 0.28);
+        padding: 24px;
+        animation: researchModalIn 180ms ease-out;
+    }
+
+    @keyframes researchModalIn {
+        from {
+            opacity: 0;
+            transform: translateY(12px) scale(0.985);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    @media (max-width: 640px) {
+        #researchExtractionModal {
+            padding: 10px;
+        }
+
+        #researchExtractionDialog {
+            max-height: 94vh;
+            padding: 16px;
+            border-radius: 16px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        #researchExtractionDialog {
+            animation: none;
+        }
+    }
+</style>
 </head>
 <body class="text-on-surface font-body-lg h-screen overflow-hidden flex">
 <!-- SideNavBar -->
@@ -472,7 +535,38 @@
 </main>
 </div>
 </div>
+<div id="researchExtractionModal" hidden>
+    <section
+        id="researchExtractionDialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="researchExtractionTitle"
+        tabindex="-1"
+    >
+        <div class="mb-4 flex items-start justify-between gap-4">
+            <div>
+                <h2
+                    id="researchExtractionTitle"
+                    class="text-xl font-bold text-slate-900"
+                >
+                    Extracted Research
+                </h2>
+                <p class="mt-1 text-sm text-slate-500">
+                    Datasets, methods, findings and evidence from the paper.
+                </p>
+            </div>
 
+            <button
+                id="closeResearchExtraction"
+                type="button"
+                aria-label="Close extracted research"
+                class="rounded-lg px-3 py-1 text-2xl text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+            >×</button>
+        </div>
+
+        <div id="researchExtractionModalContent"></div>
+    </section>
+</div>
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
@@ -894,6 +988,289 @@ function extractDatasetUsed(paper) {
         : 'Not identified in abstract';
 }
 
+async function processSelectedPaper(paper, button, statusElement, actions) {
+    const identifier = paper.doi || paper.arxiv_id || paper.openalex_id;
+
+    if (!identifier) {
+        statusElement.textContent =
+            'Cannot process: this paper has no DOI, arXiv ID, or OpenAlex ID.';
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = 'Processing…';
+    button.classList.add('opacity-50', 'cursor-not-allowed');
+    statusElement.textContent =
+        'Downloading PDF and processing the full paper. This may take a while…';
+
+    try {
+        const response = await fetch(
+            'http://127.0.0.1:8002/api/papers/process',
+            {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    title: paper.title,
+                    doi: paper.doi || null,
+                    arxiv_id: paper.arxiv_id || null,
+                    openalex_id: paper.openalex_id || null,
+                    abstract: paper.abstract || null,
+                    publication_year: paper.publication_year || null,
+                    source: paper.source || null,
+                    landing_page: paper.landing_page || null,
+                    pdf_url: paper.pdf_url || null,
+                    is_open_access: paper.is_open_access ?? null
+                })
+            }
+        );
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(
+                data.detail || `Request failed (${response.status})`
+            );
+        }
+
+        statusElement.textContent =
+            `${data.message || 'Processing finished.'}` +
+            (data.document_id ? ` Document ID: ${data.document_id}` : '');
+
+        if (
+            data.document_id &&
+            ['processed', 'already_registered'].includes(data.status)
+        ) {
+            let extractButton = actions.querySelector('[data-extract-button]');
+
+            if (!extractButton) {
+                extractButton = document.createElement('button');
+                extractButton.type = 'button';
+                extractButton.dataset.extractButton = 'true';
+                extractButton.className =
+                    'rounded-lg border border-indigo-200 bg-white px-4 py-2 ' +
+                    'text-sm font-medium text-indigo-700 hover:bg-indigo-50';
+
+                extractButton.addEventListener('click', async () => {
+                    extractButton.disabled = true;
+                    extractButton.textContent = 'Extracting…';
+
+                    try {
+                        const response = await fetch(
+                            'http://127.0.0.1:8002/api/papers/extract',
+                            {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json'
+                                },
+                                body: JSON.stringify({
+                                    document_id: data.document_id
+                                })
+                            }
+                        );
+
+                        const result = await response.json().catch(() => ({}));
+
+                        if (!response.ok) {
+                            throw new Error(
+                                result.detail || `Request failed (${response.status})`
+                            );
+                        }
+
+                        const modal = document.getElementById('researchExtractionModal');
+const modalContent = document.getElementById('researchExtractionModalContent');
+
+renderExtractionPanel(modalContent, result);
+
+modal.hidden = false;
+document.body.classList.add('research-modal-open');
+
+document.getElementById('researchExtractionDialog').focus();
+
+extractButton.textContent = 'Research Extracted ✓';
+                    } catch (error) {
+                        statusElement.textContent =
+                            `Extraction failed: ${error.message}`;
+                        extractButton.textContent = 'Retry Extraction';
+                        extractButton.disabled = false;
+                    }
+                });
+
+                actions.appendChild(extractButton);
+            }
+        }
+
+        if (data.status === 'processed') {
+            button.textContent = 'Processed ✓';
+        } else if (data.status === 'already_registered') {
+            button.textContent = 'Already registered';
+        } else {
+            button.textContent = 'Try again';
+            button.disabled = false;
+            button.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+    } catch (error) {
+        statusElement.textContent = `Processing failed: ${error.message}`;
+        button.textContent = 'Retry processing';
+        button.disabled = false;
+        button.classList.remove('opacity-50', 'cursor-not-allowed');
+    }
+}
+
+
+function closeResearchExtractionModal() {
+    const modal = document.getElementById('researchExtractionModal');
+
+    if (!modal || modal.hidden) return;
+
+    modal.hidden = true;
+    document.body.classList.remove('research-modal-open');
+}
+
+document.getElementById('closeResearchExtraction').addEventListener(
+    'click',
+    closeResearchExtractionModal
+);
+
+document.getElementById('researchExtractionModal').addEventListener(
+    'click',
+    (event) => {
+        if (event.target.id === 'researchExtractionModal') {
+            closeResearchExtractionModal();
+        }
+    }
+);
+
+document.addEventListener('keydown', (event) => {
+    if (
+        event.key === 'Escape' &&
+        !document.getElementById('researchExtractionModal').hidden
+    ) {
+        closeResearchExtractionModal();
+    }
+});
+function renderExtractionPanel(panel, result) {
+    panel.replaceChildren();
+
+    // The API wraps extracted categories inside result.extraction.
+    // Support both the wrapped and top-level response formats.
+    const extracted =
+        result.extraction && typeof result.extraction === 'object'
+            ? result.extraction
+            : result;
+
+    const heading = document.createElement('h4');
+    heading.className = 'text-lg font-bold text-slate-900';
+    heading.textContent = 'Extracted Research';
+    panel.appendChild(heading);
+
+    const intro = document.createElement('p');
+    intro.className = 'mb-4 mt-1 text-sm text-slate-600';
+    intro.textContent =
+        'Structured details extracted from the processed paper. ' +
+        'Verify important claims against the original text.';
+    panel.appendChild(intro);
+
+    const categories = [
+        ['datasets', 'Datasets'],
+        ['methods', 'Methods'],
+        ['findings', 'Findings'],
+        ['explicit_limitations', 'Explicit limitations'],
+        ['observed_failure_cases', 'Observed failure cases']
+    ];
+
+    function addValue(parent, label, value) {
+        if (value === null || value === undefined || value === '') return;
+
+        const row = document.createElement('p');
+        row.className = 'mt-1 text-sm leading-6 text-slate-700';
+
+        const strong = document.createElement('strong');
+        strong.textContent = label + ': ';
+        row.appendChild(strong);
+
+        const text = document.createElement('span');
+        text.textContent =
+            typeof value === 'string' ? value : JSON.stringify(value);
+        row.appendChild(text);
+        parent.appendChild(row);
+    }
+
+    for (const [key, label] of categories) {
+        const details = document.createElement('details');
+        details.className = 'mt-3 rounded-lg border border-slate-200 bg-white p-3';
+
+        const summary = document.createElement('summary');
+        summary.className = 'cursor-pointer font-semibold text-slate-800';
+        const items = Array.isArray(extracted[key]) ? extracted[key] : [];
+        summary.textContent = `${label} (${items.length})`;
+        details.appendChild(summary);
+
+        if (!items.length) {
+            const empty = document.createElement('p');
+            empty.className = 'mt-3 text-sm text-slate-500';
+            empty.textContent = 'No verified items extracted for this category.';
+            details.appendChild(empty);
+        }
+
+        items.forEach((item, index) => {
+            const article = document.createElement('div');
+            article.className = 'mt-3 border-t border-slate-100 pt-3';
+
+            const itemHeading = document.createElement('h5');
+            itemHeading.className = 'font-medium text-slate-900';
+            itemHeading.textContent =
+                item.name || item.claim || item.description ||
+                item.title || `${label.slice(0, -1)} ${index + 1}`;
+            article.appendChild(itemHeading);
+
+            const primaryKeys = new Set([
+                'name', 'claim', 'description', 'title',
+                'evidence', 'evidence_quotes'
+            ]);
+
+            for (const [field, value] of Object.entries(item)) {
+                if (primaryKeys.has(field) || value === null || value === '') {
+                    continue;
+                }
+
+                addValue(
+                    article,
+                    field.replaceAll('_', ' '),
+                    value
+                );
+            }
+
+            const evidence = item.evidence || item.evidence_quotes;
+
+            if (Array.isArray(evidence)) {
+                evidence.forEach((entry) => {
+                    if (typeof entry === 'string') {
+                        addValue(article, 'Evidence', entry);
+                    } else if (entry && typeof entry === 'object') {
+                        addValue(
+                            article,
+                            entry.section || entry.section_title || 'Evidence section',
+                            entry.quote || entry.text || entry.excerpt || ''
+                        );
+                    }
+                });
+            } else if (typeof evidence === 'string') {
+                addValue(article, 'Evidence', evidence);
+            } else if (evidence && typeof evidence === 'object') {
+                addValue(
+                    article,
+                    evidence.section || evidence.section_title || 'Evidence section',
+                    evidence.quote || evidence.text || evidence.excerpt || ''
+                );
+            }
+
+            article.classList.add('whitespace-pre-wrap');
+            details.appendChild(article);
+        });
+
+        panel.appendChild(details);
+    }
+}
 
 function renderPaperResults(papers, query = '') {
     paperResults.replaceChildren();
@@ -977,7 +1354,27 @@ function renderPaperResults(papers, query = '') {
         addSafeLink(actions, 'Open paper', paper.landing_page);
         addSafeLink(actions, 'View PDF', paper.pdf_url);
 
-        card.append(paperTitle, meta, abstract);
+
+        
+const processButton = document.createElement('button');
+processButton.type = 'button';
+processButton.textContent = 'Process Full Paper';
+processButton.className =
+    'rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white ' +
+    'hover:bg-indigo-700 disabled:opacity-50';
+
+const processStatus = document.createElement('p');
+processStatus.className =
+    'mt-3 text-sm text-slate-600 whitespace-pre-wrap';
+
+processButton.addEventListener('click', () => {
+    processSelectedPaper(paper, processButton, processStatus, actions);
+});
+
+actions.appendChild(processButton);
+card.append(paperTitle, meta, abstract, processStatus);
+
+        
 
         if (actions.childElementCount) {
             card.appendChild(actions);
