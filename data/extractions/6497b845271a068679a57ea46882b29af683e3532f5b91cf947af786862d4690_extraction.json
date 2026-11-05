@@ -1,0 +1,502 @@
+{
+  "document_id": "6497b845271a068679a57ea46882b29af683e3532f5b91cf947af786862d4690",
+  "title": "LLM Reasoning Engine: Specialized Training for Enhanced Mathematical Reasoning",
+  "source_file": "data/processed/6497b845271a068679a57ea46882b29af683e3532f5b91cf947af786862d4690.json",
+  "extraction_model": "qwen-research",
+  "source_sections": 7,
+  "segments_processed": 9,
+  "extraction": {
+    "datasets": [
+      {
+        "name": "GSM8K",
+        "size": null,
+        "sources": [
+          "Cobbe et al., 2021"
+        ],
+        "subjects_or_variables": [
+          "mathematical reasoning problems"
+        ],
+        "split_or_usage": null,
+        "details": "Used to illustrate error propagation in complex mathematical problems.",
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "Figure 1 illustrates this issue with an example from the GSM8K dataset"
+          },
+          {
+            "section": "3.3 Training Process",
+            "quote": "comprehensive dataset comprising mathematical problems covering a wide range of topics and difficulty levels"
+          },
+          {
+            "section": "3.3 Training Process",
+            "quote": "Table 2: Ablation Study of our proposed method on GSM8K and MATH"
+          },
+          {
+            "section": "Document",
+            "quote": "Table 2 presents an ablation study of our proposed method on GSM8K and MATH datasets"
+          }
+        ]
+      },
+      {
+        "name": "MATH",
+        "size": null,
+        "sources": [
+          "Hendrycks et al., 2021"
+        ],
+        "subjects_or_variables": [
+          "mathematical reasoning problems"
+        ],
+        "split_or_usage": null,
+        "details": "One of the four widely used mathematical reasoning datasets.",
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "on four widely used mathematical reasoning datasets: GSM8K (Cobbe et al., 2021), MATH (Hendrycks et al., 2021)"
+          },
+          {
+            "section": "Document",
+            "quote": "curated collection of mathematical questions and solutions, designed to assess LLMs' ability to solve mathematical problems in various domains"
+          },
+          {
+            "section": "3.3 Training Process",
+            "quote": "Table 2: Ablation Study of our proposed method on GSM8K and MATH"
+          },
+          {
+            "section": "Document",
+            "quote": "Table 2 presents an ablation study of our proposed method on GSM8K and MATH datasets"
+          }
+        ]
+      },
+      {
+        "name": "GSM8K_Hard",
+        "size": null,
+        "sources": [
+          "Gao et al., 2022"
+        ],
+        "subjects_or_variables": [
+          "harder mathematical reasoning problems"
+        ],
+        "split_or_usage": null,
+        "details": "One of the four widely used mathematical reasoning datasets.",
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "GSM8K_Hard (Gao et al., 2022)"
+          }
+        ]
+      },
+      {
+        "name": "SVAMP",
+        "size": null,
+        "sources": [
+          "Patel et al., 2021"
+        ],
+        "subjects_or_variables": [
+          "mathematical reasoning problems"
+        ],
+        "split_or_usage": null,
+        "details": "One of the four widely used mathematical reasoning datasets.",
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "SVAMP (Patel et al., 2021)"
+          },
+          {
+            "section": "2.1 Recent Advances in LLMs",
+            "quote": "specialized dataset focusing on mathematical reasoning in the context of symbolic mathematics, presenting unique challenges for LLMs due to its symbolic nature"
+          }
+        ]
+      },
+      {
+        "name": "carefully curated dataset of mathematical problems",
+        "size": null,
+        "sources": [],
+        "subjects_or_variables": [
+          "diverse range of questions and solutions"
+        ],
+        "split_or_usage": "training",
+        "details": "includes a comprehensive coverage of mathematical concepts and problem types",
+        "evidence": [
+          {
+            "section": "2.1 Recent Advances in LLMs",
+            "quote": "This data set includes a diverse range of questions and solutions to ensure a comprehensive coverage of mathematical concepts and problem types."
+          }
+        ]
+      },
+      {
+        "name": "GSM8K-Hard",
+        "size": null,
+        "sources": [
+          "Gao et al., 2022"
+        ],
+        "subjects_or_variables": [
+          "challenging mathematical problems"
+        ],
+        "split_or_usage": null,
+        "details": null,
+        "evidence": [
+          {
+            "section": "3.3 Training Process",
+            "quote": "subset of the GSM8K dataset containing challenging mathematical problems aimed at evaluating the robustness of LLMs under difficult scenarios"
+          }
+        ]
+      }
+    ],
+    "methods": [
+      {
+        "name": "Question Paraphrase Strategy",
+        "details": "Aims to diversify the linguistic forms of mathematical questions to improve generalization.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "Our approach incorporates a question paraphrase strategy, which aims to diversify the linguistic forms of mathematical questions to improve generalization."
+          },
+          {
+            "section": "5.4 Discussion",
+            "quote": "Our question paraphrase strategy addresses a fundamental challenge in mathematical reasoning"
+          }
+        ]
+      },
+      {
+        "name": "Specialized Training Objectives",
+        "details": "Guides the model’s learning process, focusing on enhancing understanding of mathematical concepts and reasoning processes.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "specialized training objectives are employed to guide the model’s learning process, focusing on enhancing its understanding of mathematical concepts and reasoning processes."
+          }
+        ]
+      },
+      {
+        "name": "Data Augmentation Techniques",
+        "details": "Maximizes the utility of existing datasets to finetune LLMs, enhancing their effectiveness in mathematical reasoning tasks.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "we leverage data augmentation techniques to maximize the utility of existing datasets to finetune LLMs, enhancing their effectiveness in mathematical reasoning tasks."
+          }
+        ]
+      },
+      {
+        "name": "GPT-4",
+        "details": "used for generating paraphrases for each question in the dataset to enhance the model's ability to generalize across different linguistic forms of mathematical problems.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "2.1 Recent Advances in LLMs",
+            "quote": "The GPT-4 model is utilized to generate the paraphrases for each question in the data set."
+          }
+        ]
+      },
+      {
+        "name": "Question Paraphrase Techniques",
+        "details": "employed to augment existing data and enhance the model’s ability to generalize across different linguistic forms of mathematical problems.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "Question paraphrasing is a crucial technique employed to augment existing data and enhance the model’s ability to generalize across different linguistic forms of mathematical problems."
+          }
+        ]
+      },
+      {
+        "name": "supervised fine-tuning (SFT) objective",
+        "details": "model is trained to minimize the loss between its predicted answers and the correct solutions provided in the dataset",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "2.1 Recent Advances in LLMs",
+            "quote": "the model is trained to minimize the loss between its predicted answers and the correct solutions provided in the dataset"
+          }
+        ]
+      },
+      {
+        "name": "Rationale Re-Ranking (RR) objective",
+        "details": "aims to improve the model’s ability to identify and reconstruct the correct reasoning path for solving mathematical problems",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "2.1 Recent Advances in LLMs",
+            "quote": "The Rationale Re-Ranking (RR) objective aims to improve the model’s ability to identify and reconstruct the correct reasoning path for solving mathematical problems."
+          }
+        ]
+      },
+      {
+        "name": "Mistake Identification (MI) objective",
+        "details": "focuses on improving the robustness and error tolerance of the model by training it to differentiate between correct and erroneous reasoning steps",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "2.1 Recent Advances in LLMs",
+            "quote": "The MI objective focuses on improving the robustness and error tolerance of the model by training it to differentiate between correct and erroneous reasoning steps."
+          }
+        ]
+      },
+      {
+        "name": "Rationale Re-Ranking (RR)",
+        "details": "reasoning steps are shuffled, and the model is tasked with predicting the correct sequence.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "3.3 Training Process",
+            "quote": "One such objective is Rationale Re-Ranking (RR), where reasoning steps are shuffled, and the model is tasked with predicting the correct sequence."
+          },
+          {
+            "section": "3.3 Training Process",
+            "quote": "+ RR 38.94 59.06 5.83 13.07"
+          }
+        ]
+      },
+      {
+        "name": "Mistake Identification (MI)",
+        "details": "model learns to distinguish between correct and intentionally altered reasoning steps.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "3.3 Training Process",
+            "quote": "Another objective is Mistake Identification (MI), where the model learns to distinguish between correct and intentionally altered reasoning steps."
+          },
+          {
+            "section": "3.3 Training Process",
+            "quote": "+ MI 40.01 61.57 7.83 15.24"
+          }
+        ]
+      },
+      {
+        "name": "Multitask Learning Framework",
+        "details": "incorporates RR and MI objectives with weighted losses.",
+        "parameters": [
+          "λ1, λ2, λ3"
+        ],
+        "evidence": [
+          {
+            "section": "3.3 Training Process",
+            "quote": "These objectives are incorporated within a multitask learning framework, with weighted losses assigned to each task to ensure balanced and effective training."
+          }
+        ]
+      },
+      {
+        "name": "LoRA",
+        "details": "used to make model fine-tuning more efficient.",
+        "parameters": [
+          "rank and alpha both set as 64"
+        ],
+        "evidence": [
+          {
+            "section": "3.3 Training Process",
+            "quote": "We adapt LoRA (Hu et al., 2022) to make model fine-tuning more efficient. The rank and alpha are both set as 64."
+          }
+        ]
+      },
+      {
+        "name": "Supervised Fine-Tuning (SFT)",
+        "details": "Used as a baseline method.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "3.3 Training Process",
+            "quote": "Llama-7B (Touvron et al., 2023a) 32.07 5.60 23.43 38.24"
+          }
+        ]
+      },
+      {
+        "name": "Question Paraphrase (QP)",
+        "details": "Component of the proposed method.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "3.3 Training Process",
+            "quote": "+ MI + RR + QP 46.86 65.82 9.05 17.27"
+          }
+        ]
+      },
+      {
+        "name": "Test-Time Computation (TTC) Paradigm",
+        "details": "Improves the reasoning skills of LLMs, particularly for complex tasks, by leveraging reasoning traces generated during training.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "Training-focused V.S. Test-time computational",
+            "quote": "The Test-Time Computation (TTC) paradigm has gained significant traction as a means to improve the reasoning skills of LLMs"
+          }
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "claim": "Significant performance improvements in mathematical reasoning tasks",
+        "values": [],
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "Our results demonstrate significant performance improvements, underscoring the effect"
+          }
+        ]
+      },
+      {
+        "claim": "performance improvements across all four base models",
+        "values": [
+          "4.25% on GSM8K",
+          "2.32% on MATH",
+          "6.21% on GSM_HARD",
+          "5.15% on SVAMP"
+        ],
+        "evidence": [
+          {
+            "section": "3.3 Training Process",
+            "quote": "Our experiments resulted in notable performance improvements across all four base models."
+          }
+        ]
+      },
+      {
+        "claim": "combining question paraphrase with specialized training objectives further enhances the improvement",
+        "values": [
+          "7.32% on GSM8K",
+          "3.63% on MATH",
+          "7.72% on GSM_HARD",
+          "6.78% on SVAMP"
+        ],
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "combining question paraphrase with these objectives further enhances the improvement"
+          }
+        ]
+      },
+      {
+        "claim": "Model performance improves with the addition of RR and MI components.",
+        "values": [
+          "+ RR: 38.94 (GSM8K)",
+          "+ MI: 40.01 (GSM8K)",
+          "+ MI + RR: 43.04 (GSM8K)",
+          "+ MI + RR + QP: 46.86 (GSM8K)"
+        ],
+        "evidence": [
+          {
+            "section": "3.3 Training Process",
+            "quote": "Table 2: Ablation Study of our proposed method on GSM8K and MATH"
+          }
+        ]
+      },
+      {
+        "claim": "Performance declines as the number of reasoning steps increases.",
+        "values": [],
+        "evidence": [
+          {
+            "section": "2.1 Recent Advances in LLMs",
+            "quote": "Overall, the results indicate that model performance declines as the number of reasoning steps needed to solve the problems increases."
+          }
+        ]
+      },
+      {
+        "claim": "Models trained with paraphrased questions exhibit enhanced robustness to linguistic variations.",
+        "values": [],
+        "evidence": [
+          {
+            "section": "5.4 Discussion",
+            "quote": "models trained with paraphrased questions exhibit enhanced robustness to linguistic variations"
+          }
+        ]
+      },
+      {
+        "claim": "All components of the proposed methods are integral to improving model performance in mathematical reasoning tasks.",
+        "values": [],
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "our results demonstrated that all components of our proposed methods are integral to improve model performance in mathematical reasoning tasks."
+          }
+        ]
+      },
+      {
+        "claim": "The proposed method improves LLMs' performance on various mathematical problems.",
+        "values": [],
+        "evidence": [
+          {
+            "section": "6 Conclusion",
+            "quote": "Through rigorous experimentation, we demonstrated the effectiveness of our approach in improving LLMs’ performance on various mathematical problems."
+          }
+        ]
+      }
+    ],
+    "explicit_limitations": [
+      {
+        "description": "Error propagation in complex mathematical problems, especially in tasks requiring long reasoning chains.",
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "A major challenge when applying LLMs to complex mathematical problems is error propagation, especially in tasks requiring long reasoning chains."
+          }
+        ]
+      },
+      {
+        "description": "existing methods suffer from the problem of error propagation over long reasoning paths.",
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "These existing methods suffer from the problem of error propagation over long reasoning paths."
+          }
+        ]
+      },
+      {
+        "description": "LLMs struggle with precise computation, suggesting the need for external calculation modules.",
+        "evidence": [
+          {
+            "section": "3.3 Training Process",
+            "quote": "This suggests that while LLMs grasp mathematical structure, they struggle with precise computation—an issue that could be mitigated by integrating external calculation modules."
+          }
+        ]
+      },
+      {
+        "description": "Inherent biases may persist in the training data, potentially skewing the model’s performance towards certain types of mathematical problems or reasoning patterns.",
+        "evidence": [
+          {
+            "section": "6 Conclusion",
+            "quote": "First, despite efforts to create a diverse data set through enhancement, inherent biases may persist in the training data."
+          }
+        ]
+      },
+      {
+        "description": "The generalization of the fine-tuned model to out-of-distribution mathematical problems remains uncertain.",
+        "evidence": [
+          {
+            "section": "6 Conclusion",
+            "quote": "Second, although our fine-tuned model improves test performance, its generalization to out-of-distribution mathematical problems remains uncertain."
+          }
+        ]
+      }
+    ],
+    "observed_failure_cases": [
+      {
+        "description": "Errors in initial steps of reasoning can cascade through subsequent stages, leading to significant deviations from the correct solution.",
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "The problem involves multiple intermediate steps to reach the correct solution. However, the model makes an error in the initial steps, which cascades through subsequent stages of reasoning."
+          }
+        ]
+      },
+      {
+        "description": "Models struggle with questions requiring extremely long reasoning paths (more than 8 steps).",
+        "evidence": [
+          {
+            "section": "3.3 Training Process",
+            "quote": "Although the improvement is minimal for questions requiring only a few reasoning steps (fewer than 4 steps), it becomes substantial for questions requiring longer reasoning chains (4–7 steps). Additionally, we note that the models struggle with questions that demand extremely long reasoning paths (more than 8 steps)."
+          }
+        ]
+      },
+      {
+        "description": "Arithmetic miscalculations despite correct reasoning paths.",
+        "evidence": [
+          {
+            "section": "3.3 Training Process",
+            "quote": "a common failure mode observed was arithmetic miscalculations despite correct reasoning paths."
+          }
+        ]
+      }
+    ]
+  }
+}

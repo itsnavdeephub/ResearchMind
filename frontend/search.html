@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&amp;family=JetBrains+Mono:wght@500&amp;family=Tinos:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <script id="tailwind-config">
         tailwind.config = {
@@ -199,10 +199,41 @@
         
 #chat-canvas {
     scroll-behavior: smooth;
+    font-family: "Times New Roman", Times, "Tinos", "Liberation Serif", serif;
+}
+
+/* ==========================================================================
+   Output Font: Times New Roman
+   ========================================================================== */
+
+/* 1. AI Assistant Chat Outputs */
+.markdown-body,
+.markdown-body p,
+.markdown-body li,
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4,
+.markdown-body h5,
+.markdown-body h6,
+.markdown-body blockquote,
+.markdown-body strong,
+.markdown-body em,
+.markdown-body table,
+.markdown-body th,
+.markdown-body td,
+#chat-canvas .bg-white.text-on-surface,
+#chat-canvas .bg-white.text-on-surface p,
+#chat-canvas .bg-white.text-on-surface div,
+#chat-canvas details,
+#chat-canvas ol,
+#chat-canvas ul {
+    font-family: "Times New Roman", Times, "Tinos", "Liberation Serif", serif !important;
 }
 
 .markdown-body {
-    line-height: 1.75;
+    font-size: 1.05rem;
+    line-height: 1.8;
     overflow-wrap: anywhere;
 }
 
@@ -265,7 +296,7 @@
 }
 
 .markdown-body code {
-    font-family: monospace;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
     background: #f1f5f9;
     padding: 0.12rem 0.3rem;
     border-radius: 0.25rem;
@@ -280,6 +311,46 @@
     padding-left: 1rem;
     color: #475569;
     margin: 0.75rem 0;
+}
+
+/* 2. Paper Search Results & Abstract Outputs */
+#paper-search-results,
+#paper-search-results article,
+#paper-search-results h2,
+#paper-search-results h3,
+#paper-search-results p,
+#paper-search-results span:not(.material-symbols-outlined),
+#paper-search-results table,
+#paper-search-results td,
+#paper-search-results th {
+    font-family: "Times New Roman", Times, "Tinos", "Liberation Serif", serif !important;
+}
+
+/* 3. Comparison Table Outputs */
+#comparison-table,
+#comparison-table th,
+#comparison-table td,
+#comparisonTable,
+#comparisonTable th,
+#comparisonTable td,
+.comparison-table-output {
+    font-family: "Times New Roman", Times, "Tinos", "Liberation Serif", serif !important;
+}
+
+/* 4. General output container utility */
+.output-times,
+.font-times {
+    font-family: "Times New Roman", Times, "Tinos", "Liberation Serif", serif !important;
+}
+
+/* Ensure code blocks stay monospace */
+code, kbd, pre, samp {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+}
+
+/* Ensure icons are never affected */
+.material-symbols-outlined {
+    font-family: 'Material Symbols Outlined' !important;
 }
 
         

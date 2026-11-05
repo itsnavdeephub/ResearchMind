@@ -1,0 +1,512 @@
+{
+  "document_id": "71b5cf8ab3d34c621eb3c34c979bf4c60b46ab4cbf6cd587ac418c42c187659a",
+  "title": "Evaluating the Reasoning Abilities of LLMs on Underrepresented Mathematics Competition Problems",
+  "source_file": "data/processed/71b5cf8ab3d34c621eb3c34c979bf4c60b46ab4cbf6cd587ac418c42c187659a.json",
+  "extraction_model": "qwen-research",
+  "source_sections": 14,
+  "segments_processed": 7,
+  "extraction": {
+    "datasets": [
+      {
+        "name": "Missouri Collegiate Mathematics Competition problems",
+        "size": null,
+        "sources": [
+          "University of Missouri: Kansas City"
+        ],
+        "subjects_or_variables": [
+          "Calculus",
+          "Analytic Geometry",
+          "Discrete Mathematics"
+        ],
+        "split_or_usage": "evaluation",
+        "details": "Underrepresented mathematics competition problems used for benchmarking LLMs.",
+        "evidence": [
+          {
+            "section": "Competition Problems",
+            "quote": "We prompted three leading LLMs (GPT-4o-mini, Gemini-2.0-Flash, and DeepSeek-V3) with the Missouri Collegiate Mathematics Competition problems in the areas of Calculus, Analytic Geometry, and Discrete Mathematics."
+          }
+        ]
+      },
+      {
+        "name": "Missouri Collegiate Mathematics Competition (MCMC) datasets",
+        "size": "thirty problems",
+        "sources": [
+          "William Lowell Putnam Mathematical Competition",
+          "MAA (Mathematical Association of America) Problem Directory",
+          "Mathematical Olympiads of the USSR",
+          "Iowa Collegiate Mathematics Competition"
+        ],
+        "subjects_or_variables": [
+          "Calculus",
+          "Analytic Geometry",
+          "Discrete Mathematics"
+        ],
+        "split_or_usage": null,
+        "details": "Problems were chosen to assess LLMs' accuracy based on final answer and reasoning process, excluding problems requiring mathematical proof.",
+        "evidence": [
+          {
+            "section": "2.1 Datasets",
+            "quote": "The MCMC draws its problems from a variety of reputable sources...Ten problems were chosen from each category, resulting in a total of thirty problems."
+          }
+        ]
+      },
+      {
+        "name": "Underrepresented mathematical problems",
+        "size": null,
+        "sources": [],
+        "subjects_or_variables": [
+          "Calculus",
+          "Analytic Geometry",
+          "Discrete Mathematics"
+        ],
+        "split_or_usage": null,
+        "details": "Problems from underrepresented categories used to evaluate the models' reasoning abilities.",
+        "evidence": [
+          {
+            "section": "4 Discussion and Conclusion",
+            "quote": "underrepresented mathematical problems from the following categories: Calculus, Analytic Geometry, and Discrete Mathematics."
+          }
+        ]
+      }
+    ],
+    "methods": [
+      {
+        "name": "Prompting LLMs",
+        "details": "Prompts were created using Missouri Collegiate Mathematics Competition problems to evaluate the reasoning and solution accuracy of LLMs.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "Competition Problems",
+            "quote": "We prompted three leading LLMs (GPT-4o-mini, Gemini-2.0-Flash, and DeepSeek-V3) with the Missouri Collegiate Mathematics Competition problems"
+          }
+        ]
+      },
+      {
+        "name": "GPT-4o-mini",
+        "details": "Lightweight variant of OpenAI’s GPT-4o, optimized for efficiency and speed.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "2.2 LLMs Evaluated",
+            "quote": "GPT-4o-mini is a lightweight variant of OpenAI’s GPT-4o, optimized for efficiency and speed."
+          },
+          {
+            "section": "3.1 Evaluation of Model Performances",
+            "quote": "Figure 1 provides a comparison of the three language models—GPT-4o-mini, Gemini 2.0 Flash, and DeepSeek V3"
+          },
+          {
+            "section": "3.3 Analysis of Incorrect Reasoning",
+            "quote": "GPT-4o-mini primarily struggles with logical and approach errors across all mathematical domains"
+          },
+          {
+            "section": "4 Discussion and Conclusion",
+            "quote": "GPT-4o-mini performed poorly across all three problem domains"
+          }
+        ]
+      },
+      {
+        "name": "Gemini-2.0-flash",
+        "details": "Developed by Google, excels in natural language understanding and is designed for efficiency.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "2.2 LLMs Evaluated",
+            "quote": "Gemini-2.0-flash, developed by Google, excels in natural language understanding and is also designed for efficiency."
+          },
+          {
+            "section": "4 Discussion and Conclusion",
+            "quote": "Gemini 2.0-flash demonstrated mediocre performance"
+          }
+        ]
+      },
+      {
+        "name": "DeepSeek-V3",
+        "details": "Designed for technical tasks, particularly in mathematics, known for modeling logical progression and identifying mathematical patterns, with reduced training cost.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "2.2 LLMs Evaluated",
+            "quote": "DeepSeek is designed for technical tasks, particularly in mathematics, and is known for its ability to model logical progression and identify mathematical patterns, as well as its enormously reduced training cost."
+          },
+          {
+            "section": "4 Discussion and Conclusion",
+            "quote": "DeepSeek-V3 exhibited the highest accuracy in both final answers and reasoning"
+          }
+        ]
+      },
+      {
+        "name": "Gemini 2.0 Flash",
+        "details": "Language model evaluated on mathematical reasoning tasks.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "3.1 Evaluation of Model Performances",
+            "quote": "Figure 1 provides a comparison of the three language models—GPT-4o-mini, Gemini 2.0 Flash, and DeepSeek V3"
+          }
+        ]
+      },
+      {
+        "name": "DeepSeek V3",
+        "details": "Language model evaluated on mathematical reasoning tasks.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "3.1 Evaluation of Model Performances",
+            "quote": "Figure 1 provides a comparison of the three language models—GPT-4o-mini, Gemini 2.0 Flash, and DeepSeek V3"
+          }
+        ]
+      },
+      {
+        "name": "Gemini",
+        "details": "Exhibits inconsistent reasoning patterns, with significant incomplete reasoning and rushed conclusions in Geometry.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "3.3 Analysis of Incorrect Reasoning",
+            "quote": "Gemini exhibits inconsistent reasoning patterns, with significant incomplete reasoning and rushed conclusions in Geometry"
+          }
+        ]
+      },
+      {
+        "name": "DeepSeek",
+        "details": "Shows the highest frequency of logical and computational errors, especially in Calculus and Discrete Math.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "3.3 Analysis of Incorrect Reasoning",
+            "quote": "DeepSeek shows the highest frequency of logical and computational errors, especially in Calculus and Discrete Math"
+          }
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "claim": "DeepSeek-V3 has the best performance in Calculus, Analytic Geometry, and Discrete Mathematics.",
+        "values": [
+          "80% (Calculus)",
+          "80% (Analytic Geometry)",
+          "90% (Discrete Mathematics)"
+        ],
+        "evidence": [
+          {
+            "section": "Competition Problems",
+            "quote": "DeepSeek-V3 has the best performance in all three categories of Calculus (80%), Analytic Geometry (80%), and Discrete Mathematics (90%)"
+          }
+        ]
+      },
+      {
+        "claim": "All three LLMs exhibited notably weak performance in Geometry.",
+        "values": [],
+        "evidence": [
+          {
+            "section": "Competition Problems",
+            "quote": "All three LLMs exhibited notably weak performance in Geometry."
+          }
+        ]
+      },
+      {
+        "claim": "Performance of LLMs in solving mathematics competition problems was assessed based on final answer accuracy and reasoning process correctness.",
+        "values": [],
+        "evidence": [
+          {
+            "section": "3 Results",
+            "quote": "The performance of the evaluated LLMs in solving mathematics competition problems was assessed based on two main criteria: the accuracy of the final answer and the correctness of the reasoning process."
+          }
+        ]
+      },
+      {
+        "claim": "DeepSeek-V3 demonstrates the highest accuracy with the vast majority of its answers classified as correct.",
+        "values": [],
+        "evidence": [
+          {
+            "section": "3.1 Evaluation of Model Performances",
+            "quote": "Among the models, DeepSeek-V3 demonstrates the highest accuracy with the vast majority of its answers classified as correct."
+          }
+        ]
+      },
+      {
+        "claim": "The most prominent reasoning error across all three domains is the presence of logical errors.",
+        "values": [],
+        "evidence": [
+          {
+            "section": "3.1 Evaluation of Model Performances",
+            "quote": "The most prominent reasoning error across all three domains is the presence of logical errors."
+          }
+        ]
+      },
+      {
+        "claim": "In Calculus, both GPT-4o-mini and Gemini exhibit a majority of logical mistakes, while DeepSeek mostly suffers from computational errors.",
+        "values": [],
+        "evidence": [
+          {
+            "section": "3.1 Evaluation of Model Performances",
+            "quote": "In Calculus (Panel b), both GPT-4o-mini and Gemini exhibit a majority of logical mistakes, while DeepSeek mostly suffers from computational errors."
+          }
+        ]
+      },
+      {
+        "claim": "In Geometry, logical and computational errors are common among all three models.",
+        "values": [],
+        "evidence": [
+          {
+            "section": "3.1 Evaluation of Model Performances",
+            "quote": "In Geometry (Panel c), logical and computational errors are common among all three models."
+          }
+        ]
+      },
+      {
+        "claim": "For Discrete Math, all of DeepSeek-V3’s errors are due to logical reasoning mistakes, whereas Gemini displays mostly logical errors and approach errors.",
+        "values": [],
+        "evidence": [
+          {
+            "section": "3.1 Evaluation of Model Performances",
+            "quote": "For Discrete Math (Panel d), all of DeepSeek-V3’s errors are due to logical reasoning mistakes, whereas Gemini displays mostly logical errors and approach errors."
+          }
+        ]
+      },
+      {
+        "claim": "There was no case of an incorrect final answer with correct reasoning, possibly due to low sample size.",
+        "values": [],
+        "evidence": [
+          {
+            "section": "3.2 Assessment of Model Accuracies",
+            "quote": "There was no case of an incorrect final answer with correct reasoning, possibly due to low sample size."
+          }
+        ]
+      },
+      {
+        "claim": "GPT-4o-mini struggles with logical and approach errors across all mathematical domains",
+        "values": [],
+        "evidence": [
+          {
+            "section": "3.3 Analysis of Incorrect Reasoning",
+            "quote": "GPT-4o-mini primarily struggles with logical and approach errors across all mathematical domains"
+          }
+        ]
+      },
+      {
+        "claim": "Gemini has significant incomplete reasoning and rushed conclusions in Geometry",
+        "values": [],
+        "evidence": [
+          {
+            "section": "3.3 Analysis of Incorrect Reasoning",
+            "quote": "Gemini exhibits inconsistent reasoning patterns, with significant incomplete reasoning and rushed conclusions in Geometry"
+          }
+        ]
+      },
+      {
+        "claim": "DeepSeek has the highest frequency of logical and computational errors, especially in Calculus and Discrete Math",
+        "values": [],
+        "evidence": [
+          {
+            "section": "3.3 Analysis of Incorrect Reasoning",
+            "quote": "DeepSeek shows the highest frequency of logical and computational errors, especially in Calculus and Discrete Math"
+          }
+        ]
+      },
+      {
+        "claim": "DeepSeek-V3 had the highest accuracy in discrete mathematics problems.",
+        "values": [
+          "90%"
+        ],
+        "evidence": [
+          {
+            "section": "4 Discussion and Conclusion",
+            "quote": "DeepSeek-V3 exhibited the highest accuracy in both final answers and reasoning, with particularly impressive results in discrete mathematics, where it achieved the highest percentage of correct answers with correct reasoning (90%)."
+          }
+        ]
+      },
+      {
+        "claim": "GPT-4o-mini performed poorly across all three problem domains.",
+        "values": [
+          "30%"
+        ],
+        "evidence": [
+          {
+            "section": "4 Discussion and Conclusion",
+            "quote": "GPT-4o-mini performed poorly across all three problem domains, receiving a maximum percentage of correct answers with correct reasoning of 30%"
+          }
+        ]
+      },
+      {
+        "claim": "Gemini-2.0-flash had varying performance across different domains.",
+        "values": [
+          "70%",
+          "50%"
+        ],
+        "evidence": [
+          {
+            "section": "4 Discussion and Conclusion",
+            "quote": "Gemini 2.0-flash demonstrated mediocre performance, with it solving 70% of discrete math problems, but only 50% of geometry problems."
+          }
+        ]
+      }
+    ],
+    "explicit_limitations": [
+      {
+        "description": "Most studies use the same datasets for benchmarking, leading to dataset 'contamination'.",
+        "evidence": [
+          {
+            "section": "1 Introduction",
+            "quote": "Most studies use the same datasets for benchmarking, such as the MATH and GSM8K datasets. This can lead to dataset 'contamination', where LLMs are trained on the same data used for evaluation."
+          }
+        ]
+      },
+      {
+        "description": "Some studies focus exclusively on evaluating flagship language models, which does not reflect the models accessible to the general public.",
+        "evidence": [
+          {
+            "section": "1 Introduction",
+            "quote": "some studies focus exclusively on evaluating flagship language models. While this is useful for understanding the current limits of LLM capabilities, it does not accurately reflect the models that are accessible to the general public;"
+          }
+        ]
+      },
+      {
+        "description": "Other studies assess LLM performance solely based on the final answer, without considering the underlying reasoning process.",
+        "evidence": [
+          {
+            "section": "1 Introduction",
+            "quote": "other studies assess LLM performance solely based on the final answer, paying little attention to the underlying reasoning process."
+          }
+        ]
+      },
+      {
+        "description": "Possibly due to low sample size, there was no case of an incorrect final answer with correct reasoning.",
+        "evidence": [
+          {
+            "section": "3.2 Assessment of Model Accuracies",
+            "quote": "There was no case of an incorrect final answer with correct reasoning, possibly due to low sample size."
+          }
+        ]
+      },
+      {
+        "description": "Sample size is a limitation.",
+        "evidence": [
+          {
+            "section": "4 Discussion and Conclusion",
+            "quote": "Although sample size is a limitation, we are 95% confident that the true accuracy of DeepSeek-V3, Gemini-2.0-flash, and GPT-4o-mini lie within (69%, 97%), (42%, 78%), and (8%, 38%) respectively."
+          }
+        ]
+      }
+    ],
+    "observed_failure_cases": [
+      {
+        "description": "DeepSeek-V3 made errors due to computational and logical mistakes.",
+        "evidence": [
+          {
+            "section": "Competition Problems",
+            "quote": "The majority of errors made by DeepSeek-V3 were attributed to computational and logical mistakes"
+          }
+        ]
+      },
+      {
+        "description": "GPT-4o-mini frequently exhibited logical and approach-related errors.",
+        "evidence": [
+          {
+            "section": "Competition Problems",
+            "quote": "GPT-4o-mini frequently exhibited logical and approach-related errors."
+          }
+        ]
+      },
+      {
+        "description": "Gemini tended to struggle with incomplete reasoning and drawing rushed conclusions.",
+        "evidence": [
+          {
+            "section": "Competition Problems",
+            "quote": "Gemini, on the other hand, tended to struggle with incomplete reasoning and drawing rushed conclusions."
+          }
+        ]
+      },
+      {
+        "description": "Logical errors are the most prominent reasoning error across all three domains.",
+        "evidence": [
+          {
+            "section": "3.1 Evaluation of Model Performances",
+            "quote": "The most prominent reasoning error across all three domains is the presence of logical errors."
+          }
+        ]
+      },
+      {
+        "description": "In Calculus, both GPT-4o-mini and Gemini exhibit a majority of logical mistakes.",
+        "evidence": [
+          {
+            "section": "3.1 Evaluation of Model Performances",
+            "quote": "In Calculus (Panel b), both GPT-4o-mini and Gemini exhibit a majority of logical mistakes, while DeepSeek mostly suffers from computational errors."
+          }
+        ]
+      },
+      {
+        "description": "In Geometry, logical and computational errors are common among all three models.",
+        "evidence": [
+          {
+            "section": "3.1 Evaluation of Model Performances",
+            "quote": "In Geometry (Panel c), logical and computational errors are common among all three models."
+          }
+        ]
+      },
+      {
+        "description": "For Discrete Math, all of DeepSeek-V3’s errors are due to logical reasoning mistakes, whereas Gemini displays mostly logical errors and approach errors.",
+        "evidence": [
+          {
+            "section": "3.1 Evaluation of Model Performances",
+            "quote": "For Discrete Math (Panel d), all of DeepSeek-V3’s errors are due to logical reasoning mistakes, whereas Gemini displays mostly logical errors and approach errors."
+          }
+        ]
+      },
+      {
+        "description": "GPT-4o-mini struggles with logical and approach errors across all mathematical domains",
+        "evidence": [
+          {
+            "section": "3.3 Analysis of Incorrect Reasoning",
+            "quote": "GPT-4o-mini primarily struggles with logical and approach errors across all mathematical domains"
+          }
+        ]
+      },
+      {
+        "description": "Gemini has significant incomplete reasoning and rushed conclusions in Geometry",
+        "evidence": [
+          {
+            "section": "3.3 Analysis of Incorrect Reasoning",
+            "quote": "Gemini exhibits inconsistent reasoning patterns, with significant incomplete reasoning and rushed conclusions in Geometry"
+          }
+        ]
+      },
+      {
+        "description": "DeepSeek has the highest frequency of logical and computational errors, especially in Calculus and Discrete Math",
+        "evidence": [
+          {
+            "section": "3.3 Analysis of Incorrect Reasoning",
+            "quote": "DeepSeek shows the highest frequency of logical and computational errors, especially in Calculus and Discrete Math"
+          }
+        ]
+      },
+      {
+        "description": "Models often make logical errors and errors due to incomplete reasoning.",
+        "evidence": [
+          {
+            "section": "4 Discussion and Conclusion",
+            "quote": "the most common errors were logical errors and errors due to incomplete reasoning."
+          }
+        ]
+      },
+      {
+        "description": "GPT-4o-mini's poor performance across all three mathematical domains.",
+        "evidence": [
+          {
+            "section": "4 Discussion and Conclusion",
+            "quote": "GPT-4o-mini’s poor performance across all three mathematical domains showcases its inability to solve complex underrepresented mathematical problems"
+          }
+        ]
+      },
+      {
+        "description": "Gemini-2.0-flash's unreliable performance in complex, multi-step mathematical problems.",
+        "evidence": [
+          {
+            "section": "4 Discussion and Conclusion",
+            "quote": "Gemini-2.0-flash demonstrated unreliable performance, showing that its responses to complex, multi-step mathematical problems should require verification."
+          }
+        ]
+      }
+    ]
+  }
+}

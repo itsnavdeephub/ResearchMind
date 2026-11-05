@@ -50,19 +50,7 @@ class ResearchEvidenceRetriever:
         # GraphRAG
         # --------------------------------------------------
 
-        if embeddings_file is None:
-
-            self.graph_rag = (
-                GraphRAGRetriever()
-            )
-
-        else:
-
-            self.graph_rag = (
-                GraphRAGRetriever(
-                    embeddings_file
-                )
-            )
+        self.graph_rag = GraphRAGRetriever()
 
         # --------------------------------------------------
         # Evidence builder
@@ -158,3 +146,9 @@ class ResearchEvidenceRetriever:
             "close",
         ):
             self.graph_rag.close()
+
+        if hasattr(
+            self.evidence_builder,
+            "close",
+        ):
+            self.evidence_builder.close()

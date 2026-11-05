@@ -185,27 +185,31 @@ class GraphRetriever:
         if neighbor_limit <= 0:
             neighbor_limit = 5
 
-        source = self.get_chunk_context(
-            chunk_id=chunk_id
-        )
+        try:
+            source = self.get_chunk_context(
+                chunk_id=chunk_id
+            )
 
-        if source is None:
+            if source is None:
+                return None
+
+            related_chunks = self.get_related_chunks(
+                chunk_id=chunk_id,
+                limit=neighbor_limit
+            )
+
+            paper = self.get_paper_context(
+                chunk_id=chunk_id
+            )
+
+            return {
+                "source": source,
+                "paper": paper,
+                "related_chunks": related_chunks
+            }
+        except Exception as exc:
+            print(f"[GraphRetriever] Neo4j graph context unavailable: {exc}")
             return None
-
-        related_chunks = self.get_related_chunks(
-            chunk_id=chunk_id,
-            limit=neighbor_limit
-        )
-
-        paper = self.get_paper_context(
-            chunk_id=chunk_id
-        )
-
-        return {
-            "source": source,
-            "paper": paper,
-            "related_chunks": related_chunks
-        }
 
     def close(self):
 

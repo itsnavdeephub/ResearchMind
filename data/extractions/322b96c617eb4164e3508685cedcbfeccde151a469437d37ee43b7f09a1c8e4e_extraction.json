@@ -1,0 +1,836 @@
+{
+  "document_id": "322b96c617eb4164e3508685cedcbfeccde151a469437d37ee43b7f09a1c8e4e",
+  "title": "LSM-GNN: Large-scale Storage-based Multi-GPU GNN Training by Optimizing Data Transfer Scheme",
+  "source_file": "data/processed/322b96c617eb4164e3508685cedcbfeccde151a469437d37ee43b7f09a1c8e4e.json",
+  "extraction_model": "qwen-research",
+  "source_sections": 19,
+  "segments_processed": 15,
+  "extraction": {
+    "datasets": [
+      {
+        "name": "Pinterest user-to-item graph",
+        "canonical_name": "Pinterest user-to-item graph",
+        "url": "https://github.com/microsoft/ToRA",
+        "size": "over 2 billion nodes and 17 billion edges, totaling a data size of 18 TB",
+        "sources": [
+          "Microsoft Research"
+        ],
+        "subjects_or_variables": [
+          "Heterogeneous graph",
+          "Homogeneous graph"
+        ],
+        "split_or_usage": null,
+        "details": "Used as an example of a large-scale graph that exceeds the memory capacities of traditional systems.; Used as an example of a medium-sized heterogeneous graph that requires significant memory for partitioning.; used for evaluating the performance of GNN training methods; Used for demonstrating the preprocessing overhead of graph partitioning algorithms.; Feature size: 128; Feature size: 1024; Feature size: 768",
+        "evidence": [
+          {
+            "section": "Abstract",
+            "quote": "For example, the Pinterest user-to-item graph contains over 2 billion nodes and 17 billion edges, totaling a data size of 18 TB"
+          },
+          {
+            "section": "Abstract",
+            "quote": "when partitioning a medium-sized heterogeneous IGBH-medium"
+          },
+          {
+            "section": "1 INTRODUCTION",
+            "quote": "it takes more than 220 GB of memory, surpassing 5 times the size of the dataset."
+          },
+          {
+            "section": "2.2 Distributed/Multi-GPU GNN Training",
+            "quote": "it takes 457.55 seconds for DistDGL to partition the heterogeneous IGBH-medium [22] graph, which only involves 26.0M nodes and 249M edges"
+          },
+          {
+            "section": "5 EVALUATION 5.1 Experimental Setup",
+            "quote": "papers100M | Homogeneous | 111M | 1.62B | 128"
+          },
+          {
+            "section": "5 EVALUATION 5.1 Experimental Setup",
+            "quote": "IGB-Full | Homogeneous | 269M | 4.00B | 1024"
+          },
+          {
+            "section": "5 EVALUATION 5.1 Experimental Setup",
+            "quote": "IGB-Medium | Homogeneous | 10.4M | 120B | 1024"
+          },
+          {
+            "section": "5 EVALUATION 5.1 Experimental Setup",
+            "quote": "MAG240M | Heterogeneous | 244M | 1.73B | 768"
+          },
+          {
+            "section": "5 EVALUATION 5.1 Experimental Setup",
+            "quote": "IGBH-Full | Heterogeneous | 547M | 5.81B | 1024"
+          }
+        ]
+      },
+      {
+        "name": "ogbn-papers100M",
+        "canonical_name": "OGBN-Papers100M",
+        "url": "https://ogb.stanford.edu/docs/nodeprop/#ogbn-papers100M",
+        "size": null,
+        "sources": [
+          "Open Graph Benchmark"
+        ],
+        "subjects_or_variables": [
+          "papers"
+        ],
+        "split_or_usage": "smaller dataset",
+        "details": "Used in the overall performance comparison.",
+        "evidence": [
+          {
+            "section": "5.5 Overall Performance Comparison",
+            "quote": "For smaller datasets, such as ogbn-papers100M and IGB-Medium, 4 GB GPU memory is allocated for each GPU"
+          }
+        ]
+      },
+      {
+        "name": "IGB-Medium",
+        "canonical_name": "IGB-Medium",
+        "url": "https://ogb.stanford.edu/docs/nodeprop/#ogbn-products",
+        "size": null,
+        "sources": [
+          "Open Graph Benchmark"
+        ],
+        "subjects_or_variables": [
+          "products"
+        ],
+        "split_or_usage": "smaller dataset",
+        "details": "Used in the overall performance comparison.",
+        "evidence": [
+          {
+            "section": "5.5 Overall Performance Comparison",
+            "quote": "For smaller datasets, such as ogbn-papers100M and IGB-Medium, 4 GB GPU memory is allocated for each GPU"
+          }
+        ]
+      }
+    ],
+    "methods": [
+      {
+        "name": "Large-scale Storage-based Multi-GPU GNN framework (LSM-GNN)",
+        "details": "A storage-based approach to train GNN models that uses a novel communication layer enabling GPU software caches to function as a system-wide shared cache with low overheads.",
+        "parameters": [
+          "hybrid eviction policy",
+          "Preemptive Victim-buffer Prefetcher (PVP)"
+        ],
+        "evidence": [
+          {
+            "section": "Abstract",
+            "quote": "we propose Large-scale Storagebased Multi-GPU GNN framework (LSM-GNN)"
+          }
+        ]
+      },
+      {
+        "name": "LSM-GNN",
+        "details": "a framework for large-scale storage-based multi-GPU GNN training",
+        "parameters": [
+          "Uses window buffering technique",
+          "Employs P2P interconnects",
+          "Utilizes UVA for direct fetching of graph data",
+          "Incorporates PVP for prefetching"
+        ],
+        "evidence": [
+          {
+            "section": "1 INTRODUCTION",
+            "quote": "we introduce the Large-scale Storage-based Multi-GPU GNN framework (LSM-GNN)"
+          },
+          {
+            "section": "3 MOTIVATION",
+            "quote": "To this end, we develop the LSM-GNN that efficiently utilizes available resources to scale the feature aggregation stage with limited storage bandwidth."
+          },
+          {
+            "section": "4 LSM-GNN SYSTEM DESIGN",
+            "quote": "LSM-GNN employs a 32-way set associative GPU software cache to temporarily store the feature data of recently accessed nodes."
+          },
+          {
+            "section": "4 LSM-GNN SYSTEM DESIGN",
+            "quote": "To orchestrate the individual GPU software caches into a shared cache, LSM-GNN has a communication layer for GPUs to receive their needs from other GPUs’ software caches."
+          },
+          {
+            "section": "4.1 Communication Layer",
+            "quote": "LSM-GNN utilizes GPU memory as a software cache to capture the spatial and temporal locality of node access patterns to minimize storage accesses."
+          },
+          {
+            "section": "4.1 Communication Layer",
+            "quote": "Initially, each GPU generates a list of sampled nodes for its mini-batch through the sampling process and then splits the list into sub-lists using a hash function"
+          },
+          {
+            "section": "4.1 Communication Layer",
+            "quote": "Each GPU then independently performs the feature aggregation process for the sampled nodes requested by all GPUs."
+          },
+          {
+            "section": "4.1 Communication Layer",
+            "quote": "This communication layer abstracts the storage layout, allowing for flexible storage configuration tailored to specific hardware setups."
+          },
+          {
+            "section": "4.2 Hybrid Eviction Policy",
+            "quote": "To mitigate the impact of this overhead, LSM-GNN’s software cache updates the dynamic information for a configurable number of iterations, rather than for every iteration."
+          },
+          {
+            "section": "4.2 Hybrid Eviction Policy",
+            "quote": "The hybrid eviction policy classifies each eviction candidate into four priority levels based on their dynamic information."
+          },
+          {
+            "section": "4.3.1 Eviction Process with PVP. The LSM-GNN PVP",
+            "quote": "The LSM-GNN PVP (part 1) introduces an additional eviction stage during the feature aggregation stage, leveraging the next reuse timestamp for each node’s feature data in the LSM-GNN GPU software cache."
+          },
+          {
+            "section": "Abstract",
+            "quote": "To address this, LSM-GNN swaps the two lowest priority levels in the hybrid eviction policy when PVP is enabled."
+          },
+          {
+            "section": "1 INTRODUCTION",
+            "quote": "This metadata is evicted to the victim buffer alongside the cache-line when it is moved to the victim buffer."
+          },
+          {
+            "section": "5 EVALUATION 5.1 Experimental Setup",
+            "quote": "We assessed LSM-GNN’s performance with neighborhood sampling [14] with fanout values (5,2,2,2) and 4- layer GAT [51] model whose hidden channel dimension is 512."
+          },
+          {
+            "section": "5.2 Impact of the Communication Layer",
+            "quote": "Our evaluation compares LSM-GNN with the GIDS based multi-GPU GNN training framework (M-GIDS)"
+          },
+          {
+            "section": "5.2 Impact of the Communication Layer",
+            "quote": "the hybrid (H) eviction policy"
+          },
+          {
+            "section": "5.2 Impact of the Communication Layer",
+            "quote": "the Preemptive Victim-buffer Prefetcher was disabled for this assessment"
+          },
+          {
+            "section": "5.3 Impact of the Cache Eviction Policy",
+            "quote": "RR, S, D, and H stand for Round-Robind, Static information based, Dynamic information based, and Hybrid eviction policies, respectively."
+          },
+          {
+            "section": "5.4 Preemptive Victim-Buffer Prefetcher’s Impact",
+            "quote": "We measured cache hit ratios and feature aggregation times across all configurations previously examined in the cache eviction policy assessment."
+          }
+        ]
+      },
+      {
+        "name": "novel communication layer",
+        "details": "orchestrates GPU software caches into a shared cache",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "1 INTRODUCTION",
+            "quote": "LSM-GNN leverages a novel communication layer that allows GPU software caches to operate as a systemwide shared cache"
+          }
+        ]
+      },
+      {
+        "name": "hybrid eviction policy",
+        "details": "evicts cold cache-lines based on normalized reverse page-rank value and next reuse iteration",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "1 INTRODUCTION",
+            "quote": "enhances GPU software cache utilization through a hybrid eviction policy"
+          }
+        ]
+      },
+      {
+        "name": "Preemptive Victim-buffer Prefetcher (PVP)",
+        "details": "prefetches previously evicted node feature data",
+        "parameters": [
+          "Uses data and metadata victim buffers on the CPU side to manage evicted cache-line data and metadata.",
+          "Equipped with counters on the GPU side to track the number of victim cache-lines.",
+          "Utilizes CUDA API call (cudaMemcpyAsync) for direct data transfer from CPU to GPU."
+        ],
+        "evidence": [
+          {
+            "section": "1 INTRODUCTION",
+            "quote": "introduce the novel Preemptive Victim-buffer Prefetcher (PVP) to efficiently prefetch previously evicted node feature data"
+          },
+          {
+            "section": "4.3 Preemptive Victim-Buffer Prefetcher",
+            "quote": "LSM-GNN enhances the efficiency of the feature aggregation phase with the introduction of the PVP, aimed at optimizing interconnect bandwidth utilization across the GNN training pipeline."
+          },
+          {
+            "section": "4.3 Preemptive Victim-Buffer Prefetcher",
+            "quote": "On the CPU side, the architecture includes data and metadata victim buffers tasked with managing evicted cache-line data and their associated metadata, respectively."
+          },
+          {
+            "section": "4.3 Preemptive Victim-Buffer Prefetcher",
+            "quote": "Additionally, a prefetching buffer is designated for the temporary storage of prefetched data."
+          },
+          {
+            "section": "5.4 Preemptive Victim-Buffer Prefetcher’s Impact",
+            "quote": "For the dynamic and hybrid eviction policy, we compared when the window buffer size is 256."
+          }
+        ]
+      },
+      {
+        "name": "GraphSAGE",
+        "details": "Proposes neighbor sampling along with minibatch to reduce memory footprint.",
+        "parameters": [
+          "mean, pooling, LSTM layers"
+        ],
+        "evidence": [
+          {
+            "section": "2 BACKGROUND 2.1 GNNs and GNN Training Pipeline",
+            "quote": "GraphSAGE [15] proposes neighbor sampling along with minibatch, greatly reducing the memory footprint."
+          }
+        ]
+      },
+      {
+        "name": "Graph Attention Network (GAT)",
+        "details": "Introduces learned self-attention masks into GraphSage layers to enhance inference accuracy.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "2 BACKGROUND 2.1 GNNs and GNN Training Pipeline",
+            "quote": "Graph Attention Network (GAT) [51] introduces learned self-attention masks into GraphSage layers to further enhance inference accuracy"
+          }
+        ]
+      },
+      {
+        "name": "METIS-based graph partitioning algorithm",
+        "details": "Used to partition graphs across multiple nodes and GPUs to mitigate communication costs.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "2.2 Distributed/Multi-GPU GNN Training",
+            "quote": "To mitigate the communication costs, previous studies have employed the METIS-based graph partitioning algorithm"
+          }
+        ]
+      },
+      {
+        "name": "Static GPU cache",
+        "details": "An approach to mitigate communication overhead in distributed GNN training.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "2.2 Distributed/Multi-GPU GNN Training",
+            "quote": "Another approach to mitigate the communication overhead in the distributed GNN training is to leverage static GPU cache."
+          }
+        ]
+      },
+      {
+        "name": "Storage-based GNN training",
+        "details": "Enables GNN frameworks to fetch data directly from storage systems, aiming to hide storage latency through in-memory caching and pipelining of storage accesses.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "2.3 Storage-based GNN Training",
+            "quote": "several studies [41, 42, 52] have explored enabling GNN frameworks to fetch data directly from storage systems."
+          }
+        ]
+      },
+      {
+        "name": "M-GIDS",
+        "details": "Extended version of GIDS for multi-GPU systems without LSM-GNN techniques.",
+        "parameters": [
+          "32-way set associative cache",
+          "Round-Robin eviction policy"
+        ],
+        "evidence": [
+          {
+            "section": "5 EVALUATION 5.1 Experimental Setup",
+            "quote": "To compare LSM-GNN with storage-based GNN frameworks, we extended GIDS to work in multi-GPU systems (M-GIDS)"
+          },
+          {
+            "section": "5.2 Impact of the Communication Layer",
+            "quote": "Our evaluation compares LSM-GNN with the GIDS based multi-GPU GNN training framework (M-GIDS)"
+          }
+        ]
+      },
+      {
+        "name": "Dist-DGL",
+        "details": "Distributed GNN training framework.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "5 EVALUATION 5.1 Experimental Setup",
+            "quote": "For distributed GNN training, we compared against Dist-DGL [66]."
+          }
+        ]
+      },
+      {
+        "name": "Hybrid Information-Based Eviction Policy",
+        "details": "Used for evaluating cache performance in multi-GPU GNN training.",
+        "parameters": [
+          "32-way set associative cache",
+          "cache sizes: 4 GB, 8 GB, 16 GB",
+          "SSD configurations: 2 SSDs, 4 SSDs"
+        ],
+        "evidence": [
+          {
+            "section": "5.3 Impact of the Cache Eviction Policy",
+            "quote": "We evaluated the cache hit ratio and feature aggregation time using four distinct eviction policies"
+          }
+        ]
+      },
+      {
+        "name": "Round-Robin Eviction Policy",
+        "details": "Used as a baseline for comparison in evaluating cache performance.",
+        "parameters": [
+          "32-way set associative cache",
+          "cache sizes: 4 GB, 8 GB, 16 GB",
+          "SSD configurations: 2 SSDs, 4 SSDs"
+        ],
+        "evidence": [
+          {
+            "section": "5.3 Impact of the Cache Eviction Policy",
+            "quote": "In all configurations, the hybrid eviction policy yields the highest cache hit ratio, while the Round-Robin policy results in the lowest cache hit ratio."
+          }
+        ]
+      },
+      {
+        "name": "Static Information-Based Eviction Policy",
+        "details": "Prioritizes evicting the cache line with the lowest static value.",
+        "parameters": [
+          "32-way set associative cache",
+          "cache sizes: 4 GB, 8 GB, 16 GB",
+          "SSD configurations: 2 SSDs, 4 SSDs"
+        ],
+        "evidence": [
+          {
+            "section": "5.3 Impact of the Cache Eviction Policy",
+            "quote": "the static informationbased eviction policy prioritizes evicting the cache line with the lowest static value"
+          }
+        ]
+      },
+      {
+        "name": "Dynamic Information-Based Eviction Policy",
+        "details": "Targets the cache line that has the longest time until the next reuse.",
+        "parameters": [
+          "32-way set associative cache",
+          "cache sizes: 4 GB, 8 GB, 16 GB",
+          "SSD configurations: 2 SSDs, 4 SSDs"
+        ],
+        "evidence": [
+          {
+            "section": "5.3 Impact of the Cache Eviction Policy",
+            "quote": "the dynamic informationbased eviction policy targets the cache line that has the longest time until the next reuse"
+          }
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "claim": "LSM-GNN offers superior performance over two-node-four-GPU Dist-DGL baseline",
+        "values": [
+          "up to 3.75× speed up on end-to-end epoch time"
+        ],
+        "evidence": [
+          {
+            "section": "Abstract",
+            "quote": "LSM-GNN in a single node with two GPUs offer superior performance over two-node-four-GPU Dist-DGL baseline and provides up to 3.75× speed up on end-to-end epoch time"
+          }
+        ]
+      },
+      {
+        "claim": "Graph partitioning algorithms incur substantial preprocessing overhead.",
+        "values": [
+          "457.55 seconds for IGBH-medium graph partitioning"
+        ],
+        "evidence": [
+          {
+            "section": "2.2 Distributed/Multi-GPU GNN Training",
+            "quote": "it takes 457.55 seconds for DistDGL to partition the heterogeneous IGBH-medium [22] graph"
+          }
+        ]
+      },
+      {
+        "claim": "Random partitioning is faster than METIS-based partitioning.",
+        "values": [
+          "83.43 seconds for random partitioning"
+        ],
+        "evidence": [
+          {
+            "section": "2.2 Distributed/Multi-GPU GNN Training",
+            "quote": "By contrast, under the same configurations, the random partition only costs 83.43 seconds."
+          }
+        ]
+      },
+      {
+        "claim": "Time required for feature aggregation with a single SSD is nearly four times longer than when four SSDs are used.",
+        "values": [
+          "nearly four times longer"
+        ],
+        "evidence": [
+          {
+            "section": "3 MOTIVATION",
+            "quote": "the time required for feature aggregation with a single SSD is nearly four times longer than when four SSDs are used."
+          }
+        ]
+      },
+      {
+        "claim": "Storage bandwidth bottleneck significantly hinders scalability as the system transitions from 1 to 4 GPUs with a fixed number of SSDs.",
+        "values": [],
+        "evidence": [
+          {
+            "section": "3 MOTIVATION",
+            "quote": "This storage bandwidth bottleneck significantly hinders scalability as the system transitions from 1 to 4 GPUs with a fixed number of SSDs"
+          }
+        ]
+      },
+      {
+        "claim": "Feature aggregation time with a single SSD is 3.8× higher than with four SSDs.",
+        "values": [
+          "3.8× higher"
+        ],
+        "evidence": [
+          {
+            "section": "4 LSM-GNN SYSTEM DESIGN",
+            "quote": "The feature aggregation time with a single SSD connected is 3.8× higher than with four SSDs connected."
+          }
+        ]
+      },
+      {
+        "claim": "Effective bandwidth of the cache for cache hits (Hot) is around 750 GBps with device-scope memory operations and drops to 110 GBps with system-scope memory operations.",
+        "values": [
+          "750 GBps (device-scope)",
+          "110 GBps (system-scope)"
+        ],
+        "evidence": [
+          {
+            "section": "4.1 Communication Layer",
+            "quote": "the effective bandwidth of the cache for cache hit (Hot) is around 750 GBps with the device-scope memory operations and drops to 110 GBps with the system-scope memory operations."
+          }
+        ]
+      },
+      {
+        "claim": "Effective bandwidth of the cache for cache misses (Cold) is 124 GBps for device-scope memory operations and only 42 GBps for system-scope memory operations.",
+        "values": [
+          "124 GBps (device-scope)",
+          "42 GBps (system-scope)"
+        ],
+        "evidence": [
+          {
+            "section": "4.1 Communication Layer",
+            "quote": "Similarly, for cache misses (Cold), the cache achieves an effective bandwidth of 124 GBps for devicescope memory operations and only 42 GBps for system-scope memory operations."
+          }
+        ]
+      },
+      {
+        "claim": "The global barrier synchronization introduces minimal disruption.",
+        "values": [],
+        "evidence": [
+          {
+            "section": "4.1 Communication Layer",
+            "quote": "While such synchronization might typically introduce significant overhead in multi-GPU setups, in our context, it proves minimally disruptive."
+          }
+        ]
+      },
+      {
+        "claim": "The additional eviction stage does not increase resource contention.",
+        "values": [],
+        "evidence": [
+          {
+            "section": "4.3.1 Eviction Process with PVP. The LSM-GNN PVP",
+            "quote": "Thus, there is no contention on the PCIe egress bandwidth."
+          }
+        ]
+      },
+      {
+        "claim": "The modified hybrid eviction policy enhances PVP efficiency and overall GPU cache utilization.",
+        "values": [],
+        "evidence": [
+          {
+            "section": "4.3.1 Eviction Process with PVP. The LSM-GNN PVP",
+            "quote": "This strategy enhances both PVP efficiency and overall GPU cache utilization by ensuring that cache-lines with foreseeable reuse but below the threshold are recycled through the PVP path."
+          }
+        ]
+      },
+      {
+        "claim": "Cache hit ratios and feature aggregation times are comparable between LSM-GNN and M-GIDS with a smaller cache size",
+        "values": [],
+        "evidence": [
+          {
+            "section": "5.2 Impact of the Communication Layer",
+            "quote": "the Communication Layer allows LSM-GNN to achieve cache hit ratios, and thus time, comparable to those of the baseline configuration with a cache size that is twice as large"
+          }
+        ]
+      },
+      {
+        "claim": "Feature aggregation time decreases with larger cache sizes and the hybrid eviction policy",
+        "values": [
+          "reduced by 1.18× with a 16 GB cache under the hybrid eviction policy"
+        ],
+        "evidence": [
+          {
+            "section": "5.2 Impact of the Communication Layer",
+            "quote": "When the cache size is set to 4 GB using the Round-Robin eviction policy, the feature aggregation times are similar. However, with a 16 GB cache under the hybrid eviction policy, the time is reduced by 1.18×."
+          }
+        ]
+      },
+      {
+        "claim": "Communication time remains constant and accounts for less than 5% of the feature aggregation time",
+        "values": [
+          "communication time: 0.21 seconds"
+        ],
+        "evidence": [
+          {
+            "section": "5.2 Impact of the Communication Layer",
+            "quote": "the communication time remains constant, irrespective of the cache capacity and hit ratio, accounting for only 0.21 seconds, which is less than 5% of the feature aggregation time in the worst-case scenario."
+          }
+        ]
+      },
+      {
+        "claim": "The hybrid eviction policy yields the highest cache hit ratio.",
+        "values": [
+          "0.48 cache hit ratio with 16 GB cache size"
+        ],
+        "evidence": [
+          {
+            "section": "5.3 Impact of the Cache Eviction Policy",
+            "quote": "In all configurations, the hybrid eviction policy yields the highest cache hit ratio"
+          }
+        ]
+      },
+      {
+        "claim": "The hybrid eviction policy significantly improves the cache hit ratio compared to the Round-Robin eviction policy.",
+        "values": [
+          "increasing it from 0.23 to 0.48 with 16 GB cache size"
+        ],
+        "evidence": [
+          {
+            "section": "5.3 Impact of the Cache Eviction Policy",
+            "quote": "increasing it from 0.23 to 0.48 when the cache size is 16 GB"
+          }
+        ]
+      },
+      {
+        "claim": "The hybrid eviction policy achieves a 1.41× speedup with 2 SSDs and a 1.38× speedup with 4 SSDs.",
+        "values": [
+          "1.41× speedup with 2 SSDs",
+          "1.38× speedup with 4 SSDs"
+        ],
+        "evidence": [
+          {
+            "section": "5.3 Impact of the Cache Eviction Policy",
+            "quote": "achieves a 1.41× speedup with 2 SSDs and a 1.38× speedup with 4 SSDs"
+          }
+        ]
+      },
+      {
+        "claim": "The performance gain from the hybrid cache eviction policy is greater in the case with 2 SSDs than with 4 SSDs.",
+        "values": [],
+        "evidence": [
+          {
+            "section": "5.3 Impact of the Cache Eviction Policy",
+            "quote": "The performance gain from the hybrid cache eviction policy is greater in the case with 2 SSDs than with 4 SSDs."
+          }
+        ]
+      },
+      {
+        "claim": "Hybrid eviction policy improves cache hit ratio and speeds up feature aggregation.",
+        "values": [
+          "cache hit ratio increased from 0.23 to 0.48",
+          "1.41× speed up for feature aggregation"
+        ],
+        "evidence": [
+          {
+            "section": "5.3 Impact of the Cache Eviction Policy",
+            "quote": "The hybrid eviction policy can increase the cache hit ratio from 0.23 to 0.48 when the cache size is 16 GB, resulting in 1.41× speed up for the feature aggregation process."
+          }
+        ]
+      },
+      {
+        "claim": "PVP improves cache hit ratio and feature aggregation throughput.",
+        "values": [
+          "hit ratio increased from 0.25, 0.33, and 0.48 to 0.52, 0.60, and 0.69 for cache sizes of 4 GB, 8 GB, and 16 GB",
+          "throughput increases by 1.54×, 1.53×, and 1.68× for cache sizes of 4 GB, 8 GB, and 16 GB with 2 SSDs",
+          "throughput improvements are 1.38×, 1.46×, and 1.51× with 4 SSDs"
+        ],
+        "evidence": [
+          {
+            "section": "5.4 Preemptive Victim-Buffer Prefetcher’s Impact",
+            "quote": "Specifically, with the hybrid eviction policy, PVP elevates the hit ratio from 0.25, 0.33, and 0.48 to 0.52, 0.60, and 0.69 for cache sizes of 4 GB, 8 GB, and 16 GB, respectively."
+          }
+        ]
+      }
+    ],
+    "explicit_limitations": [
+      {
+        "description": "Graph partitioning algorithms are time-consuming and their execution time increases exponentially with graph size, resulting in significant preprocessing overhead.",
+        "evidence": [
+          {
+            "section": "Abstract",
+            "quote": "graph partitioning algorithms are notoriously time-consuming and their execution time increases exponentially with graph size resulting in significant preprocessing overhead"
+          }
+        ]
+      },
+      {
+        "description": "Increasing the number of SSDs may not be practical in many systems.",
+        "evidence": [
+          {
+            "section": "1 INTRODUCTION",
+            "quote": "However, it may not be practical to increase the number of SSDs in many systems."
+          }
+        ]
+      },
+      {
+        "description": "Altering SSD configurations introduces substantial overhead.",
+        "evidence": [
+          {
+            "section": "1 INTRODUCTION",
+            "quote": "Such operations introduce substantial overhead, especially for large-scale graphs."
+          }
+        ]
+      },
+      {
+        "description": "Runtime of METIS-based algorithms scales exponentially with the size of the graph.",
+        "evidence": [
+          {
+            "section": "2.2 Distributed/Multi-GPU GNN Training",
+            "quote": "the runtime of METIS-based algorithms scales exponentially with the size of the graph."
+          }
+        ]
+      },
+      {
+        "description": "Network communication overhead remains the main bottleneck, leading to grossly low GPU utilization.",
+        "evidence": [
+          {
+            "section": "2.2 Distributed/Multi-GPU GNN Training",
+            "quote": "However, the network communication overhead remains the main bottleneck, leading to grossly low GPU utilization."
+          }
+        ]
+      },
+      {
+        "description": "Feature aggregation performance in storage-based GNN training is dependent on the storage bandwidth, which may not be scalable with the number of GPUs or nodes.",
+        "evidence": [
+          {
+            "section": "2.3 Storage-based GNN Training",
+            "quote": "However, none of these previous studies support GNN training in multi-GPU systems as the feature aggregation performance is dependent on the storage bandwidth, which may not be scalable with the number of GPUs or nodes in the system in practice."
+          }
+        ]
+      },
+      {
+        "description": "Achieving the necessary ingress bandwidth for all GPUs requires a linear increase in the number of SSDs as a function of the number of GPUs.",
+        "evidence": [
+          {
+            "section": "3 MOTIVATION",
+            "quote": "Firstly, achieving the necessary ingress bandwidth for all GPUs requires a linear increase in the number of SSDs as a function of the number of GPUs."
+          }
+        ]
+      },
+      {
+        "description": "Accommodating changes in SSD configurations necessitates either duplicating or reformatting data across all SSDs, introducing considerable overhead.",
+        "evidence": [
+          {
+            "section": "3 MOTIVATION",
+            "quote": "Secondly, accommodating changes in SSD configurations necessitates either duplicating or reformatting data across all SSDs, a process that introduces considerable overhead"
+          }
+        ]
+      },
+      {
+        "description": "Naive implementation of shared cache faces challenges due to the need for system-scope cache management operations, which have higher latency and lower throughput compared to device-scope operations.",
+        "evidence": [
+          {
+            "section": "4.1 Communication Layer",
+            "quote": "These cache management operations require system-scope memory operations, whose latency is significantly higher and throughput is significantly lower than their device-scope counterparts, limiting the effective bandwidth of the cache."
+          }
+        ]
+      },
+      {
+        "description": "Overhead associated with the Python Global Interpreter Lock (GIL) complicates the implementation of a basic shared cache.",
+        "evidence": [
+          {
+            "section": "4.1 Communication Layer",
+            "quote": "This necessitates that GPU threads share the same address space, implying that multi-GPU training should utilize multi-threading, with each thread dedicated to managing a single GPU. However, both DGL and PyG advocate for the use of Distributed Data Parallel (DDP) over Data Parallel."
+          }
+        ]
+      },
+      {
+        "description": "Typical synchronization overhead in multi-GPU setups could be significant, but it is minimized in this context.",
+        "evidence": [
+          {
+            "section": "4.1 Communication Layer",
+            "quote": "While such synchronization might typically introduce significant overhead in multi-GPU setups, in our context, it proves minimally disruptive."
+          }
+        ]
+      },
+      {
+        "description": "Scanning the next reuse time for all cache-lines in the cache can introduce significant overhead, especially for large window buffer sizes.",
+        "evidence": [
+          {
+            "section": "4.2 Hybrid Eviction Policy",
+            "quote": "To mitigate the impact of this overhead, LSM-GNN’s software cache updates the dynamic information for a configurable number of iterations, rather than for every iteration."
+          }
+        ]
+      },
+      {
+        "description": "Previous prefetching methods based on the CPU or GPU fall short of matching the GPU’s model training throughput, leading to little performance improvement and potential resource contention.",
+        "evidence": [
+          {
+            "section": "4.3 Preemptive Victim-Buffer Prefetcher",
+            "quote": "These prefetching methods fall short of matching the GPU’s model training throughput, leading to little performance improvement."
+          },
+          {
+            "section": "4.3 Preemptive Victim-Buffer Prefetcher",
+            "quote": "Attempts at GPU-based prefetching can lead to resource contention due to the significant GPU resources, e.g., GPU memory, required to exploit the GPU’s massive parallelism to hide the storage latency as GPU resource is already utilized for model training."
+          }
+        ]
+      },
+      {
+        "description": "The communication layer contributes to performance enhancement only if the feature aggregation time decreases by more than 5% due to increased cache capacity",
+        "evidence": [
+          {
+            "section": "5.2 Impact of the Communication Layer",
+            "quote": "Nevertheless, for the communication layer to contribute to performance enhancement, the feature aggregation time must decrease by more than 5% due to increased cache capacity."
+          }
+        ]
+      },
+      {
+        "description": "Performance gains from PVP are less pronounced for static and dynamic information-based eviction policies.",
+        "evidence": [
+          {
+            "section": "5.4 Preemptive Victim-Buffer Prefetcher’s Impact",
+            "quote": "The performance gains from PVP are less pronounced for the static and dynamic information-based eviction policies than for the Round-Robin and hybrid eviction policies."
+          }
+        ]
+      }
+    ],
+    "observed_failure_cases": [
+      {
+        "description": "High preprocessing overhead for graph partitioning algorithms like METIS.",
+        "evidence": [
+          {
+            "section": "2.2 Distributed/Multi-GPU GNN Training",
+            "quote": "graph partitioning algorithms, e.g., METIS, incur substantial preprocessing overhead."
+          }
+        ]
+      },
+      {
+        "description": "Exponential scaling of runtime for METIS-based algorithms with graph size.",
+        "evidence": [
+          {
+            "section": "2.2 Distributed/Multi-GPU GNN Training",
+            "quote": "the runtime of METIS-based algorithms scales exponentially with the size of the graph."
+          }
+        ]
+      },
+      {
+        "description": "Limited storage bandwidth significantly hinders scalability in multi-GPU settings.",
+        "evidence": [
+          {
+            "section": "3 MOTIVATION",
+            "quote": "This storage bandwidth bottleneck significantly hinders scalability as the system transitions from 1 to 4 GPUs with a fixed number of SSDs"
+          }
+        ]
+      },
+      {
+        "description": "System-scope memory operations limit the effective bandwidth of the cache, reducing it from 750 GBps to 110 GBps for cache hits and from 124 GBps to 42 GBps for cache misses.",
+        "evidence": [
+          {
+            "section": "4.1 Communication Layer",
+            "quote": "the effective bandwidth of the cache for cache hit (Hot) is around 750 GBps with the device-scope memory operations and drops to 110 GBps with the system-scope memory operations."
+          },
+          {
+            "section": "4.1 Communication Layer",
+            "quote": "Similarly, for cache misses (Cold), the cache achieves an effective bandwidth of 124 GBps for devicescope memory operations and only 42 GBps for system-scope memory operations."
+          }
+        ]
+      },
+      {
+        "description": "Static and dynamic information-based eviction policies do not benefit as much from PVP due to their tendency to evict cache lines without dynamic information.",
+        "evidence": [
+          {
+            "section": "5.4 Preemptive Victim-Buffer Prefetcher’s Impact",
+            "quote": "This discrepancy arises because these policies are more inclined to evict cache lines lacking dynamic information."
+          }
+        ]
+      }
+    ]
+  }
+}

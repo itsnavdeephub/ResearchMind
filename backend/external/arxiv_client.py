@@ -1,3 +1,4 @@
+import re
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -23,14 +24,11 @@ class ArxivClient:
         if not query:
             return []
 
-        # Search paper titles and abstracts, rather than every field.
-        escaped_query = query.replace('"', '\\"')
+        clean_query = re.sub(r"[^\w\s-]", " ", query).strip()
+        search_query = f"all:{clean_query}" if clean_query else query
 
         params = {
-            "search_query": (
-                f'ti:"{escaped_query}" OR '
-                f'abs:"{escaped_query}"'
-            ),
+            "search_query": search_query,
             "start": 0,
             "max_results": max_results,
             "sortBy": "relevance",
@@ -81,7 +79,6 @@ class ArxivClient:
             )
 
             # Remove version suffix from the identifier if present.
-            import re
             arxiv_id = re.sub(r"v\d+$", "", arxiv_id)
 
             authors = []

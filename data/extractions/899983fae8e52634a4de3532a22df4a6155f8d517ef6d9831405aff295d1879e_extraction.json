@@ -1,0 +1,15 @@
+{
+  "document_id": "899983fae8e52634a4de3532a22df4a6155f8d517ef6d9831405aff295d1879e",
+  "title": "PolyR-CNN: R-CNN for end-to-end polygonal building outline extraction",
+  "source_file": "data/processed/899983fae8e52634a4de3532a22df4a6155f8d517ef6d9831405aff295d1879e.json",
+  "extraction_model": "qwen-research",
+  "source_sections": 12,
+  "segments_processed": 7,
+  "extraction": {
+    "datasets": [],
+    "methods": [],
+    "findings": [],
+    "explicit_limitations": [],
+    "observed_failure_cases": []
+  }
+}

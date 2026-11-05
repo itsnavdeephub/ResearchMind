@@ -16,12 +16,19 @@ class MinerUParser:
         )
 
     def _resolve_cli(self) -> str:
-        python_dir = Path(sys.executable).resolve().parent
+        executable_dir = Path(sys.executable).parent
+        prefix_dir = Path(sys.prefix) / ("Scripts" if sys.platform == "win32" else "bin")
 
-        for candidate in [
-            python_dir / "mineru.exe",
-            python_dir / "mineru",
-        ]:
+        candidates = [
+            executable_dir / "mineru",
+            executable_dir / "mineru.exe",
+            prefix_dir / "mineru",
+            prefix_dir / "mineru.exe",
+            Path.home() / "researchmind-env" / "bin" / "mineru",
+            Path.home() / "researchmind-env" / "Scripts" / "mineru.exe",
+        ]
+
+        for candidate in candidates:
             if candidate.exists():
                 return str(candidate)
 
@@ -37,6 +44,10 @@ class MinerUParser:
     @staticmethod
     def _environment() -> dict:
         env = os.environ.copy()
+        venv_bin = str(Path(sys.prefix) / ("Scripts" if sys.platform == "win32" else "bin"))
+        exec_bin = str(Path(sys.executable).parent)
+        current_path = env.get("PATH", "")
+        env["PATH"] = f"{exec_bin}:{venv_bin}:{current_path}"
         for key in [
             "OPENBLAS_NUM_THREADS",
             "OMP_NUM_THREADS",
@@ -58,6 +69,14 @@ class MinerUParser:
         if pdf_path.suffix.lower() != ".pdf":
             raise ValueError(
                 "Only PDF files are supported."
+            )
+
+        with open(pdf_path, "rb") as f:
+            header = f.read(1024)
+        if b"%PDF-" not in header:
+            raise ValueError(
+                f"File '{pdf_path.name}' is not a valid PDF document (received {header[:40]!r}). "
+                "The remote server may have returned an HTML error or anti-bot challenge page."
             )
 
         paper_output = self.output_dir / pdf_path.stem

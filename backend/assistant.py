@@ -1,0 +1,545 @@
+"""Conversation-aware chat and research routing for ResearchMind.
+
+Uses the project's existing local OpenAI-compatible Qwen server.
+Does not instantiate another embedding model.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from typing import Any
+
+import requests
+
+
+class AssistantService:
+    def __init__(
+        self,
+        research_pipeline: Any,
+        api_url: str = "http://127.0.0.1:8100/v1/chat/completions",
+        model: str = "qwen-research",
+        timeout: int = 120,
+        max_history_messages: int = 12,
+    ) -> None:
+        self.research_pipeline = research_pipeline
+        self.api_url = api_url
+        self.model = model
+        self.timeout = timeout
+        self.max_history_messages = max_history_messages
+
+    # ---------------------------------------------------------
+    # Conversation history
+    # ---------------------------------------------------------
+
+    @staticmethod
+    def _clean_history(
+        history: list[dict[str, Any]] | None,
+        limit: int,
+    ) -> list[dict[str, str]]:
+        """Accept only user/assistant text messages."""
+        if not history or limit <= 0:
+            return []
+
+        cleaned: list[dict[str, str]] = []
+
+        for item in history[-limit:]:
+            if not isinstance(item, dict):
+                continue
+
+            role = item.get("role")
+            content = item.get("content")
+
+            if role not in {"user", "assistant"}:
+                continue
+
+            if not isinstance(content, str):
+                continue
+
+            content = content.strip()
+
+            if content:
+                cleaned.append({
+                    "role": role,
+                    "content": content[:4000],
+                })
+
+        return cleaned
+
+    @staticmethod
+    def _is_follow_up(message: str) -> bool:
+        """Identify common short follow-up questions."""
+        pattern = (
+            r"\b(they|them|their|theirs|these|those|it|its|"
+            r"this|that|both|former|latter)\b|"
+            r"\bwhat about\b|"
+            r"\bhow about\b|"
+            r"\bwhy\??$|"
+            r"\bexplain more\b|"
+            r"\belaborate\b|"
+            r"\bmain limitations\b|"
+            r"\btheir limitations\b|"
+            r"\bcompare them\b"
+        )
+        return bool(re.search(pattern, message.strip(), re.I))
+
+    @staticmethod
+    def _previous_user_question(
+        history: list[dict[str, str]],
+    ) -> str | None:
+        """Find the most recent previous user message."""
+        for item in reversed(history):
+            if item.get("role") == "user":
+                content = item.get("content", "").strip()
+                if content:
+                    return content[:1500]
+
+        return None
+
+    # ---------------------------------------------------------
+    # Qwen request helper
+    # ---------------------------------------------------------
+
+    def _qwen(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        temperature: float = 0.2,
+        max_tokens: int = 700,
+        json_mode: bool = False,
+    ) -> str:
+        """Call the existing local Qwen chat-completions endpoint."""
+        body: dict[str, Any] = {
+            "model": self.model,
+            "messages": messages,
+            "temperature": temperature,
+            "max_tokens": max_tokens,
+        }
+
+        if json_mode:
+            body["response_format"] = {"type": "json_object"}
+
+        response = requests.post(
+            self.api_url,
+            json=body,
+            timeout=self.timeout,
+        )
+        response.raise_for_status()
+
+        payload = response.json()
+
+        try:
+            content = payload["choices"][0]["message"].get("content")
+        except (KeyError, IndexError, TypeError) as exc:
+            raise RuntimeError(
+                "Qwen returned an unexpected chat-completions response."
+            ) from exc
+
+        if isinstance(content, str):
+            return content.strip()
+
+        # Some compatible servers return content as a list of text blocks.
+        if isinstance(content, list):
+            text_parts = [
+                part["text"]
+                for part in content
+                if isinstance(part, dict)
+                and isinstance(part.get("text"), str)
+            ]
+            return "\n".join(text_parts).strip()
+
+        return ""
+
+    # ---------------------------------------------------------
+    # Intent classification
+    # ---------------------------------------------------------
+
+    def classify(
+        self,
+        message: str,
+        history: list[dict[str, str]],
+    ) -> dict[str, str]:
+        """Classify a message using its previous conversation."""
+        research_pattern = (
+            r"\b(research|papers?|literature review|citations?|"
+            r"compare|comparison|research gap|hypothes[ie]s|"
+            r"experiment plan|methodology|state of the art|"
+            r"retrieve evidence|according to (the )?papers?|"
+            r"scientific evidence|related work)\b"
+        )
+
+        has_research_context = bool(
+            re.search(
+                research_pattern,
+                " ".join(
+                    item["content"][-1500:]
+                    for item in history[-6:]
+                    if item.get("role") == "user"
+                    or item.get("role") == "assistant"
+                ),
+                re.I,
+            )
+        )
+
+        is_follow_up = self._is_follow_up(message)
+
+        # This fallback is used when the classifier service fails.
+        if re.search(research_pattern, message, re.I):
+            fallback = "research"
+        elif is_follow_up and has_research_context:
+            fallback = "research"
+        else:
+            fallback = "chat"
+
+        context = "\n".join(
+            f'{item["role"]}: {item["content"][:1000]}'
+            for item in history[-8:]
+        ) or "(no previous messages)"
+
+        prompt = f"""Classify the user's latest message for ResearchMind.
+
+Use conversation history to resolve follow-up questions.
+
+Choose "research" when the answer requires research-paper evidence,
+retrieval from the research corpus, citations, scientific comparison,
+research-gap analysis, hypothesis generation, or experiment planning.
+
+Choose "chat" for greetings, ordinary conversation, writing help,
+and general explanations that do not require research retrieval.
+
+A short follow-up about a research topic should be classified as
+"research" when it requires evidence from research papers.
+
+Return only valid JSON:
+{{"intent":"chat","reason":"short reason"}}
+or
+{{"intent":"research","reason":"short reason"}}
+
+Conversation history:
+{context}
+
+Latest user message:
+{message}
+"""
+
+        try:
+            raw = self._qwen(
+                [
+                    {
+                        "role": "system",
+                        "content": (
+                            "You are a precise intent classifier. "
+                            "Return a valid JSON object only."
+                        ),
+                    },
+                    {"role": "user", "content": prompt},
+                ],
+                temperature=0,
+                max_tokens=120,
+                json_mode=True,
+            )
+
+            raw = re.sub(
+                r"^```(?:json)?\s*|\s*```$",
+                "",
+                raw.strip(),
+                flags=re.I,
+            )
+
+            parsed = json.loads(raw)
+            intent = parsed.get("intent")
+
+            if intent not in {"chat", "research"}:
+                raise ValueError("Unknown intent returned by classifier.")
+
+            return {
+                "intent": intent,
+                "reason": str(parsed.get("reason", ""))[:300],
+            }
+
+        except (
+            requests.RequestException,
+            RuntimeError,
+            ValueError,
+            json.JSONDecodeError,
+            TypeError,
+        ):
+            return {
+                "intent": fallback,
+                "reason": "Fallback intent classification was used.",
+            }
+
+    # ---------------------------------------------------------
+    # Research query rewriting
+    # ---------------------------------------------------------
+
+    def rewrite_research_query(
+        self,
+        message: str,
+        history: list[dict[str, str]],
+    ) -> str:
+        """Turn a context-dependent follow-up into a standalone query."""
+        if not history:
+            return message
+
+        previous_question = self._previous_user_question(history)
+
+        if not previous_question:
+            return message
+
+        # Avoid an extra Qwen request for self-contained questions.
+        if not self._is_follow_up(message):
+            return message
+
+        context = "\n".join(
+            f'{item["role"]}: {item["content"][:1200]}'
+            for item in history[-8:]
+        )
+
+        # Deterministic fallback: even if rewriting fails, retain the topic.
+        fallback_query = (
+            f"Research topic from the previous question: "
+            f"{previous_question}\n"
+            f"Follow-up question: {message}"
+        )[:1500]
+
+        prompt = f"""Rewrite the latest user message as a standalone
+research query using the conversation history.
+
+Rules:
+- Resolve references such as "they", "them", "their", "it",
+  "those methods", "both", and "their limitations".
+- Identify the specific methods, topic, and application being discussed.
+- Preserve the actual meaning of the latest question.
+- Do not answer the question.
+- Do not introduce a new topic.
+- Do not invent facts.
+- Return one standalone research query only.
+- The output must not depend on the reader seeing the history.
+
+Conversation history:
+{context}
+
+Latest user message:
+{message}
+
+Standalone research query:
+"""
+
+        try:
+            rewritten = self._qwen(
+                [
+                    {
+                        "role": "system",
+                        "content": (
+                            "Rewrite follow-up research questions into "
+                            "standalone queries. Use the previous user "
+                            "question to identify the topic. Return only "
+                            "the rewritten query."
+                        ),
+                    },
+                    {"role": "user", "content": prompt},
+                ],
+                temperature=0,
+                max_tokens=180,
+            )
+
+            rewritten = rewritten.strip().strip('"').strip("'")
+
+            if not rewritten or len(rewritten) > 1500:
+                return fallback_query
+
+            # Reject answers that still contain unresolved references.
+            unresolved = re.search(
+                r"\b(they|them|their|those methods|these methods|"
+                r"both of them|what about it)\b",
+                rewritten,
+                re.I,
+            )
+
+            if unresolved:
+                return fallback_query
+
+            return rewritten
+
+        except (
+            requests.RequestException,
+            RuntimeError,
+            ValueError,
+            TypeError,
+        ):
+            # Preserve the previous topic if Qwen is unavailable.
+            return fallback_query
+
+    # ---------------------------------------------------------
+    # Evidence formatting
+    # ---------------------------------------------------------
+
+    @staticmethod
+    def _format_sources(evidence: Any) -> list[dict[str, Any]]:
+        """Normalize retrieved evidence into API source objects."""
+        if not isinstance(evidence, list):
+            return []
+
+        sources: list[dict[str, Any]] = []
+        seen: set[tuple[str, str]] = set()
+
+        for item in evidence:
+            if not isinstance(item, dict):
+                continue
+
+            payload = (
+                item.get("payload")
+                if isinstance(item.get("payload"), dict)
+                else {}
+            )
+
+            chunk = {**payload, **item}
+
+            text = str(chunk.get("text") or "").strip()
+            document_id = str(chunk.get("document_id") or "")
+            chunk_id = str(chunk.get("chunk_id") or "")
+
+            # Prefer stable chunk IDs; use normalized text as a fallback.
+            if chunk_id:
+                dedupe_key = ("chunk", chunk_id)
+            elif text:
+                normalized_text = re.sub(r"\s+", " ", text).casefold()
+                dedupe_key = ("text", normalized_text)
+            else:
+                dedupe_key = (
+                    "empty",
+                    f"{document_id}:{chunk.get('title', '')}",
+                )
+
+            if dedupe_key in seen:
+                continue
+
+            seen.add(dedupe_key)
+
+            sources.append({
+                "rank": len(sources) + 1,
+                "title": (
+                    chunk.get("title")
+                    or chunk.get("filename")
+                    or "Untitled paper"
+                ),
+                "doi": chunk.get("doi"),
+                "document_id": chunk.get("document_id"),
+                "chunk_id": chunk.get("chunk_id"),
+                "section": chunk.get("section"),
+                "text": text[:1200],
+            })
+
+        return sources
+
+    # ---------------------------------------------------------
+    # Main response router
+    # ---------------------------------------------------------
+
+    def respond(
+        self,
+        message: str,
+        history: list[dict[str, Any]] | None = None,
+    ) -> dict[str, Any]:
+        """Route a message to research or normal conversational chat."""
+        if not isinstance(message, str):
+            raise ValueError("Message must be a string.")
+
+        message = message.strip()
+
+        if not message:
+            raise ValueError("Message cannot be empty.")
+
+        messages_history = self._clean_history(
+            history,
+            self.max_history_messages,
+        )
+
+        classification = self.classify(
+            message,
+            messages_history,
+        )
+
+        # Research requests go through the existing research pipeline.
+        if classification["intent"] == "research":
+            research_query = self.rewrite_research_query(
+                message,
+                messages_history,
+            )
+
+            print(
+                "ASSISTANT ORIGINAL QUERY:",
+                message,
+                flush=True,
+            )
+            print(
+                "ASSISTANT REWRITTEN QUERY:",
+                research_query,
+                flush=True,
+            )
+
+            result = self.research_pipeline.answer_query(
+                research_query
+            )
+
+            if not isinstance(result, dict):
+                raise RuntimeError(
+                    "The research pipeline returned an unexpected result."
+                )
+
+            answer = str(
+                result.get("summary")
+                or (
+                    "The research pipeline returned evidence "
+                    "but no generated summary."
+                )
+            )
+
+            sources = self._format_sources(
+                result.get("results", [])
+            )
+
+            return {
+                "status": "success",
+                "intent": "research",
+                "intent_reason": classification["reason"],
+                "answer": answer,
+                "sources": sources,
+                "plan": result.get("plan", []),
+                "verification": result.get("verification"),
+            }
+
+        # Ordinary chat goes directly to Qwen with conversation history.
+        system_prompt = (
+            "You are ResearchMind, a helpful conversational AI assistant. "
+            "Respond naturally to ordinary chat. Use the supplied history "
+            "to understand references and continue the discussion. Do not "
+            "claim to have searched papers or verified scientific claims "
+            "unless the research workflow was used. Do not invent citations. "
+            "If the user requests evidence-based research analysis, answer "
+            "through the research workflow when it is classified as research."
+        )
+
+        answer = self._qwen(
+            [
+                {"role": "system", "content": system_prompt},
+                *messages_history,
+                {"role": "user", "content": message},
+            ],
+            temperature=0.6,
+            max_tokens=900,
+        )
+
+        return {
+            "status": "success",
+            "intent": "chat",
+            "intent_reason": classification["reason"],
+            "answer": (
+                answer
+                or "I couldn't generate a response. Please try again."
+            ),
+            "sources": [],
+            "plan": [],
+            "verification": None,
+        }

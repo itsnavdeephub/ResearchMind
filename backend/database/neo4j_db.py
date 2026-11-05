@@ -39,7 +39,9 @@ class Neo4jDatabase:
             auth=(
                 self.username,
                 self.password
-            )
+            ),
+            connection_timeout=2.0,
+            max_transaction_retry_time=2.0,
         )
 
     def verify_connection(self):
@@ -68,5 +70,9 @@ class Neo4jDatabase:
         print(f"Neo4j database configured: {self.database}")
 
     def close(self):
-        if self.driver:
-            self.driver.close()
+        if hasattr(self, "driver") and self.driver:
+            try:
+                self.driver.close()
+            except Exception:
+                pass
+            self.driver = None

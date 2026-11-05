@@ -1,23 +1,90 @@
-from fastapi import APIRouter, HTTPException
+from __future__ import annotations
+
 import json
 import re
+import requests
 from pathlib import Path
+from typing import Any
 
-from backend.models import ResearchQuery, ResearchResponse
-from backend.workflow.graph import ResearchPipeline
 from fastapi import APIRouter, HTTPException
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
+
+from backend.agents.gap_analyzer import GapAnalyzer
+from backend.agents.research_extractor import extract_paper
+from backend.assistant import AssistantService
 from backend.external.auto_ingest import AutomaticIngestion
 from backend.external.discovery import PaperDiscovery
-from backend.agents.research_extractor import extract_paper
+from backend.models import ResearchQuery, ResearchResponse
+from backend.workflow.graph import ResearchPipeline
 
 router = APIRouter(
     prefix="/api",
     tags=["Research"],
 )
 
+
 pipeline = ResearchPipeline()
+
+assistant_service = AssistantService(research_pipeline=pipeline)
+
+
+
+class AssistantChatRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=8000)
+
+    # Chronological previous messages only.
+    # Do not include the current message here.
+    history: list[dict[str, Any]] = Field(
+        default_factory=list,
+        max_length=40,
+    )
+
+
+@router.post("/assistant/chat")
+async def assistant_chat(request: AssistantChatRequest):
+    message = request.message.strip()
+
+    if not message:
+        raise HTTPException(
+            status_code=422,
+            detail="Message cannot be empty.",
+        )
+
+    try:
+        return await run_in_threadpool(
+            assistant_service.respond,
+            message,
+            request.history,
+        )
+
+    except FileNotFoundError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=str(exc),
+        ) from exc
+
+    except requests.RequestException as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=(
+                "The local Qwen service could not be reached. "
+                "Check that it is running at 127.0.0.1:8100."
+            ),
+        ) from exc
+
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail=str(exc),
+        ) from exc
+
+    except Exception as exc:
+        # Log the exception server-side in a production application.
+        raise HTTPException(
+            status_code=500,
+            detail="Assistant request failed. Check backend logs.",
+        ) from exc
 
 
 @router.get("/health")
@@ -67,7 +134,7 @@ async def research_query(request: ResearchQuery):
 
 class PaperSearchRequest(BaseModel):
     query: str = Field(min_length=2, max_length=500)
-    limit: int = Field(default=10, ge=1, le=30)
+    limit: int = Field(default=30, ge=1, le=100)
 
 
 _paper_discovery = None
@@ -94,20 +161,22 @@ async def search_papers(request: PaperSearchRequest):
              request.query.strip(),
              100,
         )
-        def publication_sort_key(paper):
+        def paper_rank_key(paper):
+            relevance_tier = 2 if paper.get("relevance") == "direct" else 1
+            score = float(paper.get("relevance_score") or 0.0)
             try:
                 year = int(paper.get("publication_year") or 0)
             except (TypeError, ValueError):
                 year = 0
 
             date = str(paper.get("publication_date") or "")
-            return (year, date)
+            return (relevance_tier, score, year, date)
 
-        papers.sort(key=publication_sort_key, reverse=True)
+        papers.sort(key=paper_rank_key, reverse=True)
         papers = papers[:request.limit]
         results = []
 
-        for paper in papers[:request.limit]:
+        for paper in papers:
             results.append({
                 "title": paper.get("title"),
                 "authors": paper.get("authors", []),
@@ -143,7 +212,7 @@ async def search_papers(request: PaperSearchRequest):
         raise HTTPException(
             status_code=500,
             detail=f"Paper discovery failed: {str(exc)}",
-        ) from ex
+        ) from exc
 
 
 class PaperProcessRequest(BaseModel):
@@ -255,3 +324,129 @@ async def extract_selected_paper(request: PaperExtractionRequest):
 async def get_paper_extraction(document_id: str):
     """Return the saved extraction JSON for a processed paper."""
     return await run_in_threadpool(_read_extraction, document_id)
+
+
+# ---------------------------------------------------------
+# Research Gap Analyzer
+# ---------------------------------------------------------
+
+class GapAnalysisRequest(BaseModel):
+    topic: str = Field(..., min_length=2, description="Research topic or question to analyze")
+    include_uploaded: bool = True
+    include_online: bool = True
+    online_limit: int = 6
+    document_ids: list[str] | None = None
+
+
+@router.get("/gaps/uploaded-papers")
+async def list_uploaded_papers_for_gap_analysis():
+    """List processed/uploaded papers available in the library."""
+    try:
+        analyzer = GapAnalyzer()
+        papers = await run_in_threadpool(analyzer.load_processed_papers)
+        extractions_dir = Path("data/extractions")
+        for p in papers:
+            doc_id = p.get("document_id")
+            p["has_extraction"] = bool(
+                doc_id and (extractions_dir / f"{doc_id}_extraction.json").is_file()
+            )
+        return {"papers": papers}
+    except Exception as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Failed to list library papers: {str(exc)}",
+        ) from exc
+
+
+@router.post("/gaps/analyze")
+async def analyze_research_gaps(request: GapAnalysisRequest):
+    """Analyze literature from uploaded papers and/or live online discovery to detect research gaps."""
+    topic = request.topic.strip()
+    if not topic:
+        raise HTTPException(status_code=400, detail="Topic is required.")
+
+    try:
+        analyzer = GapAnalyzer()
+        collected_papers: list[dict[str, Any]] = []
+        collected_extractions: list[dict[str, Any]] = []
+
+        # 1. Fetch uploaded papers if requested
+        if request.include_uploaded:
+            uploaded_all = await run_in_threadpool(
+                analyzer.load_processed_papers, request.document_ids
+            )
+            if request.document_ids:
+                collected_papers.extend(uploaded_all)
+            else:
+                # Rank or filter papers relevant to topic
+                topic_words = set(re.findall(r"\w+", topic.lower()))
+                scored = []
+                for p in uploaded_all:
+                    text = (
+                        str(p.get("title") or "") + " " + str(p.get("abstract") or "")
+                    ).lower()
+                    overlap = sum(1 for w in topic_words if len(w) > 2 and w in text)
+                    scored.append((overlap, p))
+                scored.sort(key=lambda x: x[0], reverse=True)
+
+                top_uploaded = [p for score, p in scored if score > 0][:8]
+                if not top_uploaded and uploaded_all:
+                    top_uploaded = uploaded_all[:4]
+                collected_papers.extend(top_uploaded)
+
+            target_ids = [
+                p.get("document_id") for p in collected_papers if p.get("document_id")
+            ]
+            collected_extractions = await run_in_threadpool(
+                analyzer.load_local_extractions, target_ids
+            )
+
+        # 2. Fetch live papers from browser / academic search providers if requested
+        if request.include_online:
+            discovery = await run_in_threadpool(get_paper_discovery)
+            limit = max(1, min(15, request.online_limit))
+            online_results = await run_in_threadpool(discovery.search, topic, limit)
+            for op in online_results:
+                if isinstance(op, dict):
+                    source_name = str(op.get("source") or "Academic").upper()
+                    op_dict = {
+                        "title": op.get("title"),
+                        "abstract": op.get("abstract"),
+                        "source": f"Live Web ({source_name})",
+                        "publication_year": op.get("publication_year"),
+                        "authors": op.get("authors"),
+                        "landing_page": op.get("landing_page"),
+                        "pdf_url": op.get("pdf_url"),
+                        "is_open_access": op.get("is_open_access"),
+                    }
+                else:
+                    source_name = str(getattr(op, "source", None) or "Academic").upper()
+                    op_dict = {
+                        "title": getattr(op, "title", None),
+                        "abstract": getattr(op, "abstract", None),
+                        "source": f"Live Web ({source_name})",
+                        "publication_year": getattr(op, "publication_year", None),
+                        "authors": getattr(op, "authors", None),
+                        "landing_page": getattr(op, "landing_page", None),
+                        "pdf_url": getattr(op, "pdf_url", None),
+                        "is_open_access": getattr(op, "is_open_access", None),
+                    }
+                collected_papers.append(op_dict)
+
+        # 3. Run GapAnalyzer
+        report = await run_in_threadpool(
+            analyzer.analyze,
+            topic,
+            collected_papers,
+            collected_extractions,
+        )
+
+        return report
+
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Gap analysis failed: {str(exc)}",
+        ) from exc

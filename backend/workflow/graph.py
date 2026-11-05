@@ -88,14 +88,19 @@ class ResearchPipeline:
         finally:
             qdrant_db.client.close()
 
+        processed_path = Path("data/processed") / f"{document['document_id']}.json"
+        graph_ingestor = None
         try:
-            graph_ingestor = PaperGraphIngestor()
-            graph_ingestor.insert_paper(embedded_chunks)
-            graph_ingestor.insert_sections(embedded_chunks)
-            graph_ingestor.insert_chunks(embedded_chunks)
-            graph_ingestor.db.close()
-        except Exception:
-            pass
+            graph_ingestor = PaperGraphIngestor(str(processed_path))
+            graph_ingestor.run()
+        except Exception as exc:
+            print(f"[ResearchPipeline] Warning: Neo4j indexing failed: {exc}")
+        finally:
+            if graph_ingestor is not None:
+                try:
+                    graph_ingestor.db.close()
+                except Exception:
+                    pass
 
         return {
             "document": document,
@@ -193,13 +198,9 @@ class ResearchPipeline:
     ) -> dict:
         embedding_files = self._find_latest_embeddings()
 
-        if not embedding_files:
-            raise FileNotFoundError(
-                "No embeddings are available yet. "
-                "Upload and index a PDF before querying the research pipeline."
-            )
-
         def retrieve_evidence():
+            if not self._find_latest_embeddings():
+                return []
             retriever = ResearchRetriever()
             try:
                 return retriever.search(
@@ -207,57 +208,63 @@ class ResearchPipeline:
                     candidate_k=candidate_k,
                     final_k=final_k,
                 )
+            except Exception as e:
+                print(f"[ResearchPipeline] Evidence retrieval error: {e}")
+                return []
             finally:
                 try:
-                    retriever.hybrid.qdrant.client.close()
+                    retriever.close()
                 except Exception:
                     pass
 
-
         print("\n[ResearchPipeline] Searching existing evidence...")
-        evidence = retrieve_evidence()
+        evidence = retrieve_evidence() if embedding_files else []
 
-        print(
-            "[ResearchPipeline] Automatically discovering papers "
-            "for every query..."
-        )
-
-        ingestion = None
-        ingestion_result = None
-
-        try:
-            ingestion = AutomaticIngestion()
-            ingestion_result = ingestion.run(
-                query=query,
-                max_results=3,
-            )
-        except Exception as exc:
-            print(f"[ResearchPipeline] Automatic ingestion failed: {exc}")
-        finally:
-            if ingestion is not None:
-                try:
-                    ingestion.close()
-                except Exception as exc:
-                    print(
-                        f"[ResearchPipeline] Ingestion cleanup warning: {exc}"
-                    )
-
-        newly_indexed = (
-            ingestion_result.get("processed", 0)
-            if isinstance(ingestion_result, dict)
-            else 0
-        )
-
-        if newly_indexed > 0:
+        # Automatically discover papers only if evidence is absent or insufficient
+        if not evidence or self._evidence_is_insufficient(query, evidence):
             print(
-                f"[ResearchPipeline] Indexed {newly_indexed} new paper(s). "
-                "Retrieving evidence again..."
+                "[ResearchPipeline] Evidence is insufficient. "
+                "Automatically discovering papers..."
             )
-            evidence = retrieve_evidence()
+
+            ingestion = None
+            ingestion_result = None
+
+            try:
+                ingestion = AutomaticIngestion()
+                ingestion_result = ingestion.run(
+                    query=query,
+                    max_results=3,
+                )
+            except Exception as exc:
+                print(f"[ResearchPipeline] Automatic ingestion failed: {exc}")
+            finally:
+                if ingestion is not None:
+                    try:
+                        ingestion.close()
+                    except Exception as exc:
+                        print(
+                            f"[ResearchPipeline] Ingestion cleanup warning: {exc}"
+                        )
+
+            newly_indexed = (
+                ingestion_result.get("processed", 0)
+                if isinstance(ingestion_result, dict)
+                else 0
+            )
+
+            if newly_indexed > 0:
+                print(
+                    f"[ResearchPipeline] Indexed {newly_indexed} new paper(s). "
+                    "Retrieving evidence again..."
+                )
+                evidence = retrieve_evidence()
+            else:
+                print(
+                    "[ResearchPipeline] No new papers indexed. "
+                    "Using existing evidence."
+                )
         else:
-            print(
-                "[ResearchPipeline] No new papers indexed. "
-                "Using existing evidence."
-            )
+            print("[ResearchPipeline] Sufficient evidence found in local corpus.")
 
         return self.agents.run(query, evidence)

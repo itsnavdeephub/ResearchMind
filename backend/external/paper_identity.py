@@ -64,3 +64,9 @@ class PaperIdentity:
         year = paper.get("publication_year")
 
         return "title", f"{title}:{year}"
+
+
+# Module-level convenience functions
+normalize_doi = PaperIdentity.normalize_doi
+normalize_arxiv_id = PaperIdentity.normalize_arxiv_id
+normalize_title = PaperIdentity.normalize_title

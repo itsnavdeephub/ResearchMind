@@ -6,13 +6,10 @@
 <title>ResearchMind - AI Assistant</title>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&amp;family=JetBrains+Mono:wght@500&amp;family=Tinos:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <script id="tailwind-config">
         tailwind.config = {
@@ -82,6 +79,13 @@
                       "container-max": "1280px"
               },
               "fontFamily": {
+                      "times": [
+                              "Times New Roman",
+                              "Times",
+                              "Tinos",
+                              "Liberation Serif",
+                              "serif"
+                      ],
                       "display-lg": [
                               "Inter"
                       ],
@@ -199,10 +203,41 @@
         
 #chat-canvas {
     scroll-behavior: smooth;
+    font-family: "Times New Roman", Times, "Tinos", "Liberation Serif", serif;
+}
+
+/* ==========================================================================
+   Output Font: Times New Roman
+   ========================================================================== */
+
+/* 1. AI Assistant Chat Outputs (markdown responses, plans, evidence, bubbles) */
+.markdown-body,
+.markdown-body p,
+.markdown-body li,
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4,
+.markdown-body h5,
+.markdown-body h6,
+.markdown-body blockquote,
+.markdown-body strong,
+.markdown-body em,
+.markdown-body table,
+.markdown-body th,
+.markdown-body td,
+#chat-canvas .bg-white.text-on-surface,
+#chat-canvas .bg-white.text-on-surface p,
+#chat-canvas .bg-white.text-on-surface div,
+#chat-canvas details,
+#chat-canvas ol,
+#chat-canvas ul {
+    font-family: "Times New Roman", Times, "Tinos", "Liberation Serif", serif !important;
 }
 
 .markdown-body {
-    line-height: 1.75;
+    font-size: 1.05rem;
+    line-height: 1.8;
     overflow-wrap: anywhere;
 }
 
@@ -265,7 +300,7 @@
 }
 
 .markdown-body code {
-    font-family: monospace;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
     background: #f1f5f9;
     padding: 0.12rem 0.3rem;
     border-radius: 0.25rem;
@@ -280,6 +315,66 @@
     padding-left: 1rem;
     color: #475569;
     margin: 0.75rem 0;
+}
+
+/* 2. Extracted Research Panel & Modal Outputs */
+[data-extraction-panel],
+[data-extraction-panel] h4,
+[data-extraction-panel] h5,
+[data-extraction-panel] p,
+[data-extraction-panel] summary,
+[data-extraction-panel] details,
+[data-extraction-panel] div,
+[data-extraction-panel] span:not(.material-symbols-outlined),
+#researchExtractionModalContent,
+#researchExtractionModalContent h4,
+#researchExtractionModalContent h5,
+#researchExtractionModalContent p,
+#researchExtractionModalContent summary,
+#researchExtractionModalContent details,
+#researchExtractionModalContent div,
+#researchExtractionModalContent span:not(.material-symbols-outlined) {
+    font-family: "Times New Roman", Times, "Tinos", "Liberation Serif", serif !important;
+}
+
+/* 3. Paper Search Results & Abstract Outputs */
+#paper-search-results,
+#paper-search-results article,
+#paper-search-results h2,
+#paper-search-results h3,
+#paper-search-results p,
+#paper-search-results span:not(.material-symbols-outlined),
+#paper-search-results table,
+#paper-search-results td,
+#paper-search-results th {
+    font-family: "Times New Roman", Times, "Tinos", "Liberation Serif", serif !important;
+}
+
+/* 4. Comparison Table Outputs */
+#comparison-table,
+#comparison-table th,
+#comparison-table td,
+#comparisonTable,
+#comparisonTable th,
+#comparisonTable td,
+.comparison-table-output {
+    font-family: "Times New Roman", Times, "Tinos", "Liberation Serif", serif !important;
+}
+
+/* 5. General output container utility */
+.output-times,
+.font-times {
+    font-family: "Times New Roman", Times, "Tinos", "Liberation Serif", serif !important;
+}
+
+/* Ensure code blocks stay monospace */
+code, kbd, pre, samp {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+}
+
+/* Ensure icons are never affected */
+.material-symbols-outlined {
+    font-family: 'Material Symbols Outlined' !important;
 }
 
         
@@ -406,9 +501,9 @@
     </a>
 
     <!-- Gap Analysis -->
-    <a class="flex items-center gap-4 text-on-surface-variant hover:bg-surface-container-high rounded-xl px-4 py-3 hover:bg-surface-container-highest/50 transition-all duration-200 hover:translate-x-1" href="#">
-        <span class="material-symbols-outlined"></span>
-        <span class="font-title-md text-title-md"></span>
+    <a id="nav-gaps-btn" class="flex items-center gap-4 text-on-surface-variant hover:bg-surface-container-high rounded-xl px-4 py-3 hover:bg-surface-container-highest/50 transition-all duration-200 hover:translate-x-1" href="#">
+        <span class="material-symbols-outlined">troubleshoot</span>
+        <span class="font-title-md text-title-md">Gap Analysis</span>
     </a>
 
 </div>
@@ -469,12 +564,96 @@
     class="rounded-lg px-4 py-2 border border-slate-200 bg-white text-slate-700 font-semibold">
     Find Papers
   </button>
+  <button id="mode-gaps-btn" type="button" aria-pressed="false"
+    class="rounded-lg px-4 py-2 border border-slate-200 bg-white text-slate-700 font-semibold flex items-center gap-1.5">
+    <span class="material-symbols-outlined text-sm">troubleshoot</span>
+    <span>Gap Analyzer</span>
+  </button>
 </div>
 
 <!-- Search results are displayed here when Find Papers mode is active -->
 <div id="paper-search-results"
   class="hidden flex-1 min-h-0 overflow-y-auto overscroll-y-contain custom-scrollbar p-4 md:p-8 pb-36"
   aria-live="polite">
+</div>
+
+<!-- Gap Analysis View -->
+<div id="gap-analysis-view"
+  class="hidden flex-1 min-h-0 overflow-y-auto overscroll-y-contain custom-scrollbar p-4 md:p-8 pb-36"
+  aria-live="polite">
+  <div class="max-w-5xl mx-auto space-y-6">
+    <!-- Header Card -->
+    <div class="rounded-2xl border border-indigo-100 bg-gradient-to-r from-indigo-50/70 via-white to-purple-50/70 p-6 shadow-sm">
+      <div class="flex items-center gap-3 mb-2">
+        <span class="material-symbols-outlined text-3xl text-indigo-600">troubleshoot</span>
+        <h2 class="text-2xl font-bold text-slate-900">Research Gap Analyzer</h2>
+      </div>
+      <p class="text-sm text-slate-600 mb-5">
+        Cross-analyze your uploaded library and live academic literature from arXiv &amp; OpenAlex to detect methodological blindspots, missing evaluation benchmarks, and novel research hypotheses.
+      </p>
+
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input id="gap-topic-input" type="text"
+            placeholder="Enter research topic (e.g., Quantum deep learning for diabetic retinopathy detection)"
+            class="flex-1 rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 shadow-sm" />
+          <button id="run-gap-analysis-btn" type="button"
+            class="px-6 py-3 bg-indigo-600 text-white text-sm font-semibold rounded-xl hover:bg-indigo-700 transition shadow-sm flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined text-base">auto_awesome</span>
+            <span>Analyze Gaps</span>
+          </button>
+        </div>
+
+        <!-- Sources Filters -->
+        <div class="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-slate-200/60 text-xs text-slate-600">
+          <div class="flex flex-wrap items-center gap-4">
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input id="gap-include-uploaded" type="checkbox" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+              <span class="font-medium text-slate-700">Include Uploaded Library</span>
+              <span id="gap-uploaded-count-badge" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold border border-slate-200">Loading...</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input id="gap-include-online" type="checkbox" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+              <span class="font-medium text-slate-700">Fetch Live Papers from Web</span>
+              <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold border border-indigo-200">arXiv + OpenAlex</span>
+            </label>
+          </div>
+
+          <button id="gap-toggle-library-btn" type="button" class="text-indigo-600 hover:text-indigo-800 font-medium flex items-center gap-1">
+            <span>Select Specific Papers</span>
+            <span class="material-symbols-outlined text-xs">tune</span>
+          </button>
+        </div>
+
+        <!-- Collapsible Paper Selection Drawer -->
+        <div id="gap-papers-drawer" class="hidden rounded-xl border border-slate-200 bg-white p-4 max-h-60 overflow-y-auto space-y-2 text-xs">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+            <span class="font-semibold text-slate-700">Select papers to analyze (or leave empty to auto-match by topic):</span>
+            <div class="flex gap-2">
+              <button id="gap-select-all-btn" type="button" class="text-indigo-600 hover:underline">Select All</button>
+              <span>·</span>
+              <button id="gap-clear-all-btn" type="button" class="text-slate-500 hover:underline">Clear</button>
+            </div>
+          </div>
+          <div id="gap-library-checkboxes" class="space-y-1.5 pt-1">
+            <!-- Populated via API -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading / Progress State -->
+    <div id="gap-loading-state" class="hidden flex flex-col items-center justify-center p-12 text-center rounded-2xl bg-white border border-slate-200 shadow-sm">
+      <div class="w-12 h-12 rounded-full border-4 border-indigo-200 border-t-indigo-600 animate-spin mb-4"></div>
+      <h3 class="text-lg font-semibold text-slate-800">Synthesizing Literature &amp; Detecting Gaps...</h3>
+      <p class="text-sm text-slate-500 mt-1 max-w-md">Querying uploaded paper extractions, fetching live papers from arXiv &amp; OpenAlex, and analyzing methodological deficiencies with Qwen 2.5.</p>
+    </div>
+
+    <!-- Results Container -->
+    <div id="gap-results-container" class="hidden space-y-6">
+      <!-- Results populated via JS -->
+    </div>
+  </div>
 </div>
 
 <!-- Chat Canvas -->
@@ -511,7 +690,8 @@
 
 <!-- Input Field -->
 <div class="relative input-inset bg-white rounded-xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05)] p-2 flex items-end">
-<button class="p-2 text-on-surface-variant hover:text-secondary transition-colors mb-1">
+<input type="file" id="pdf-upload-input" accept=".pdf" class="hidden" />
+<button id="upload-paper-btn" type="button" title="Upload and index PDF paper" class="p-2 text-on-surface-variant hover:text-secondary transition-colors mb-1">
 <span class="material-symbols-outlined">attach_file</span>
 </button>
 
@@ -578,6 +758,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const paperResults = document.getElementById('paper-search-results');
     const chatModeButton = document.getElementById('mode-chat-btn');
     const papersModeButton = document.getElementById('mode-papers-btn');
+    const gapsModeButton = document.getElementById('mode-gaps-btn');
+    const navGapsButton = document.getElementById('nav-gaps-btn');
+    const gapView = document.getElementById('gap-analysis-view');
 
     if (!canvas || !textarea || !sendButton || !recentChatsList ||
         !paperResults || !chatModeButton || !papersModeButton) {
@@ -586,6 +769,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const STORAGE_KEY = 'researchmind-chat-history-v1';
+    const API_BASE = window.location.port === '8002'
+        ? window.location.origin
+        : (window.location.protocol + '//' + (window.location.hostname || '127.0.0.1') + ':8002');
 
     let conversations = [];
     let activeChatId = null;
@@ -596,30 +782,60 @@ document.addEventListener('DOMContentLoaded', () => {
     // ---------- Mode switching ----------
 
     function setMode(mode) {
-        currentMode = mode === 'papers' ? 'papers' : 'chat';
+        if (mode !== 'papers' && mode !== 'gaps') {
+            currentMode = 'chat';
+        } else {
+            currentMode = mode;
+        }
+
         const isChat = currentMode === 'chat';
+        const isPapers = currentMode === 'papers';
+        const isGaps = currentMode === 'gaps';
 
         canvas.classList.toggle('hidden', !isChat);
-        paperResults.classList.toggle('hidden', isChat);
+        paperResults.classList.toggle('hidden', !isPapers);
+        if (gapView) gapView.classList.toggle('hidden', !isGaps);
 
         chatModeButton.className = isChat
             ? 'rounded-lg px-4 py-2 bg-indigo-600 text-white font-semibold'
             : 'rounded-lg px-4 py-2 border border-slate-200 bg-white text-slate-700 font-semibold';
-        papersModeButton.className = !isChat
+        papersModeButton.className = isPapers
             ? 'rounded-lg px-4 py-2 bg-indigo-600 text-white font-semibold'
             : 'rounded-lg px-4 py-2 border border-slate-200 bg-white text-slate-700 font-semibold';
+        if (gapsModeButton) {
+            gapsModeButton.className = isGaps
+                ? 'rounded-lg px-4 py-2 bg-indigo-600 text-white font-semibold flex items-center gap-1.5'
+                : 'rounded-lg px-4 py-2 border border-slate-200 bg-white text-slate-700 font-semibold flex items-center gap-1.5';
+        }
 
         chatModeButton.setAttribute('aria-pressed', String(isChat));
-        papersModeButton.setAttribute('aria-pressed', String(!isChat));
-        textarea.placeholder = isChat
-            ? 'Ask ResearchMind or upload a paper...'
-            : 'Search papers, e.g. graph neural networks for diabetic retinopathy';
-        sendButton.querySelector('.material-symbols-outlined').textContent =
-            isChat ? 'send' : 'search';
+        papersModeButton.setAttribute('aria-pressed', String(isPapers));
+        if (gapsModeButton) gapsModeButton.setAttribute('aria-pressed', String(isGaps));
+
+        if (isChat) {
+            textarea.placeholder = 'Ask ResearchMind or upload a paper...';
+            sendButton.querySelector('.material-symbols-outlined').textContent = 'send';
+        } else if (isPapers) {
+            textarea.placeholder = 'Search papers, e.g. graph neural networks for diabetic retinopathy';
+            sendButton.querySelector('.material-symbols-outlined').textContent = 'search';
+        } else {
+            textarea.placeholder = 'Enter research topic for gap analysis...';
+            sendButton.querySelector('.material-symbols-outlined').textContent = 'auto_awesome';
+            if (typeof loadUploadedPapersList === 'function') {
+                loadUploadedPapersList();
+            }
+        }
     }
 
     chatModeButton.addEventListener('click', () => setMode('chat'));
     papersModeButton.addEventListener('click', () => setMode('papers'));
+    if (gapsModeButton) gapsModeButton.addEventListener('click', () => setMode('gaps'));
+    if (navGapsButton) {
+        navGapsButton.addEventListener('click', (e) => {
+            e.preventDefault();
+            setMode('gaps');
+        });
+    }
 
     // ---------- Save and load chat history ----------
 
@@ -936,12 +1152,20 @@ function renderChatList() {
 
     // ---------- Paper search ----------
 
-    function addSafeLink(parent, label, url) {
-        if (!url) return;
+    function isValidHttpUrl(url) {
+        if (!url || typeof url !== 'string') return false;
         try {
-            const parsed = new URL(url);
-            if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return;
+            const parsed = new URL(url.trim());
+            return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+        } catch (_) {
+            return false;
+        }
+    }
 
+    function addSafeLink(parent, label, url) {
+        if (!isValidHttpUrl(url)) return;
+        try {
+            const parsed = new URL(url.trim());
             const link = document.createElement('a');
             link.href = parsed.href;
             link.target = '_blank';
@@ -955,31 +1179,62 @@ function renderChatList() {
     }
 
 function extractDatasetUsed(paper) {
-    // Use a structured value if one is added by the backend later.
-    if (
-        typeof paper.dataset_used === 'string' &&
-        paper.dataset_used.trim()
-    ) {
+    if (typeof paper.dataset_used === 'string' && paper.dataset_used.trim()) {
         return paper.dataset_used.trim();
     }
+    if (Array.isArray(paper.extracted_datasets) && paper.extracted_datasets.length) {
+        return paper.extracted_datasets.join(', ');
+    }
 
-    // Paper Search currently provides abstracts, not a dedicated
-    // dataset_used field. Detect only explicit dataset mentions.
     const text = paper.abstract || '';
-    const patterns = [
-        /\b([A-Z][A-Za-z0-9-]*(?:\s+[A-Z][A-Za-z0-9-]*){0,4})\s+(?:dataset|benchmark|corpus)\b/g,
-        /\b(?:dataset|benchmark|corpus)\s+(?:named|called)\s+([A-Z][A-Za-z0-9-]*(?:\s+[A-Z][A-Za-z0-9-]*){0,4})/g
-    ];
+    if (!text) return 'Not identified in abstract';
 
     const found = [];
+    const addFound = (name) => {
+        const clean = (name || '').trim().replace(/^[,.:;\s]+|[,.:;\s]+$/g, '');
+        if (clean && clean.length > 1 && !found.some(f => f.toLowerCase() === clean.toLowerCase())) {
+            found.push(clean);
+        }
+    };
+
+    // 1. Explicit mentions: <Name> (dataset|benchmark|corpus|evaluation set)
+    const patterns = [
+        /\b([A-Z][A-Za-z0-9_-]*(?:\s+[A-Z][A-Za-z0-9_-]*){0,4})\s+(?:dataset|benchmark|corpus|testbed|evaluation set)\b/g,
+        /\b(?:dataset|benchmark|corpus|evaluation set)\s+(?:named|called)\s+([A-Z][A-Za-z0-9_-]*(?:\s+[A-Z][A-Za-z0-9_-]*){0,4})/g
+    ];
 
     for (const pattern of patterns) {
         for (const match of text.matchAll(pattern)) {
-            const name = match[1]?.trim();
+            addFound(match[1]);
+        }
+    }
 
-            if (name && !found.includes(name)) {
-                found.push(name);
-            }
+    // 2. Widely recognized academic benchmarks and datasets in ML/CS
+    const knownBenchmarks = [
+        'GSM8K', 'MATH', 'HumanEval', 'MBPP', 'MMLU', 'SVAMP', 'ImageNet',
+        'CIFAR-10', 'CIFAR-100', 'GLUE', 'SuperGLUE', 'SQuAD', 'HellaSwag',
+        'ARC', 'GAOKAO', 'MultiArith', 'ASDiv', 'DROP', 'CommonsenseQA',
+        'HotpotQA', 'COCO', 'BLEU', 'ROUGE', 'OpenBookQA', 'WinoGrande',
+        'AlphaGeometry', 'Lean', 'MiniF2F', 'ProofNet',
+        'EyePACS', 'APTOS', 'Messidor', 'IDRiD', 'DRIVE', 'STARE'
+    ];
+    for (const bm of knownBenchmarks) {
+        const regex = new RegExp(`\\b${bm}\\b`, 'i');
+        if (regex.test(text)) {
+            addFound(bm);
+        }
+    }
+
+    // 3. Patterns like "evaluated on X and Y", "benchmarked on X", "experiments on X"
+    const evalPattern = /\b(?:evaluated?|trained?|fine-?tuned?|tested?|benchmarked?|experiments?)\s+(?:on|using|with)\s+(?:the\s+)?([A-Z][A-Za-z0-9_-]+(?:\s+(?:and|,)\s+[A-Z][A-Za-z0-9_-]+)*)/g;
+    for (const match of text.matchAll(evalPattern)) {
+        const candidate = match[1];
+        if (candidate) {
+            candidate.split(/\s+(?:and|,)\s+/).forEach(item => {
+                if (item && item.length > 2 && !['Our', 'The', 'These', 'This'].includes(item)) {
+                    addFound(item);
+                }
+            });
         }
     }
 
@@ -989,6 +1244,16 @@ function extractDatasetUsed(paper) {
 }
 
 async function processSelectedPaper(paper, button, statusElement, actions) {
+    if (!paper.pdf_url && paper.arxiv_id && typeof paper.arxiv_id === 'string' && paper.arxiv_id.trim()) {
+        paper.pdf_url = `https://arxiv.org/pdf/${paper.arxiv_id.trim()}.pdf`;
+    }
+
+    if (!isValidHttpUrl(paper.pdf_url)) {
+        statusElement.textContent =
+            'Cannot process: no PDF is available for this paper.';
+        return;
+    }
+
     const identifier = paper.doi || paper.arxiv_id || paper.openalex_id;
 
     if (!identifier) {
@@ -1005,7 +1270,7 @@ async function processSelectedPaper(paper, button, statusElement, actions) {
 
     try {
         const response = await fetch(
-            'http://127.0.0.1:8002/api/papers/process',
+            `${API_BASE}/api/papers/process`,
             {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -1032,6 +1297,31 @@ async function processSelectedPaper(paper, button, statusElement, actions) {
             );
         }
 
+        if (data.status === 'challenge_blocked' || data.status === 'no_pdf') {
+            statusElement.className = 'mt-3 text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-3 whitespace-pre-wrap';
+            statusElement.textContent = data.message || 'No downloadable PDF was found for this paper.';
+
+            let uploadLink = actions.querySelector('[data-upload-hint]');
+            if (!uploadLink) {
+                uploadLink = document.createElement('button');
+                uploadLink.type = 'button';
+                uploadLink.dataset.uploadHint = 'true';
+                uploadLink.className = 'rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-100';
+                uploadLink.textContent = 'Upload Saved PDF';
+                uploadLink.addEventListener('click', () => {
+                    const uploadInput = document.getElementById('pdf-upload-input');
+                    if (uploadInput) uploadInput.click();
+                });
+                actions.appendChild(uploadLink);
+            }
+
+            button.textContent = 'PDF blocked by publisher';
+            button.disabled = true;
+            button.classList.add('opacity-50', 'cursor-not-allowed');
+            return;
+        }
+
+        statusElement.className = 'mt-3 text-sm text-slate-600 whitespace-pre-wrap';
         statusElement.textContent =
             `${data.message || 'Processing finished.'}` +
             (data.document_id ? ` Document ID: ${data.document_id}` : '');
@@ -1046,6 +1336,7 @@ async function processSelectedPaper(paper, button, statusElement, actions) {
                 extractButton = document.createElement('button');
                 extractButton.type = 'button';
                 extractButton.dataset.extractButton = 'true';
+                extractButton.textContent = 'Extract Research';
                 extractButton.className =
                     'rounded-lg border border-indigo-200 bg-white px-4 py-2 ' +
                     'text-sm font-medium text-indigo-700 hover:bg-indigo-50';
@@ -1056,7 +1347,7 @@ async function processSelectedPaper(paper, button, statusElement, actions) {
 
                     try {
                         const response = await fetch(
-                            'http://127.0.0.1:8002/api/papers/extract',
+                            `${API_BASE}/api/papers/extract`,
                             {
                                 method: 'POST',
                                 headers: {
@@ -1076,17 +1367,55 @@ async function processSelectedPaper(paper, button, statusElement, actions) {
                             );
                         }
 
+                        // Render extraction inline on the paper card.
+                        const card = actions.closest('article');
+                        let panel = card.querySelector('[data-extraction-panel]');
+
+                        if (!panel) {
+                            panel = document.createElement('section');
+                            panel.dataset.extractionPanel = 'true';
+                            panel.className =
+                                'mt-5 rounded-xl border border-indigo-100 ' +
+                                'bg-slate-50 p-4';
+                            card.appendChild(panel);
+                        }
+
+                        renderExtractionPanel(panel, result);
+
+                        // Also wire the modal so "View Full Extraction" still works.
                         const modal = document.getElementById('researchExtractionModal');
-const modalContent = document.getElementById('researchExtractionModalContent');
+                        const modalContent = document.getElementById('researchExtractionModalContent');
+                        renderExtractionPanel(modalContent, result);
 
-renderExtractionPanel(modalContent, result);
+                        // Add a "View in full screen" button next to the extract button.
+                        let viewButton = actions.querySelector('[data-view-extraction]');
+                        if (!viewButton) {
+                            viewButton = document.createElement('button');
+                            viewButton.type = 'button';
+                            viewButton.dataset.viewExtraction = 'true';
+                            viewButton.textContent = 'View Full Screen';
+                            viewButton.className =
+                                'rounded-lg border border-slate-200 bg-white px-4 py-2 ' +
+                                'text-sm font-medium text-slate-600 hover:bg-slate-50';
+                            viewButton.addEventListener('click', () => {
+                                modal.hidden = false;
+                                document.body.classList.add('research-modal-open');
+                                document.getElementById('researchExtractionDialog').focus();
+                            });
+                            actions.appendChild(viewButton);
+                        }
 
-modal.hidden = false;
-document.body.classList.add('research-modal-open');
+                        // Also update dataset used in the comparison table
+                        const datasets = (result.extraction?.datasets || result.datasets || []);
+                        const dsNames = datasets.map(d => d.canonical_name || d.name).filter(Boolean);
+                        if (dsNames.length) {
+                            paper.dataset_used = dsNames.join(', ');
+                            if (paper._tableRowDatasetCell) {
+                                paper._tableRowDatasetCell.textContent = paper.dataset_used;
+                            }
+                        }
 
-document.getElementById('researchExtractionDialog').focus();
-
-extractButton.textContent = 'Research Extracted ✓';
+                        extractButton.textContent = 'Research Extracted ✓';
                     } catch (error) {
                         statusElement.textContent =
                             `Extraction failed: ${error.message}`;
@@ -1097,12 +1426,19 @@ extractButton.textContent = 'Research Extracted ✓';
 
                 actions.appendChild(extractButton);
             }
+
+            // Automatically run extraction so datasets and details appear right away
+            extractButton.click();
         }
 
         if (data.status === 'processed') {
             button.textContent = 'Processed ✓';
         } else if (data.status === 'already_registered') {
             button.textContent = 'Already registered';
+        } else if (data.status === 'no_pdf') {
+            button.textContent = 'PDF unavailable';
+            button.disabled = true;
+            button.classList.add('opacity-50', 'cursor-not-allowed');
         } else {
             button.textContent = 'Try again';
             button.disabled = false;
@@ -1216,16 +1552,41 @@ function renderExtractionPanel(panel, result) {
             const article = document.createElement('div');
             article.className = 'mt-3 border-t border-slate-100 pt-3';
 
+            const headingRow = document.createElement('div');
+            headingRow.className = 'flex flex-wrap items-center justify-between gap-2 mb-1';
+
             const itemHeading = document.createElement('h5');
-            itemHeading.className = 'font-medium text-slate-900';
+            itemHeading.className = 'font-semibold text-slate-900 flex flex-wrap items-center gap-2';
             itemHeading.textContent =
                 item.name || item.claim || item.description ||
                 item.title || `${label.slice(0, -1)} ${index + 1}`;
-            article.appendChild(itemHeading);
+
+            if (item.canonical_name && item.canonical_name.toLowerCase() !== (item.name || '').toLowerCase()) {
+                const canonBadge = document.createElement('span');
+                canonBadge.className = 'inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+                canonBadge.title = 'Canonical Benchmark / Dataset';
+                canonBadge.textContent = item.canonical_name;
+                itemHeading.appendChild(canonBadge);
+            }
+            headingRow.appendChild(itemHeading);
+
+            const datasetUrl = item.url || item.link;
+            if (datasetUrl) {
+                const linkBtn = document.createElement('a');
+                linkBtn.href = datasetUrl;
+                linkBtn.target = '_blank';
+                linkBtn.rel = 'noopener noreferrer';
+                linkBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition-colors shadow-sm';
+                linkBtn.innerHTML = '<span>Access Dataset ↗</span>';
+                headingRow.appendChild(linkBtn);
+            }
+
+            article.appendChild(headingRow);
 
             const primaryKeys = new Set([
                 'name', 'claim', 'description', 'title',
-                'evidence', 'evidence_quotes'
+                'evidence', 'evidence_quotes',
+                'canonical_name', 'url', 'link'
             ]);
 
             for (const [field, value] of Object.entries(item)) {
@@ -1336,10 +1697,18 @@ function renderPaperResults(papers, query = '') {
             ? paper.authors.join(', ')
             : '';
         const year = paper.publication_year || '';
-        const source = paper.source || '';
+        const source = (paper.source || '').toUpperCase();
+        const score = Number(paper.relevance_score);
+        const matchBadge =
+            paper.relevance_score !== null &&
+            paper.relevance_score !== undefined &&
+            paper.relevance_score !== '' &&
+            Number.isFinite(score)
+                ? `${(score * 100).toFixed(0)}% relevance`
+                : null;
 
         meta.textContent =
-            [authors, year, source].filter(Boolean).join(' · ') ||
+            [authors, year, source, matchBadge].filter(Boolean).join(' · ') ||
             'Publication details unavailable';
 
         const abstract = document.createElement('p');
@@ -1352,29 +1721,43 @@ function renderPaperResults(papers, query = '') {
         actions.className = 'mt-4 flex flex-wrap gap-2';
 
         addSafeLink(actions, 'Open paper', paper.landing_page);
-        addSafeLink(actions, 'View PDF', paper.pdf_url);
 
+        // Ensure arXiv papers have direct pdf_url populated if missing
+        if (!paper.pdf_url && paper.arxiv_id && typeof paper.arxiv_id === 'string' && paper.arxiv_id.trim()) {
+            paper.pdf_url = `https://arxiv.org/pdf/${paper.arxiv_id.trim()}.pdf`;
+        }
 
-        
-const processButton = document.createElement('button');
-processButton.type = 'button';
-processButton.textContent = 'Process Full Paper';
-processButton.className =
-    'rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white ' +
-    'hover:bg-indigo-700 disabled:opacity-50';
+        const hasPdf = isValidHttpUrl(paper.pdf_url);
 
-const processStatus = document.createElement('p');
-processStatus.className =
-    'mt-3 text-sm text-slate-600 whitespace-pre-wrap';
+        if (hasPdf) {
+            addSafeLink(actions, 'View PDF', paper.pdf_url);
 
-processButton.addEventListener('click', () => {
-    processSelectedPaper(paper, processButton, processStatus, actions);
-});
+            const processButton = document.createElement('button');
+            processButton.type = 'button';
+            processButton.textContent = 'Process Full Paper';
+            processButton.className =
+                'rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white ' +
+                'hover:bg-indigo-700 disabled:opacity-50';
 
-actions.appendChild(processButton);
-card.append(paperTitle, meta, abstract, processStatus);
+            const processStatus = document.createElement('p');
+            processStatus.className =
+                'mt-3 text-sm text-slate-600 whitespace-pre-wrap';
 
-        
+            processButton.addEventListener('click', () => {
+                processSelectedPaper(paper, processButton, processStatus, actions);
+            });
+
+            actions.appendChild(processButton);
+            card.append(paperTitle, meta, abstract, processStatus);
+        } else {
+            const noPdfBadge = document.createElement('span');
+            noPdfBadge.className =
+                'inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-400';
+            noPdfBadge.textContent = 'PDF not available';
+            actions.appendChild(noPdfBadge);
+
+            card.append(paperTitle, meta, abstract);
+        }
 
         if (actions.childElementCount) {
             card.appendChild(actions);
@@ -1456,11 +1839,14 @@ card.append(paperTitle, meta, abstract, processStatus);
             extractDatasetUsed(paper)
         ];
 
-        values.forEach(value => {
+        values.forEach((value, idx) => {
             const td = document.createElement('td');
             td.className =
                 'px-4 py-3 align-top text-slate-700 min-w-[130px]';
             td.textContent = String(value);
+            if (idx === 3) {
+                paper._tableRowDatasetCell = td;
+            }
             row.appendChild(td);
         });
 
@@ -1522,10 +1908,10 @@ card.append(paperTitle, meta, abstract, processStatus);
         paperResults.appendChild(loading);
 
         try {
-            const response = await fetch('http://127.0.0.1:8002/api/papers/search', {
+            const response = await fetch(`${API_BASE}/api/papers/search`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ query, limit: 10 })
+                body: JSON.stringify({ query, limit: 40 })
             });
 
             const data = await response.json().catch(() => ({}));
@@ -1622,33 +2008,109 @@ resizeTextarea();
 
         scrollToBottom();
 
+        const previousMessages = (chat.messages || [])
+            .slice(0, -1)
+            .filter(m => m.role === 'user' || m.role === 'assistant')
+            .map(m => ({ role: m.role, content: m.content }))
+            .slice(-12);
+
         try {
-            const response = await fetch(
-                'http://127.0.0.1:8002/api/research',
-                {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ query })
-                }
-            );
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(
-                    data.detail ||
-                    data.message ||
-                    `Request failed (${response.status})`
+            let data;
+            try {
+                const response = await fetch(
+                    `${API_BASE}/api/assistant/chat`,
+                    {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            message: query,
+                            history: previousMessages
+                        })
+                    }
                 );
+
+                data = await response.json();
+                if (!response.ok) {
+                    throw new Error(
+                        data.detail ||
+                        data.message ||
+                        `Request failed (${response.status})`
+                    );
+                }
+            } catch (chatError) {
+                console.warn('Assistant endpoint error, falling back to /api/research:', chatError);
+                const fbResponse = await fetch(
+                    `${API_BASE}/api/research`,
+                    {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ query })
+                    }
+                );
+                data = await fbResponse.json();
+                if (!fbResponse.ok) {
+                    throw new Error(
+                        data.detail ||
+                        data.message ||
+                        `Request failed (${fbResponse.status})`
+                    );
+                }
             }
 
             const answer =
+                data.answer ||
                 data.message ||
                 'ResearchMind returned an empty response.';
 
             renderMarkdown(answerBubble, answer);
+
+            if (data.plan && Array.isArray(data.plan) && data.plan.length > 0) {
+                const planDiv = document.createElement('div');
+                planDiv.className = 'mt-3 pt-2 border-t border-slate-100 text-xs text-slate-600';
+                const planTitle = document.createElement('div');
+                planTitle.className = 'font-semibold text-slate-700 mb-1 flex items-center gap-1';
+                planTitle.innerHTML = '<span class="material-symbols-outlined text-xs">assignment</span> Research Plan:';
+                const planOl = document.createElement('ol');
+                planOl.className = 'list-decimal list-inside space-y-0.5 text-slate-600';
+                data.plan.forEach(step => {
+                    const li = document.createElement('li');
+                    li.textContent = step;
+                    planOl.appendChild(li);
+                });
+                planDiv.append(planTitle, planOl);
+                answerBubble.appendChild(planDiv);
+            }
+
+            if (data.sources && Array.isArray(data.sources) && data.sources.length > 0) {
+                const sourcesDetails = document.createElement('details');
+                sourcesDetails.className = 'mt-3 pt-2 border-t border-slate-100 text-xs text-slate-600';
+                const summary = document.createElement('summary');
+                summary.className = 'cursor-pointer font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1';
+                summary.innerHTML = `<span class="material-symbols-outlined text-xs">library_books</span> Retrieved Evidence Sources (${data.sources.length})`;
+                const sourcesList = document.createElement('div');
+                sourcesList.className = 'mt-2 space-y-2';
+                data.sources.forEach(src => {
+                    const card = document.createElement('div');
+                    card.className = 'p-2 bg-slate-50 rounded border border-slate-200';
+                    card.innerHTML = `<div class="font-semibold text-slate-800">#${src.rank}: ${DOMPurify.sanitize(src.title || 'Untitled')} ${src.section ? `<em>(${DOMPurify.sanitize(src.section)})</em>` : ''}</div><p class="mt-1 text-slate-600 line-clamp-3">${DOMPurify.sanitize(src.text || '')}</p>`;
+                    sourcesList.appendChild(card);
+                });
+                sourcesDetails.append(summary, sourcesList);
+                answerBubble.appendChild(sourcesDetails);
+            }
+
+            if (data.verification && typeof data.verification === 'object') {
+                const ver = data.verification;
+                const score = typeof ver.support_score === 'number' ? (ver.support_score * 100).toFixed(0) : '0';
+                const badge = document.createElement('div');
+                badge.className = `mt-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium ${ver.verified ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}`;
+                badge.innerHTML = `<span class="material-symbols-outlined text-xs">${ver.verified ? 'verified' : 'help'}</span> Evidence Support: ${score}% ${ver.message ? `— ${DOMPurify.sanitize(ver.message)}` : ''}`;
+                answerBubble.appendChild(badge);
+            }
 
             chat.messages.push({
                 role: 'assistant',
@@ -1711,6 +2173,15 @@ resizeTextarea();
     sendButton.addEventListener('click', () => {
         if (currentMode === 'papers') {
             searchResearchPapers();
+        } else if (currentMode === 'gaps') {
+            const val = textarea.value.trim();
+            if (val) {
+                const topicInput = document.getElementById('gap-topic-input');
+                if (topicInput) topicInput.value = val;
+                textarea.value = '';
+                resizeTextarea();
+            }
+            triggerGapAnalysis();
         } else {
             askResearchMind();
         }
@@ -1726,11 +2197,427 @@ resizeTextarea();
             event.preventDefault();
             if (currentMode === 'papers') {
                 searchResearchPapers();
+            } else if (currentMode === 'gaps') {
+                const val = textarea.value.trim();
+                if (val) {
+                    const topicInput = document.getElementById('gap-topic-input');
+                    if (topicInput) topicInput.value = val;
+                    textarea.value = '';
+                    resizeTextarea();
+                }
+                triggerGapAnalysis();
             } else {
                 askResearchMind();
             }
         }
     });
+
+    // ---------- Research Gap Analyzer Logic ----------
+
+    let uploadedLibraryPapers = [];
+    let isAnalyzingGaps = false;
+
+    async function loadUploadedPapersList() {
+        const badge = document.getElementById('gap-uploaded-count-badge');
+        const container = document.getElementById('gap-library-checkboxes');
+        if (!container) return;
+
+        try {
+            const res = await fetch(`${API_BASE}/api/gaps/uploaded-papers`);
+            if (!res.ok) return;
+            const data = await res.json();
+            uploadedLibraryPapers = data.papers || [];
+
+            if (badge) {
+                badge.textContent = `${uploadedLibraryPapers.length} in library`;
+            }
+
+            container.replaceChildren();
+            if (!uploadedLibraryPapers.length) {
+                container.innerHTML = '<p class="text-slate-400 italic">No processed papers found in library yet. Upload PDFs or process papers to include them.</p>';
+                return;
+            }
+
+            uploadedLibraryPapers.forEach(p => {
+                const label = document.createElement('label');
+                label.className = 'flex items-center gap-2.5 p-2 rounded-lg hover:bg-slate-50 cursor-pointer border border-transparent hover:border-slate-200 transition-colors';
+                
+                const cb = document.createElement('input');
+                cb.type = 'checkbox';
+                cb.value = p.document_id;
+                cb.className = 'gap-paper-cb rounded border-slate-300 text-indigo-600 focus:ring-indigo-500';
+
+                const span = document.createElement('span');
+                span.className = 'truncate text-slate-700 flex-1';
+                span.textContent = p.title || p.document_id;
+                span.title = p.title || p.document_id;
+
+                if (p.has_extraction) {
+                    const extBadge = document.createElement('span');
+                    extBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+                    extBadge.textContent = 'Extracted';
+                    label.append(cb, span, extBadge);
+                } else {
+                    label.append(cb, span);
+                }
+
+                container.appendChild(label);
+            });
+        } catch (err) {
+            console.error('Failed to load library papers:', err);
+            if (badge) badge.textContent = 'Error loading';
+        }
+    }
+
+    const toggleLibraryBtn = document.getElementById('gap-toggle-library-btn');
+    const drawer = document.getElementById('gap-papers-drawer');
+    if (toggleLibraryBtn && drawer) {
+        toggleLibraryBtn.addEventListener('click', () => {
+            drawer.classList.toggle('hidden');
+        });
+    }
+
+    const selectAllBtn = document.getElementById('gap-select-all-btn');
+    if (selectAllBtn) {
+        selectAllBtn.addEventListener('click', () => {
+            document.querySelectorAll('.gap-paper-cb').forEach(cb => cb.checked = true);
+        });
+    }
+
+    const clearAllBtn = document.getElementById('gap-clear-all-btn');
+    if (clearAllBtn) {
+        clearAllBtn.addEventListener('click', () => {
+            document.querySelectorAll('.gap-paper-cb').forEach(cb => cb.checked = false);
+        });
+    }
+
+    const runGapBtn = document.getElementById('run-gap-analysis-btn');
+    const gapTopicInput = document.getElementById('gap-topic-input');
+    if (runGapBtn) {
+        runGapBtn.addEventListener('click', () => triggerGapAnalysis());
+    }
+    if (gapTopicInput) {
+        gapTopicInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                triggerGapAnalysis();
+            }
+        });
+    }
+
+    async function triggerGapAnalysis() {
+        if (isAnalyzingGaps) return;
+
+        const topicInput = document.getElementById('gap-topic-input');
+        const topic = (topicInput ? topicInput.value : '').trim() || textarea.value.trim();
+        if (!topic) {
+            alert('Please enter a research topic to analyze gaps.');
+            if (topicInput) topicInput.focus();
+            return;
+        }
+        if (topicInput) topicInput.value = topic;
+
+        const includeUploaded = document.getElementById('gap-include-uploaded')?.checked ?? true;
+        const includeOnline = document.getElementById('gap-include-online')?.checked ?? true;
+
+        const selectedDocIds = [];
+        document.querySelectorAll('.gap-paper-cb:checked').forEach(cb => {
+            if (cb.value) selectedDocIds.push(cb.value);
+        });
+
+        const loadingState = document.getElementById('gap-loading-state');
+        const resultsContainer = document.getElementById('gap-results-container');
+        if (loadingState) loadingState.classList.remove('hidden');
+        if (resultsContainer) {
+            resultsContainer.classList.add('hidden');
+            resultsContainer.replaceChildren();
+        }
+
+        isAnalyzingGaps = true;
+        if (runGapBtn) {
+            runGapBtn.disabled = true;
+            runGapBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        }
+
+        try {
+            const resp = await fetch(`${API_BASE}/api/gaps/analyze`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    topic: topic,
+                    include_uploaded: includeUploaded,
+                    include_online: includeOnline,
+                    online_limit: 6,
+                    document_ids: selectedDocIds.length ? selectedDocIds : null
+                })
+            });
+
+            if (!resp.ok) {
+                const errData = await resp.json().catch(() => ({}));
+                throw new Error(errData.detail || `Server returned status ${resp.status}`);
+            }
+
+            const data = await resp.json();
+            if (loadingState) loadingState.classList.add('hidden');
+            if (resultsContainer) {
+                resultsContainer.classList.remove('hidden');
+                renderGapAnalysisReport(data, resultsContainer);
+            }
+        } catch (error) {
+            if (loadingState) loadingState.classList.add('hidden');
+            if (resultsContainer) {
+                resultsContainer.classList.remove('hidden');
+                resultsContainer.innerHTML = `
+                    <div class="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-800">
+                        <div class="flex items-center gap-2 font-semibold mb-1">
+                            <span class="material-symbols-outlined text-base">error</span>
+                            <span>Gap Analysis Failed</span>
+                        </div>
+                        <p>${DOMPurify.sanitize(error.message)}</p>
+                    </div>
+                `;
+            }
+        } finally {
+            isAnalyzingGaps = false;
+            if (runGapBtn) {
+                runGapBtn.disabled = false;
+                runGapBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        }
+    }
+
+    function renderGapAnalysisReport(data, container) {
+        container.replaceChildren();
+
+        // 1. Analyzed Literature Corpus Banner
+        const papers = Array.isArray(data.analyzed_papers) ? data.analyzed_papers : [];
+        if (papers.length) {
+            const corpusSection = document.createElement('div');
+            corpusSection.className = 'rounded-xl border border-slate-200 bg-white p-4 shadow-sm';
+            
+            const corpusHeader = document.createElement('div');
+            corpusHeader.className = 'flex items-center justify-between mb-3';
+            corpusHeader.innerHTML = `
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-indigo-600 text-sm">library_books</span>
+                    <h4 class="font-semibold text-slate-800 text-sm">Analyzed Literature Corpus (${papers.length} Papers)</h4>
+                </div>
+                <span class="text-xs text-slate-500">Cross-analyzed from Uploaded Library &amp; Web</span>
+            `;
+            corpusSection.appendChild(corpusHeader);
+
+            const pillsContainer = document.createElement('div');
+            pillsContainer.className = 'flex flex-wrap gap-2';
+
+            papers.forEach(p => {
+                const pill = document.createElement('div');
+                const isUploaded = (p.source || '').toLowerCase().includes('uploaded');
+                pill.className = `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border ${isUploaded ? 'bg-purple-50 text-purple-800 border-purple-200' : 'bg-blue-50 text-blue-800 border-blue-200'}`;
+                
+                const icon = isUploaded ? 'description' : 'public';
+                let contentHtml = `<span class="material-symbols-outlined text-xs">${icon}</span><span class="truncate max-w-xs" title="${DOMPurify.sanitize(p.title)}">${DOMPurify.sanitize(p.title || 'Untitled')}</span>`;
+                if (p.landing_page || p.pdf_url) {
+                    contentHtml += `<a href="${p.landing_page || p.pdf_url}" target="_blank" rel="noopener noreferrer" class="ml-1 hover:underline">↗</a>`;
+                }
+                pill.innerHTML = contentHtml;
+                pillsContainer.appendChild(pill);
+            });
+
+            corpusSection.appendChild(pillsContainer);
+            container.appendChild(corpusSection);
+        }
+
+        // 2. Executive Synthesis Card
+        if (data.summary) {
+            const summaryCard = document.createElement('div');
+            summaryCard.className = 'rounded-2xl border border-slate-200 bg-white p-6 shadow-sm';
+            summaryCard.innerHTML = `
+                <div class="flex items-center gap-2 mb-3">
+                    <span class="material-symbols-outlined text-indigo-600 text-base">insights</span>
+                    <h3 class="text-base font-bold text-slate-900">Research Landscape &amp; State-of-the-Art Synthesis</h3>
+                </div>
+                <div class="text-sm leading-relaxed text-slate-700 whitespace-pre-wrap markdown-body output-times">${DOMPurify.sanitize(data.summary)}</div>
+            `;
+            container.appendChild(summaryCard);
+        }
+
+        // 3. Research Gaps Section
+        const gaps = Array.isArray(data.gaps) ? data.gaps : [];
+        const gapsCard = document.createElement('div');
+        gapsCard.className = 'rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4';
+        
+        const gapsHeader = document.createElement('div');
+        gapsHeader.className = 'flex items-center justify-between border-b border-slate-100 pb-3';
+        gapsHeader.innerHTML = `
+            <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-amber-600">report_problem</span>
+                <h3 class="text-base font-bold text-slate-900">Identified Research Gaps (${gaps.length})</h3>
+            </div>
+            <span class="text-xs text-slate-500">Methodological, Benchmark &amp; Theoretical Gaps</span>
+        `;
+        gapsCard.appendChild(gapsHeader);
+
+        if (!gaps.length) {
+            const emptyP = document.createElement('p');
+            emptyP.className = 'text-sm text-slate-500 italic py-2';
+            emptyP.textContent = 'No explicit gaps were detected for this corpus.';
+            gapsCard.appendChild(emptyP);
+        } else {
+            gaps.forEach((g, idx) => {
+                const gapItem = document.createElement('div');
+                gapItem.className = 'rounded-xl border border-slate-100 bg-slate-50/70 p-4 space-y-2';
+
+                const cat = g.category || 'Research Gap';
+                const sev = (g.severity || 'Medium').toLowerCase();
+                let sevBadgeClass = 'bg-slate-100 text-slate-700 border-slate-200';
+                if (sev === 'high') {
+                    sevBadgeClass = 'bg-red-50 text-red-700 border-red-200';
+                } else if (sev === 'medium') {
+                    sevBadgeClass = 'bg-amber-50 text-amber-700 border-amber-200';
+                }
+
+                const catBadgeClass = cat.toLowerCase().includes('method')
+                    ? 'bg-purple-50 text-purple-700 border-purple-200'
+                    : (cat.toLowerCase().includes('dataset') ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-indigo-50 text-indigo-700 border-indigo-200');
+
+                gapItem.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2 py-0.5 rounded text-xs font-semibold border ${catBadgeClass}">${DOMPurify.sanitize(cat)}</span>
+                            <span class="px-2 py-0.5 rounded text-xs font-semibold border ${sevBadgeClass}">${DOMPurify.sanitize(g.severity || 'Medium')} Severity</span>
+                        </div>
+                        <span class="text-xs text-slate-400 font-mono">#GAP-${idx + 1}</span>
+                    </div>
+                    <h4 class="font-bold text-slate-900 text-sm mt-1">${DOMPurify.sanitize(g.title || 'Untitled Gap')}</h4>
+                    <p class="text-sm text-slate-700 leading-relaxed output-times">${DOMPurify.sanitize(g.description || '')}</p>
+                `;
+
+                const evSources = Array.isArray(g.evidence_sources) ? g.evidence_sources : [];
+                const evQuotes = Array.isArray(g.evidence_quotes) ? g.evidence_quotes : [];
+                if (evSources.length || evQuotes.length) {
+                    const evDiv = document.createElement('div');
+                    evDiv.className = 'mt-3 pt-2 border-t border-slate-200/60 text-xs text-slate-600 space-y-1';
+                    
+                    if (evSources.length) {
+                        const sP = document.createElement('div');
+                        sP.innerHTML = `<strong class="text-slate-700">Evidenced in:</strong> ${DOMPurify.sanitize(evSources.join('; '))}`;
+                        evDiv.appendChild(sP);
+                    }
+                    if (evQuotes.length) {
+                        evQuotes.forEach(q => {
+                            const qEl = document.createElement('blockquote');
+                            qEl.className = 'border-l-2 border-indigo-400 pl-2 text-slate-500 italic my-1 output-times';
+                            qEl.textContent = `"${q}"`;
+                            evDiv.appendChild(qEl);
+                        });
+                    }
+                    gapItem.appendChild(evDiv);
+                }
+
+                gapsCard.appendChild(gapItem);
+            });
+        }
+        container.appendChild(gapsCard);
+
+        // 4. Actionable Research Hypotheses Section
+        const hypotheses = Array.isArray(data.hypotheses) ? data.hypotheses : [];
+        if (hypotheses.length) {
+            const hypoCard = document.createElement('div');
+            hypoCard.className = 'rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50/40 to-white p-6 shadow-sm space-y-4';
+            
+            const hypoHeader = document.createElement('div');
+            hypoHeader.className = 'flex items-center justify-between border-b border-emerald-100 pb-3';
+            hypoHeader.innerHTML = `
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-emerald-600">lightbulb</span>
+                    <h3 class="text-base font-bold text-slate-900">Novel Research Hypotheses (${hypotheses.length})</h3>
+                </div>
+                <span class="text-xs text-slate-500">Testable proposals addressing the gaps</span>
+            `;
+            hypoCard.appendChild(hypoHeader);
+
+            hypotheses.forEach(h => {
+                const hItem = document.createElement('div');
+                hItem.className = 'rounded-xl border border-emerald-200/70 bg-white p-5 shadow-sm space-y-3';
+
+                hItem.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h4 class="font-bold text-emerald-950 text-sm flex items-center gap-2">
+                            <span class="material-symbols-outlined text-emerald-600 text-base">science</span>
+                            ${DOMPurify.sanitize(h.title || 'Novel Hypothesis')}
+                        </h4>
+                        ${h.target_gap ? `<span class="px-2 py-0.5 rounded text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200 truncate max-w-xs">Target: ${DOMPurify.sanitize(h.target_gap)}</span>` : ''}
+                    </div>
+                    <div class="p-3 bg-emerald-50/50 rounded-lg border border-emerald-100">
+                        <strong class="text-xs uppercase tracking-wide text-emerald-800 block mb-1">Scientific Hypothesis:</strong>
+                        <p class="text-sm text-slate-800 font-medium leading-relaxed output-times">${DOMPurify.sanitize(h.hypothesis || '')}</p>
+                    </div>
+                    ${h.rationale ? `<p class="text-xs text-slate-600 leading-relaxed output-times"><strong>Rationale:</strong> ${DOMPurify.sanitize(h.rationale)}</p>` : ''}
+                `;
+
+                const exploreBtn = document.createElement('button');
+                exploreBtn.type = 'button';
+                exploreBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-sm';
+                exploreBtn.innerHTML = '<span>Explore in AI Assistant</span><span class="material-symbols-outlined text-xs">arrow_forward</span>';
+                exploreBtn.addEventListener('click', () => {
+                    setMode('chat');
+                    textarea.value = `Let's explore this research hypothesis: "${h.hypothesis}". How can we formulate and implement this in code or mathematically?`;
+                    resizeTextarea();
+                    askResearchMind();
+                });
+                hItem.appendChild(exploreBtn);
+
+                hypoCard.appendChild(hItem);
+            });
+
+            container.appendChild(hypoCard);
+        }
+
+        // 5. Experiment Proposals Section
+        const experiments = Array.isArray(data.experiment_proposals) ? data.experiment_proposals : [];
+        if (experiments.length) {
+            const expCard = document.createElement('div');
+            expCard.className = 'rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50/30 to-white p-6 shadow-sm space-y-4';
+            
+            const expHeader = document.createElement('div');
+            expHeader.className = 'flex items-center justify-between border-b border-indigo-100 pb-3';
+            expHeader.innerHTML = `
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-indigo-600">biotech</span>
+                    <h3 class="text-base font-bold text-slate-900">Concrete Experiment Blueprints (${experiments.length})</h3>
+                </div>
+                <span class="text-xs text-slate-500">Methodology &amp; Evaluation Setup</span>
+            `;
+            expCard.appendChild(expHeader);
+
+            experiments.forEach(exp => {
+                const expItem = document.createElement('div');
+                expItem.className = 'rounded-xl border border-indigo-100 bg-white p-5 shadow-sm space-y-2.5 text-xs';
+
+                const bms = Array.isArray(exp.benchmarks_or_datasets) ? exp.benchmarks_or_datasets.join(', ') : (exp.benchmarks_or_datasets || '');
+                const baselines = Array.isArray(exp.baselines_to_compare) ? exp.baselines_to_compare.join(', ') : (exp.baselines_to_compare || '');
+                const metrics = Array.isArray(exp.evaluation_metrics) ? exp.evaluation_metrics.join(', ') : (exp.evaluation_metrics || '');
+
+                expItem.innerHTML = `
+                    <h4 class="font-bold text-slate-900 text-sm mb-1">${DOMPurify.sanitize(exp.title || 'Experiment Proposal')}</h4>
+                    <p class="text-slate-700 text-sm leading-relaxed output-times"><strong>Objective:</strong> ${DOMPurify.sanitize(exp.objective || '')}</p>
+                    <div class="p-3 bg-slate-50 rounded-lg border border-slate-100 space-y-1.5 output-times">
+                        <p><strong>Proposed Architecture / Method:</strong> ${DOMPurify.sanitize(exp.proposed_method || '')}</p>
+                        ${bms ? `<p><strong>Target Benchmarks &amp; Datasets:</strong> ${DOMPurify.sanitize(bms)}</p>` : ''}
+                        ${baselines ? `<p><strong>Baselines to Beat:</strong> ${DOMPurify.sanitize(baselines)}</p>` : ''}
+                        ${metrics ? `<p><strong>Evaluation Metrics:</strong> ${DOMPurify.sanitize(metrics)}</p>` : ''}
+                    </div>
+                `;
+
+                expCard.appendChild(expItem);
+            });
+
+            container.appendChild(expCard);
+        }
+    }
+
+    // Load initial list of uploaded library papers on startup
+    loadUploadedPapersList();
 
     // ---------- New chat button ----------
 
@@ -1772,6 +2659,73 @@ resizeTextarea();
             '-ml-2'
         );
     };
+
+    // ---------- PDF Paper Upload Handler ----------
+    const uploadPaperBtn = document.getElementById('upload-paper-btn');
+    const pdfUploadInput = document.getElementById('pdf-upload-input');
+
+    if (uploadPaperBtn && pdfUploadInput) {
+        uploadPaperBtn.addEventListener('click', () => {
+            pdfUploadInput.click();
+        });
+
+        pdfUploadInput.addEventListener('change', async (event) => {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            if (!file.name.toLowerCase().endsWith('.pdf')) {
+                alert('Please select a valid PDF file.');
+                pdfUploadInput.value = '';
+                return;
+            }
+
+            let chat = getActiveConversation();
+            if (!chat) {
+                chat = createConversation('Upload: ' + file.name);
+                canvas.replaceChildren();
+            }
+
+            const emptyState = document.getElementById('chat-empty-state');
+            if (emptyState) emptyState.remove();
+
+            const statusBubble = addAssistantMessage(`Uploading and indexing **${file.name}**... This will parse sections, compute BGE-M3 embeddings, and index into Qdrant & Neo4j. Please wait…`);
+            scrollToBottom();
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const response = await fetch(`${API_BASE}/api/upload`, {
+                    method: 'POST',
+                    body: formData,
+                });
+
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.detail || data.message || `Upload failed (${response.status})`);
+                }
+
+                statusBubble.replaceChildren();
+                renderMarkdown(statusBubble, `### ✅ PDF Indexed Successfully!\n\n- **File:** ${data.filename}\n- **Document ID:** \`${data.document_id}\`\n- **Indexed Chunks:** ${data.indexed_chunks}\n\nThe paper is now ready. You can query its contents or extract research data!`);
+
+                chat.messages.push({
+                    role: 'assistant',
+                    content: `Uploaded and indexed ${data.filename} (${data.indexed_chunks} chunks).`
+                });
+                chat.updatedAt = Date.now();
+                saveConversations();
+                renderChatList();
+            } catch (err) {
+                statusBubble.replaceChildren();
+                const errP = document.createElement('p');
+                errP.className = 'text-red-600 whitespace-pre-wrap';
+                errP.textContent = `Upload failed: ${err.message}`;
+                statusBubble.appendChild(errP);
+            } finally {
+                pdfUploadInput.value = '';
+            }
+        });
+    }
 
     // ---------- Initialize chat ----------
 

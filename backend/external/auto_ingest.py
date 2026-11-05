@@ -119,11 +119,21 @@ class AutomaticIngestion:
                         / f"{document_id}.json"
                 )
 
-                graph_ingestor = PaperGraphIngestor(
-                    str(processed_path)
-                )
-                graph_ingestor.run()
-                print("Neo4j indexing complete.")
+                try:
+                    graph_ingestor = PaperGraphIngestor(
+                        str(processed_path)
+                    )
+                    graph_ingestor.run()
+                    print("Neo4j indexing complete.")
+                except Exception as exc:
+                    print(f"[AutomaticIngestion] Warning: Neo4j indexing failed (continuing without graph): {exc}")
+                finally:
+                    if graph_ingestor is not None:
+                        try:
+                            graph_ingestor.db.close()
+                        except Exception:
+                            pass
+                    graph_ingestor = None
 
                 # Count as processed only after all stages succeed
                 processed += 1
@@ -172,32 +182,49 @@ class AutomaticIngestion:
         ):
             raise ValueError("Paper must have an identifier or title.")
 
-        if self.registry.exists(paper):
+        existing_paper = self.registry.get_existing_paper(paper)
+        if existing_paper:
             return {
                 "status": "already_registered",
-                "title": title,
+                "title": existing_paper.get("title") or title,
+                "document_id": existing_paper.get("document_id"),
                 "message": (
-                    "This paper is already registered. "
-                    "Its complete processing status has not been verified."
+                    "This paper is already registered and available for extraction."
                 ),
             }
 
         pdf_path = self.downloader.download(paper)
 
         if not pdf_path:
+            err = getattr(self.downloader, "last_error", None) or {}
+            msg = err.get("message") or "No downloadable PDF was found for this paper."
+            err_type = err.get("type") or "no_pdf"
             return {
-                "status": "no_pdf",
+                "status": "challenge_blocked" if err_type == "challenge_blocked" else "no_pdf",
                 "title": title,
-                "message": "No downloadable PDF was found for this paper.",
+                "error_type": err_type,
+                "message": msg,
+                "pdf_url": paper.get("pdf_url") or paper.get("landing_page"),
             }
 
         graph_ingestor = None
 
         try:
-            document = process_document(
-                pdf_path,
-                paper_metadata=paper,
-            )
+            try:
+                document = process_document(
+                    pdf_path,
+                    paper_metadata=paper,
+                )
+            except ValueError as exc:
+                if "not a valid PDF" in str(exc) or "PDF not found" in str(exc):
+                    if pdf_path and Path(pdf_path).exists():
+                        Path(pdf_path).unlink(missing_ok=True)
+                    return {
+                        "status": "no_pdf",
+                        "title": title,
+                        "message": "The publisher link did not provide an open-access PDF (an access gate, login, or challenge page was returned).",
+                    }
+                raise
 
             document_id = document["document_id"]
 
@@ -231,10 +258,21 @@ class AutomaticIngestion:
                 / f"{document_id}.json"
             )
 
-            graph_ingestor = PaperGraphIngestor(
-                str(processed_path)
-            )
-            graph_ingestor.run()
+            try:
+                graph_ingestor = PaperGraphIngestor(
+                    str(processed_path)
+                )
+                graph_ingestor.run()
+                print("Neo4j indexing complete.")
+            except Exception as exc:
+                print(f"[AutomaticIngestion] Warning: Neo4j indexing failed (continuing without graph): {exc}")
+            finally:
+                if graph_ingestor is not None:
+                    try:
+                        graph_ingestor.db.close()
+                    except Exception:
+                        pass
+                graph_ingestor = None
 
             return {
                 "status": "processed",
@@ -248,7 +286,10 @@ class AutomaticIngestion:
 
         finally:
             if graph_ingestor is not None:
-                graph_ingestor.db.close()
+                try:
+                    graph_ingestor.db.close()
+                except Exception:
+                    pass
 
     def close(self):
         self.registry.close()

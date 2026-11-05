@@ -311,7 +311,12 @@ class PaperDiscovery:
             or PaperDiscovery._title_key(paper.get("title"))
         )
 
-    def search(self, query: str, per_query: int = 20):
+    def search(
+        self,
+        query: str,
+        per_query: int = 40,
+        include_related: bool = True,
+    ):
         """Search OpenAlex and arXiv, merge duplicates, and classify."""
         queries = self.generate_queries(query)
 
@@ -544,40 +549,17 @@ class PaperDiscovery:
                     f"(score: {paper.get('relevance_score')})"
                 )
 
-        return direct_papers
-        unrelated_count = 0
+        if include_related:
+            candidate_results = direct_papers + related_papers
+        else:
+            candidate_results = direct_papers
 
-        for paper in all_papers:
-            # Important: pass the actual user query into the classifier.
-            relevance = self.classify_relevance(paper, query)
-            score = self.relevance_score(paper, query)
+        candidate_results.sort(
+            key=lambda p: (
+                2 if p.get("relevance") == "direct" else 1,
+                float(p.get("relevance_score") or 0.0),
+            ),
+            reverse=True,
+        )
 
-            paper["relevance"] = relevance
-            paper["relevance_score"] = round(score, 3)
-
-            if relevance == "direct":
-                direct_papers.append(paper)
-
-            elif relevance == "related":
-                related_papers.append(paper)
-
-            else:
-                unrelated_count += 1
-
-        print(f"\nCandidates before relevance filter: {len(all_papers)}")
-        print(f"Directly relevant: {len(direct_papers)}")
-        print(f"Related background: {len(related_papers)}")
-        print(f"Unrelated: {unrelated_count}")
-
-        if related_papers:
-            print("\nRelated papers for review:")
-
-            for paper in related_papers:
-                print(
-                    f" - {paper.get('title', 'Unknown title')} "
-                    f"(score: {paper.get('relevance_score')})"
-                )
-
-        # Only directly relevant papers are returned for automatic
-        # ingestion. Related papers remain available for review.
-        return direct_papers
+        return candidate_results

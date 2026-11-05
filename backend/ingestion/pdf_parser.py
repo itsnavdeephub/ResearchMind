@@ -1,11 +1,17 @@
 from pathlib import Path
-import fitz
 
 
 def extract_pdf_text(file_path: str) -> dict:
     """
     Extract text and basic information from a PDF.
     """
+    try:
+        import fitz
+    except ImportError as exc:
+        raise RuntimeError(
+            "PyMuPDF ('fitz') is required for legacy pdf_parser. "
+            "Install it via: pip install pymupdf"
+        ) from exc
 
     path = Path(file_path)
 

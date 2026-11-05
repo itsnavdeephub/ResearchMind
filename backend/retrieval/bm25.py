@@ -62,10 +62,15 @@ class BM25Retriever:
         )
 
         if not embedding_files:
-            raise FileNotFoundError(
-                "No embedding files found in "
-                f"{self.embeddings_dir}"
+            self.documents.clear()
+            self.chunks.clear()
+            self.bm25 = None
+            self.tokenized_corpus = []
+            print(
+                "[BM25Retriever] No embedding files found in "
+                f"{self.embeddings_dir}. Corpus is empty."
             )
+            return
 
         self.documents.clear()
         self.chunks.clear()
@@ -234,10 +239,8 @@ class BM25Retriever:
         if top_k <= 0:
             return []
 
-        if self.bm25 is None:
-            raise RuntimeError(
-                "BM25 index is not initialized."
-            )
+        if self.bm25 is None or not self.chunks:
+            return []
 
         query_tokens = self.tokenize(query)
 
