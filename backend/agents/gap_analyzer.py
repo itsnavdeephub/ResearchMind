@@ -127,7 +127,7 @@ class GapAnalyzer:
             if len(abstract) > 1000:
                 abstract = abstract[:1000] + "..."
 
-            summary_item = f"PAPER {i}: \"{title}\" ({source} {year})\nAbstract: {abstract}"
+            summary_item = f"[{i}] \"{title}\" ({source} {year})\nAbstract: {abstract}"
             paper_summaries.append(summary_item)
 
         extraction_summaries = []
@@ -140,7 +140,18 @@ class GapAnalyzer:
                 limitations = [l.get("description") for l in ext_data.get("explicit_limitations", []) if isinstance(l, dict)]
                 failures = [f.get("description") for f in ext_data.get("observed_failure_cases", []) if isinstance(f, dict)]
 
-                item_str = f"EXTRACTION FOR \"{title}\":\n"
+                # Match extraction title to literature corpus index [1]..[N]
+                match_num = None
+                for i, p in enumerate(papers[:12], start=1):
+                    p_title = (p.get("title") or "").strip().lower()
+                    p_doc_id = (p.get("document_id") or "").strip().lower()
+                    e_title = str(title).strip().lower()
+                    if (p_title and p_title in e_title) or (e_title and e_title in p_title) or (p_doc_id and p_doc_id in e_title):
+                        match_num = i
+                        break
+
+                header_label = f"[{match_num}] \"{title}\"" if match_num else f"\"{title}\""
+                item_str = f"EXTRACTION FOR {header_label}:\n"
                 if datasets:
                     item_str += f"  - Evaluated Datasets: {', '.join(filter(None, datasets))}\n"
                 if methods:
@@ -165,35 +176,42 @@ Synthesize the state-of-the-art across these papers and conduct an exhaustive Re
 Identify unaddressed scientific problems, dataset/benchmark deficiencies, methodological oversights, and author limitations.
 Then, propose actionable scientific hypotheses and concrete experiment designs to bridge those gaps.
 
+CRITICAL INLINE CITATION INSTRUCTIONS:
+- You MUST reference the literature using bracketed inline numerical citations like [1], [2], [3], or [1, 2] corresponding directly to the numbered papers [1] to [{len(paper_summaries)}] in the LITERATURE CORPUS above.
+- In "summary": integrate inline citations [1], [2] throughout every paragraph to ground your synthesis in the literature.
+- In "gaps": cite the specific paper(s) using [1], [2] within each "description", and format "evidence_sources" with bracketed numbers, e.g. ["[1] Paper Title", "[2] Paper Title"].
+- In "hypotheses": use inline citations [1], [2] in "hypothesis" and "rationale" when referencing existing methodologies or baseline shortcomings.
+- In "experiment_proposals": use inline citations [1], [2] in "objective" and "baselines_to_compare".
+
 Return ONLY a valid JSON object with the following exact schema:
 {{
   "topic": "{topic}",
-  "summary": "2-3 paragraphs synthesizing the current state of the art, common patterns, and high-level deficiencies in the literature.",
+  "summary": "2-3 paragraphs synthesizing the current state of the art with inline numerical citations such as [1], [2].",
   "gaps": [
     {{
       "category": "Methodological Gap" | "Dataset & Evaluation Gap" | "Limitation & Failure Case" | "Theoretical & Architectural Gap",
       "title": "Clear concise gap title",
-      "description": "Comprehensive explanation of what is missing or suboptimal in current approaches.",
+      "description": "Comprehensive explanation of what is missing or suboptimal with inline citations [1], [2].",
       "severity": "High" | "Medium" | "Low",
-      "evidence_sources": ["Titles of papers supporting this gap"],
+      "evidence_sources": ["[1] Title of paper supporting this gap"],
       "evidence_quotes": ["Short relevant quotes or reported findings illustrating the gap"]
     }}
   ],
   "hypotheses": [
     {{
       "title": "Concise hypothesis title",
-      "hypothesis": "Testable, falsifiable scientific hypothesis proposing a novel solution to bridge the gap.",
+      "hypothesis": "Testable, falsifiable scientific hypothesis citing baseline limitations [1].",
       "target_gap": "Reference to the specific gap title above",
-      "rationale": "Theoretical or empirical reason why this proposed approach should outperform existing methods."
+      "rationale": "Theoretical or empirical reason why this proposed approach outperforms existing methods [1], [2]."
     }}
   ],
   "experiment_proposals": [
     {{
       "title": "Experiment blueprint title",
-      "objective": "What core research question or gap this experiment validates",
+      "objective": "What core research question or gap this experiment validates [1]",
       "proposed_method": "Detailed architecture, quantum/classical setup, loss function, or algorithm",
       "benchmarks_or_datasets": ["List of benchmark datasets to evaluate on"],
-      "baselines_to_compare": ["Existing models/papers to beat"],
+      "baselines_to_compare": ["[1] Baseline model name / paper title"],
       "evaluation_metrics": ["Quantitative evaluation metrics, e.g., F1, AUC, latency, robustness"]
     }}
   ]
@@ -226,9 +244,10 @@ Return ONLY a valid JSON object with the following exact schema:
             raw_content = payload["choices"][0]["message"]["content"]
             parsed = self._parse_json(raw_content)
 
-            # Attach metadata of analyzed papers
+            # Attach metadata of analyzed papers matching [1]..[N]
             parsed["analyzed_papers"] = [
                 {
+                    "index": i,
                     "title": p.get("title"),
                     "source": p.get("source"),
                     "year": p.get("publication_year") or p.get("year"),
@@ -236,7 +255,7 @@ Return ONLY a valid JSON object with the following exact schema:
                     "pdf_url": p.get("pdf_url"),
                     "document_id": p.get("document_id"),
                 }
-                for p in papers
+                for i, p in enumerate(papers[:12], start=1)
             ]
             return parsed
 

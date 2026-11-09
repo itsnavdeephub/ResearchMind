@@ -397,6 +397,8 @@ Standalone research query:
             chunk = {**payload, **item}
 
             text = str(chunk.get("text") or "").strip()
+            if not text:
+                continue
             document_id = str(chunk.get("document_id") or "")
             chunk_id = str(chunk.get("chunk_id") or "")
 
@@ -508,6 +510,7 @@ Standalone research query:
                 "sources": sources,
                 "plan": result.get("plan", []),
                 "verification": result.get("verification"),
+                "comparison_table": result.get("comparison_table", []),
             }
 
         # Ordinary chat goes directly to Qwen with conversation history.

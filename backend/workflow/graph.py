@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 import re
+from backend.agents.comparison import ComparisonAgent
 from backend.agents.planner import PlannerAgent
 from backend.agents.reader import ReaderAgent
 from backend.agents.verifier import VerifierAgent
@@ -18,11 +19,15 @@ class ResearchAgentTeam:
     def __init__(self):
         self.planner = PlannerAgent()
         self.reader = ReaderAgent()
+        self.comparison = ComparisonAgent()
         self.verifier = VerifierAgent()
 
     def run(self, query: str, evidence: list[dict]) -> dict:
         plan = self.planner.plan(query, evidence)
-        summary = self.reader.read(query, evidence)
+        if self.comparison.is_comparison_query(query):
+            summary = self.comparison.compare(query, evidence)
+        else:
+            summary = self.reader.read(query, evidence)
         verification = self.verifier.verify(query, summary, evidence)
         return {
             "plan": plan,
@@ -266,5 +271,22 @@ class ResearchPipeline:
                 )
         else:
             print("[ResearchPipeline] Sufficient evidence found in local corpus.")
+
+        if self.agents.comparison.is_comparison_query(query):
+            comp_res = self.agents.comparison.compare_structured(query, evidence=evidence)
+            comp_sources = comp_res.get("sources", [])
+            if comp_sources:
+                evidence = comp_sources
+            summary = comp_res.get("full_answer") or comp_res.get("markdown_table")
+            plan = self.agents.planner.plan(query, evidence)
+            verification = self.agents.verifier.verify(query, summary, evidence[:3])
+            return {
+                "plan": plan,
+                "summary": summary,
+                "verification": verification,
+                "results": evidence,
+                "comparison_table": comp_res.get("comparison_table", []),
+                "markdown_table": comp_res.get("markdown_table", ""),
+            }
 
         return self.agents.run(query, evidence)

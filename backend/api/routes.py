@@ -10,6 +10,7 @@ from fastapi import APIRouter, HTTPException
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
+from backend.agents.comparison import ComparisonAgent
 from backend.agents.gap_analyzer import GapAnalyzer
 from backend.agents.research_extractor import extract_paper
 from backend.assistant import AssistantService
@@ -27,6 +28,7 @@ router = APIRouter(
 pipeline = ResearchPipeline()
 
 assistant_service = AssistantService(research_pipeline=pipeline)
+comparison_agent = ComparisonAgent()
 
 
 
@@ -449,4 +451,66 @@ async def analyze_research_gaps(request: GapAnalysisRequest):
         raise HTTPException(
             status_code=500,
             detail=f"Gap analysis failed: {str(exc)}",
+        ) from exc
+
+
+class PaperCompareRequest(BaseModel):
+    query: str = Field(default="Compare the methodologies used in these five papers.", max_length=1000)
+    document_ids: list[str] | None = Field(default=None, max_length=20)
+    topic: str | None = Field(default=None, max_length=500)
+
+
+@router.post("/compare")
+@router.post("/papers/compare")
+async def compare_papers(request: PaperCompareRequest):
+    query = request.query.strip()
+    if request.topic:
+        query = f"Compare the methodologies, datasets, evaluation metrics and limitations of papers on {request.topic}"
+
+    try:
+        return await run_in_threadpool(
+            comparison_agent.compare_structured,
+            query,
+            None,
+            request.document_ids,
+        )
+    except Exception as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Research comparison failed: {str(exc)}",
+        ) from exc
+
+
+@router.get("/comparison/available-papers")
+async def get_comparison_available_papers():
+    """List all available library papers with extractions ready for comparison."""
+    try:
+        extractions = comparison_agent.load_extractions()
+        papers = []
+        for e in extractions:
+            doc_id = e.get("document_id")
+            title = e.get("title") or doc_id
+            ext = e.get("extraction", {})
+            methods_count = len(ext.get("methods", []))
+            datasets_count = len(ext.get("datasets", []))
+            findings_count = len(ext.get("findings", []))
+            limits_count = len(ext.get("explicit_limitations", []))
+            papers.append({
+                "document_id": doc_id,
+                "title": title,
+                "has_extraction": True,
+                "methods_count": methods_count,
+                "datasets_count": datasets_count,
+                "findings_count": findings_count,
+                "limits_count": limits_count,
+            })
+        return {
+            "status": "success",
+            "count": len(papers),
+            "papers": papers,
+        }
+    except Exception as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Failed to fetch available comparison papers: {str(exc)}",
         ) from exc

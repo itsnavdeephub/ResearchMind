@@ -180,14 +180,22 @@
         }
 
         .citation-sup {
-            color: theme('colors.secondary');
+            color: #4338ca;
             cursor: pointer;
-            font-weight: 600;
+            font-weight: 700;
             padding: 0 2px;
+            font-size: 0.82em;
+            vertical-align: super;
+            line-height: 0;
+            transition: all 0.15s ease-in-out;
+            user-select: none;
+            display: inline-block;
         }
         
         .citation-sup:hover {
+            color: #1e1b4b;
             text-decoration: underline;
+            transform: scale(1.15);
         }
 
         .custom-scrollbar::-webkit-scrollbar {
@@ -199,6 +207,107 @@
         .custom-scrollbar::-webkit-scrollbar-thumb {
             background-color: theme('colors.outline-variant');
             border-radius: 20px;
+        }
+
+        /* Home Page & Slide Transitions */
+        .ai-gradient-text {
+            background: linear-gradient(135deg, #4648d4 0%, #ac59fb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        #home-typing-cursor {
+            display: inline-block;
+            margin-left: 3px;
+            animation: homeBlink 0.75s infinite;
+        }
+
+        @keyframes homeBlink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .bento-card {
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.2s ease;
+        }
+
+        .bento-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 30px -8px rgba(70, 72, 212, 0.12), 0 8px 12px -6px rgba(0, 0, 0, 0.05);
+        }
+
+        .home-quick-chip {
+            transition: all 0.18s ease;
+        }
+
+        .home-quick-chip:hover {
+            transform: translateY(-1px);
+        }
+
+        /* Top-level Homepage Starting Slide */
+        #homepage-slide {
+            transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.4s;
+            opacity: 1;
+            transform: translateY(0);
+            visibility: visible;
+        }
+
+        #homepage-slide.slide-hidden {
+            opacity: 0 !important;
+            transform: translateY(-28px) scale(0.99) !important;
+            pointer-events: none !important;
+            visibility: hidden !important;
+        }
+
+        /* Left-hand Tab Bar minimization & layout transitions */
+        #side-nav-bar {
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease;
+        }
+
+        #side-nav-bar.sidebar-collapsed {
+            transform: translateX(-100%) !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+
+        #workspace-main-area {
+            transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        #workspace-main-area.sidebar-collapsed {
+            margin-left: 0 !important;
+        }
+
+        /* Shift Chat History toward right and expand Chat Screen to fill frame */
+        #workspace-panels-container {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        #workspace-panels-container.history-right {
+            flex-direction: row-reverse !important;
+        }
+
+        #workspace-panels-container.history-right #chat-history-panel {
+            border-right: none !important;
+            border-left: 1px solid rgba(198, 198, 205, 0.35) !important;
+        }
+
+        #chat-history-panel {
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease, transform 0.3s ease;
+        }
+
+        #chat-history-panel.history-collapsed {
+            width: 0 !important;
+            min-width: 0 !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+            overflow: hidden !important;
+            padding: 0 !important;
+            border: none !important;
+        }
+
+        #chat-main-container {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
         
 #chat-canvas {
@@ -315,6 +424,63 @@
     padding-left: 1rem;
     color: #475569;
     margin: 0.75rem 0;
+}
+
+.markdown-body table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 1.25rem 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+}
+
+.markdown-body thead {
+    background-color: #f1f5f9;
+}
+
+.markdown-body th {
+    padding: 0.75rem 1rem;
+    font-weight: 700;
+    text-align: left;
+    color: #0f172a;
+    border-bottom: 2px solid #cbd5e1;
+    border-right: 1px solid #e2e8f0;
+    font-family: "Times New Roman", Times, "Tinos", "Liberation Serif", serif !important;
+    background-color: #f8fafc;
+}
+
+.markdown-body th:last-child {
+    border-right: none;
+}
+
+.markdown-body td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #e2e8f0;
+    border-right: 1px solid #e2e8f0;
+    color: #334155;
+    vertical-align: top;
+    font-family: "Times New Roman", Times, "Tinos", "Liberation Serif", serif !important;
+}
+
+.markdown-body td:last-child {
+    border-right: none;
+}
+
+.markdown-body tr:last-child td {
+    border-bottom: none;
+}
+
+.markdown-body tbody tr:nth-child(even) {
+    background-color: #f8fafc;
+}
+
+.markdown-body tbody tr:hover {
+    background-color: #f1f5f9;
 }
 
 /* 2. Extracted Research Panel & Modal Outputs */
@@ -465,52 +631,341 @@ code, kbd, pre, samp {
     }
 </style>
 </head>
-<body class="text-on-surface font-body-lg h-screen overflow-hidden flex">
-<!-- SideNavBar -->
-<nav class="hidden md:flex flex-col fixed left-0 top-0 h-full w-[280px] bg-surface-container-low/80 backdrop-blur-xl border-r border-outline-variant/20 shadow-md p-gutter gap-4 z-40">
-<!-- Header -->
-<div class="mb-6 flex items-center gap-3">
-<div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container">
-<img alt="Researcher Profile" class="w-10 h-10 rounded-full object-cover" data-alt="A stylized, minimalist 3D rendering of a human brain composed of glowing geometric nodes and connecting lines. The brain is lit with soft white and deep indigo light against a pristine white background. The aesthetic is highly polished, modern corporate glassmorphism, conveying advanced AI and academic research." src="https://lh3.googleusercontent.com/aida-public/AB6AXuADglr878kh-Y4LDysan0gDJSGFTNbNO1zkjG1yEwkSCaGXUANcyj1FM3djAvX10uRz4FauzgXRO-3SqYSgm7BfzhYlxq6g9iscRYPaSNio212ssKS0xamHr7co7w4H22Fqld-JIpKKDuF0wr9k0FNxhXVrihUo4TmbtP0NZpuAFOEJtO6jUetXz6Al2e_G7oZ-aTzQUcnf65_vwsCYGwRZm7zycfpgk-qFaS6wAzgQZa6W3SwnxvN-"/>
-</div>
-<div>
-<h1 class="font-headline-lg-mobile text-headline-lg-mobile font-black text-secondary">ResearchMind</h1>
-<p class="font-label-sm text-label-sm text-on-surface-variant">Premium Academic AI</p>
-</div>
-</div>
-<!-- CTA -->
-<button class="w-full bg-primary text-on-primary py-3 rounded-lg font-title-md text-title-md shadow-[0_2px_0_0_rgba(0,0,0,0.1)] hover:opacity-90 transition-opacity flex items-center justify-center gap-2 mb-4">
-<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">add</span>
-            New Research Project
+<body class="text-on-surface font-body-lg h-screen overflow-hidden flex relative bg-surface">
+
+<!-- ============================================================== -->
+<!-- SLIDE 1: Full-Screen Website Homepage (Starting Slide)         -->
+<!-- ============================================================== -->
+<div id="homepage-slide" class="fixed inset-0 z-50 bg-[#F8FAFC] overflow-y-auto overscroll-y-contain custom-scrollbar flex flex-col">
+  <!-- TopNavBar -->
+  <nav class="fixed top-0 w-full z-50 bg-white/85 backdrop-blur-md border-b border-slate-200/60 shadow-xs">
+    <div class="flex items-center justify-between px-6 md:px-12 py-4 max-w-7xl mx-auto w-full">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shadow-xs">
+          <span class="material-symbols-outlined text-2xl">neurology</span>
+        </div>
+        <div>
+          <span class="font-bold text-2xl tracking-tight text-slate-900">ResearchMind</span>
+          <span class="hidden sm:inline-block ml-2 px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-[11px] font-semibold">AI Academic</span>
+        </div>
+      </div>
+
+      <div class="hidden md:flex items-center gap-8 font-medium text-slate-600 text-sm">
+        <a href="#home-features" class="hover:text-indigo-600 transition-colors">Features</a>
+        <button type="button" onclick="openWorkspaceSlide('papers')" class="hover:text-indigo-600 transition-colors cursor-pointer">Explore Papers</button>
+        <button type="button" onclick="openWorkspaceSlide('gaps')" class="hover:text-indigo-600 transition-colors cursor-pointer">Gap Analyzer</button>
+        <button type="button" onclick="openWorkspaceSlide('compare')" class="hover:text-indigo-600 transition-colors cursor-pointer">Compare Matrix</button>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="openWorkspaceSlide('chat')" class="bg-[linear-gradient(135deg,#4648d4,#ac59fb)] hover:opacity-95 text-white px-5 py-2.5 rounded-full font-semibold text-sm shadow-sm flex items-center gap-2 cursor-pointer transition-transform active:scale-95">
+          <span class="material-symbols-outlined text-[18px]">smart_toy</span>
+          <span>Launch Assistant</span>
         </button>
-<!-- Tabs -->
+      </div>
+    </div>
+  </nav>
 
-<!-- Tabs -->
-<div class="flex-1 overflow-y-auto custom-scrollbar flex flex-col g-2">
+  <!-- Hero Section -->
+  <main class="flex-grow pt-[90px] pb-16">
+    <section class="relative max-w-6xl mx-auto px-4 md:px-8 pt-12 pb-16 text-center">
+      <!-- Ambient Blurs -->
+      <div class="absolute inset-0 pointer-events-none overflow-hidden -z-10">
+        <div class="absolute top-[5%] left-[20%] w-[500px] h-[500px] bg-indigo-500/10 rounded-full blur-[110px]"></div>
+        <div class="absolute top-[12%] right-[15%] w-[420px] h-[420px] bg-purple-500/10 rounded-full blur-[130px]"></div>
+      </div>
 
-    <!-- Dashboard -->
-    <a class="flex items-center gap-4 text-on-surface-variant hover:bg-surface-container-high rounded-xl px-4 py-3 hover:bg-surface-container-highest/50 transition-all duration-200 hover:translate-x-1" href="#">
-        <span class="material-symbols-outlined">dashboard</span>
-        <span class="font-title-md text-title-md">Dashboard</span>
+      <!-- Main Animated Heading -->
+      <h1 class="text-[34px] sm:text-[48px] md:text-[60px] leading-tight font-bold tracking-tight text-slate-900 max-w-4xl mx-auto mb-4">
+        <span id="home-typing-text"></span><span id="home-typing-brand" class="ai-gradient-text"></span><span id="home-typing-cursor" class="text-indigo-600 font-normal">|</span>
+      </h1>
+
+      <p class="text-slate-600 max-w-2xl mx-auto mb-9 text-base sm:text-lg">
+        Multi-Agent GraphRAG Framework for Automated Literature Review, Citation Verification, Research Gap Discovery, and Report Generation.
+      </p>
+
+      <!-- Large Hero Search Bar -->
+      <div class="max-w-3xl mx-auto mb-6 relative">
+        <form id="home-search-form" onsubmit="event.preventDefault(); submitHomeQuery();" class="glass-panel rounded-full p-2.5 flex items-center shadow-lg relative z-10 group transition-all duration-300 focus-within:ring-2 focus-within:ring-indigo-500 focus-within:shadow-[0_0_28px_rgba(70,72,212,0.22)] bg-white/95">
+          <span class="material-symbols-outlined text-slate-400 ml-4 mr-2" data-icon="search">
+            search
+          </span>
+          <input
+            id="home-search-input"
+            class="flex-grow bg-transparent border-none focus:ring-0 text-slate-800 text-base sm:text-lg placeholder-slate-400 h-12 outline-none"
+            placeholder="Enter a research topic, claim, or paste a paper URL..."
+            type="text"
+            autocomplete="off"
+          />
+          <button
+            id="home-analyze-btn"
+            type="submit"
+            class="bg-[linear-gradient(135deg,#4648d4,#ac59fb)] hover:opacity-95 text-white px-7 py-3 rounded-full font-semibold text-sm sm:text-base active:scale-95 transition-transform flex items-center gap-2 shadow-md shrink-0 cursor-pointer"
+          >
+            <span class="material-symbols-outlined text-[20px]">
+              auto_awesome
+            </span>
+            <span>Analyze</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Quick Suggestion Chips -->
+      <div class="flex flex-wrap items-center justify-center gap-2 max-w-3xl mx-auto mb-8">
+        <span class="text-xs font-semibold text-slate-400 flex items-center gap-1 mr-1">
+          <span class="material-symbols-outlined text-xs text-amber-500">lightbulb</span> Try:
+        </span>
+        <button type="button" class="home-quick-chip text-xs px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-700 transition shadow-xs cursor-pointer" data-prompt="Compare the methodologies used in these five papers.">
+          Methodology Comparison (5 Papers)
+        </button>
+        <button type="button" class="home-quick-chip text-xs px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-purple-50 hover:border-purple-300 hover:text-purple-700 transition shadow-xs cursor-pointer" data-prompt="What are the key trade-offs between ANN-SNN hybrid models and pure SNNs?">
+          ANN-SNN Trade-offs
+        </button>
+        <button type="button" class="home-quick-chip text-xs px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-emerald-50 hover:border-emerald-300 hover:text-emerald-700 transition shadow-xs cursor-pointer" data-prompt="Analyze research gaps in quantum deep learning for biomedical applications.">
+          Quantum Deep Learning Gaps
+        </button>
+        <button type="button" class="home-quick-chip text-xs px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 transition shadow-xs cursor-pointer" data-prompt="Compare datasets and evaluation metrics across diabetic retinopathy papers.">
+          Diabetic Retinopathy Metrics
+        </button>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap justify-center gap-3">
+        <button type="button" onclick="openWorkspaceSlide('chat')" class="glass-panel text-slate-800 px-6 py-2.5 rounded-xl font-medium text-sm flex items-center gap-2 hover:bg-slate-100 hover:border-slate-300 transition-colors shadow-xs cursor-pointer">
+          <span class="material-symbols-outlined text-indigo-600 text-lg">smart_toy</span>
+          <span>AI Assistant</span>
+        </button>
+        <button type="button" onclick="openWorkspaceSlide('chat', 'upload')" class="glass-panel text-slate-800 px-6 py-2.5 rounded-xl font-medium text-sm flex items-center gap-2 hover:bg-slate-100 hover:border-slate-300 transition-colors shadow-xs cursor-pointer">
+          <span class="material-symbols-outlined text-purple-600 text-lg">upload_file</span>
+          <span>Upload PDF</span>
+        </button>
+        <button type="button" onclick="openWorkspaceSlide('papers')" class="glass-panel text-slate-800 px-6 py-2.5 rounded-xl font-medium text-sm flex items-center gap-2 hover:bg-slate-100 hover:border-slate-300 transition-colors shadow-xs cursor-pointer">
+          <span class="material-symbols-outlined text-blue-600 text-lg">search</span>
+          <span>Find Papers</span>
+        </button>
+        <button type="button" onclick="openWorkspaceSlide('gaps')" class="glass-panel text-slate-800 px-6 py-2.5 rounded-xl font-medium text-sm flex items-center gap-2 hover:bg-slate-100 hover:border-slate-300 transition-colors shadow-xs cursor-pointer">
+          <span class="material-symbols-outlined text-emerald-600 text-lg">troubleshoot</span>
+          <span>Gap Analyzer</span>
+        </button>
+        <button type="button" onclick="openWorkspaceSlide('compare')" class="glass-panel text-slate-800 px-6 py-2.5 rounded-xl font-medium text-sm flex items-center gap-2 hover:bg-slate-100 hover:border-slate-300 transition-colors shadow-xs cursor-pointer">
+          <span class="material-symbols-outlined text-amber-600 text-lg">compare_arrows</span>
+          <span>Compare Papers</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Bento Feature Grid -->
+    <section id="home-features" class="max-w-6xl mx-auto px-4 md:px-8 py-12">
+      <div class="text-center mb-10">
+        <h2 class="text-2xl md:text-3xl font-bold text-slate-900 mb-2">
+          Comprehensive Academic Intelligence
+        </h2>
+        <p class="text-sm md:text-base text-slate-600 max-w-xl mx-auto">
+          A unified multi-agent framework designed to accelerate scientific discovery and ensure rigorous verification.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- Feature 1: GraphRAG (Large Card, 2 cols) -->
+        <div onclick="submitHomeQuery('Synthesize literature using Knowledge GraphRAG across uploaded papers.')" class="bento-card glass-panel rounded-2xl p-7 md:col-span-2 flex flex-col justify-between bg-white border border-slate-200/80 cursor-pointer hover:border-indigo-300 group">
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center mb-5 text-indigo-600 group-hover:scale-105 transition-transform">
+              <span class="material-symbols-outlined text-2xl">hub</span>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900 mb-2 flex items-center justify-between">
+              <span>Knowledge GraphRAG</span>
+              <span class="material-symbols-outlined text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-1 transition-all text-lg">arrow_forward</span>
+            </h3>
+            <p class="text-slate-600 text-sm leading-relaxed max-w-lg">
+              Constructs deep semantic networks from vast document repositories, enabling the AI to synthesize complex relationships across hundreds of papers, avoiding the limitations of simple vector search.
+            </p>
+          </div>
+          <div class="mt-4 pt-4 border-t border-slate-100 flex items-center gap-2 text-xs font-semibold text-indigo-600">
+            <span>Explore literature synthesis</span>
+            <span class="material-symbols-outlined text-xs">auto_awesome</span>
+          </div>
+        </div>
+
+        <!-- Feature 2: PDF Parsing -->
+        <div onclick="openWorkspaceSlide('chat', 'upload')" class="bento-card glass-panel rounded-2xl p-6 flex flex-col justify-between bg-white border border-slate-200/80 cursor-pointer hover:border-purple-300 group">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-purple-50 border border-purple-100 flex items-center justify-center mb-4 text-purple-600 group-hover:scale-105 transition-transform">
+              <span class="material-symbols-outlined text-xl">picture_as_pdf</span>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2 flex items-center justify-between">
+              <span>Deep PDF Parsing</span>
+              <span class="material-symbols-outlined text-slate-400 group-hover:text-purple-600 group-hover:translate-x-1 transition-all text-base">upload_file</span>
+            </h3>
+            <p class="text-slate-600 text-xs leading-relaxed">
+              Extract text, tables, figures, and mathematical formulas from complex academic layouts with high fidelity.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-1.5 text-xs font-semibold text-purple-600">
+            <span>Click to upload paper</span>
+            <span class="material-symbols-outlined text-xs">add</span>
+          </div>
+        </div>
+
+        <!-- Feature 3: Citation Verification -->
+        <div onclick="submitHomeQuery('Verify empirical citations and evidence claims across literature.')" class="bento-card glass-panel rounded-2xl p-6 flex flex-col justify-between bg-white border border-slate-200/80 cursor-pointer hover:border-blue-300 group">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center mb-4 text-blue-600 group-hover:scale-105 transition-transform">
+              <span class="material-symbols-outlined text-xl">fact_check</span>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2 flex items-center justify-between">
+              <span>Citation Verification</span>
+              <span class="material-symbols-outlined text-slate-400 group-hover:text-blue-600 group-hover:translate-x-1 transition-all text-base">verified</span>
+            </h3>
+            <p class="text-slate-600 text-xs leading-relaxed">
+              Automatically trace claims back to their original source text to prevent hallucinations and ensure academic integrity.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-1.5 text-xs font-semibold text-blue-600">
+            <span>Verify empirical claims</span>
+            <span class="material-symbols-outlined text-xs">arrow_forward</span>
+          </div>
+        </div>
+
+        <!-- Feature 4: Multi-Agent Reasoning (2 cols) -->
+        <div onclick="openWorkspaceSlide('chat')" class="bento-card glass-panel rounded-2xl p-7 md:col-span-2 flex flex-col justify-between bg-white border border-slate-200/80 cursor-pointer hover:border-indigo-300 group">
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center mb-5 text-indigo-600 group-hover:scale-105 transition-transform">
+              <span class="material-symbols-outlined text-2xl">psychology</span>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900 mb-2 flex items-center justify-between">
+              <span>Multi-Agent Reasoning</span>
+              <span class="material-symbols-outlined text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-1 transition-all text-lg">arrow_forward</span>
+            </h3>
+            <p class="text-slate-600 text-sm leading-relaxed max-w-xl">
+              Deploy specialized AI agents for different tasks: one agent reviews methodology, another analyzes data results, while a third synthesizes the findings into a coherent report.
+            </p>
+          </div>
+          <div class="mt-4 pt-4 border-t border-slate-100 flex items-center gap-2 text-xs font-semibold text-indigo-600">
+            <span>Ask research questions</span>
+            <span class="material-symbols-outlined text-xs">smart_toy</span>
+          </div>
+        </div>
+
+        <!-- Feature 5: Gap Discovery -->
+        <div onclick="openWorkspaceSlide('gaps')" class="bento-card glass-panel rounded-2xl p-6 flex flex-col justify-between bg-white border border-slate-200/80 cursor-pointer hover:border-emerald-300 group">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center mb-4 text-emerald-600 group-hover:scale-105 transition-transform">
+              <span class="material-symbols-outlined text-xl">query_stats</span>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2 flex items-center justify-between">
+              <span>Research Gap Discovery</span>
+              <span class="material-symbols-outlined text-slate-400 group-hover:text-emerald-600 group-hover:translate-x-1 transition-all text-base">arrow_forward</span>
+            </h3>
+            <p class="text-slate-600 text-xs leading-relaxed">
+              Identify unaddressed questions and conflicting methodologies across literature to formulate novel research proposals.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
+            <span>Open Gap Analyzer</span>
+            <span class="material-symbols-outlined text-xs">troubleshoot</span>
+          </div>
+        </div>
+
+        <!-- Feature 6: Comparison Matrix -->
+        <div onclick="openWorkspaceSlide('compare')" class="bento-card glass-panel rounded-2xl p-6 flex flex-col justify-between bg-white border border-slate-200/80 cursor-pointer hover:border-amber-300 group">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center mb-4 text-amber-600 group-hover:scale-105 transition-transform">
+              <span class="material-symbols-outlined text-xl">compare_arrows</span>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2 flex items-center justify-between">
+              <span>Methodology Matrix</span>
+              <span class="material-symbols-outlined text-slate-400 group-hover:text-amber-600 group-hover:translate-x-1 transition-all text-base">table_chart</span>
+            </h3>
+            <p class="text-slate-600 text-xs leading-relaxed">
+              Compare 5-column matrices of Methodologies, Datasets, Evaluation Metrics, and Limitations with 100% claim-traceable inline citations.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-1.5 text-xs font-semibold text-amber-600">
+            <span>Open Compare Papers</span>
+            <span class="material-symbols-outlined text-xs">compare_arrows</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="w-full py-8 bg-slate-50 border-t border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-500">
+      <div class="font-bold text-slate-800 text-sm">ResearchMind AI</div>
+      <div class="flex gap-6">
+        <a href="#" class="hover:text-indigo-600 transition-colors">Privacy Policy</a>
+        <a href="#" class="hover:text-indigo-600 transition-colors">Terms of Service</a>
+        <a href="#" class="hover:text-indigo-600 transition-colors">Citation Guide</a>
+      </div>
+      <div>© 2026 ResearchMind AI. For academic use only.</div>
+    </div>
+  </footer>
+</div>
+
+
+<!-- ============================================================== -->
+<!-- SLIDE 2: Research Workspace (lreuse Slide)                    -->
+<!-- ============================================================== -->
+<div id="app-workspace-slide" class="flex-1 h-screen w-full overflow-hidden flex relative bg-surface">
+
+<!-- SideNavBar (Left-hand Tab Bar) -->
+<nav id="side-nav-bar" class="hidden md:flex flex-col fixed left-0 top-0 h-full w-[280px] bg-surface-container-low/90 backdrop-blur-xl border-r border-outline-variant/20 shadow-md p-gutter gap-4 z-40 transition-all duration-300 ease-in-out">
+<!-- Header with Minimize Button -->
+<div class="mb-4 flex items-center justify-between">
+  <div class="flex items-center gap-3 min-w-0">
+    <div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container flex-shrink-0">
+      <span class="material-symbols-outlined text-secondary">neurology</span>
+    </div>
+    <div class="min-w-0">
+      <h1 class="font-headline-lg-mobile text-headline-lg-mobile font-black text-secondary truncate">ResearchMind</h1>
+      <p class="font-label-sm text-label-sm text-on-surface-variant truncate">Academic AI</p>
+    </div>
+  </div>
+
+  <!-- Button to minimize the left-hand tab bar -->
+  <button id="minimize-sidebar-btn" type="button" title="Minimize sidebar" aria-label="Minimize sidebar" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-surface-container-high transition-colors cursor-pointer flex-shrink-0">
+    <span class="material-symbols-outlined text-xl">menu_open</span>
+  </button>
+</div>
+
+<!-- CTA -->
+<button id="new-project-btn" type="button" class="w-full bg-primary text-on-primary py-3 rounded-lg font-title-md text-title-md shadow-xs hover:opacity-90 transition-opacity flex items-center justify-center gap-2 mb-3 cursor-pointer">
+  <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">add</span>
+  <span>New Research Project</span>
+</button>
+
+<!-- Navigation Tabs -->
+<div class="flex-1 overflow-y-auto custom-scrollbar flex flex-col gap-2">
+    <!-- Overview / Home -->
+    <a id="nav-home-btn" class="flex items-center gap-3.5 text-on-surface-variant hover:bg-surface-container-high rounded-xl px-4 py-3 hover:bg-surface-container-highest/50 transition-all duration-200 hover:translate-x-1 cursor-pointer font-medium" href="#">
+        <span class="material-symbols-outlined">home</span>
+        <span class="font-title-md text-title-md">Overview / Home</span>
     </a>
 
     <!-- AI Assistant -->
-    <a class="flex items-center gap-4 bg-secondary-container text-on-secondary-container rounded-xl px-4 py-3 border-l-4 border-secondary hover:translate-x-1 transition-transform" href="#">
+    <a id="nav-chat-btn" class="flex items-center gap-3.5 bg-secondary-container text-on-secondary-container rounded-xl px-4 py-3 border-l-4 border-secondary hover:translate-x-1 transition-transform cursor-pointer font-medium" href="#">
         <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">smart_toy</span>
         <span class="font-title-md text-title-md">AI Assistant</span>
     </a>
 
     <!-- Gap Analysis -->
-    <a id="nav-gaps-btn" class="flex items-center gap-4 text-on-surface-variant hover:bg-surface-container-high rounded-xl px-4 py-3 hover:bg-surface-container-highest/50 transition-all duration-200 hover:translate-x-1" href="#">
+    <a id="nav-gaps-btn" class="flex items-center gap-3.5 text-on-surface-variant hover:bg-surface-container-high rounded-xl px-4 py-3 hover:bg-surface-container-highest/50 transition-all duration-200 hover:translate-x-1 cursor-pointer font-medium" href="#">
         <span class="material-symbols-outlined">troubleshoot</span>
         <span class="font-title-md text-title-md">Gap Analysis</span>
     </a>
 
+    <!-- Research Comparison -->
+    <a id="nav-compare-btn" class="flex items-center gap-3.5 text-on-surface-variant hover:bg-surface-container-high rounded-xl px-4 py-3 hover:bg-surface-container-highest/50 transition-all duration-200 hover:translate-x-1 cursor-pointer font-medium" href="#">
+        <span class="material-symbols-outlined">compare_arrows</span>
+        <span class="font-title-md text-title-md">Compare Papers</span>
+    </a>
 </div>
 
 </nav>
+
 <!-- Main Content Area -->
-<div class="flex-1 flex flex-col md:ml-[280px] h-full overflow-hidden bg-surface relative">
+<div id="workspace-main-area" class="flex-1 flex flex-col md:ml-[280px] h-full overflow-hidden bg-surface relative transition-all duration-300 ease-in-out">
 <!-- Mobile Top Bar (Fallback) -->
 <header class="md:hidden flex items-center justify-between p-4 bg-surface/80 backdrop-blur-md border-b border-outline-variant/30 sticky top-0 z-30">
 <div class="flex items-center gap-2">
@@ -521,25 +976,35 @@ code, kbd, pre, samp {
 <span class="material-symbols-outlined">menu</span>
 </button>
 </header>
-<div class="flex flex-1 min-h-0 min-w-0 overflow-hidden">
+
+<div id="workspace-panels-container" class="flex flex-1 min-h-0 min-w-0 overflow-hidden transition-all duration-300">
 <!-- Conversation History List (Left Column, visible on lg) -->
-
-<aside class="hidden lg:flex flex-col w-[300px] border-r border-outline-variant/20 bg-surface-bright flex-shrink-0">
-
+<aside id="chat-history-panel" class="hidden lg:flex flex-col w-[300px] border-r border-outline-variant/20 bg-surface-bright flex-shrink-0 transition-all duration-300">
     <!-- Sidebar Header -->
     <div class="p-4 border-b border-outline-variant/20 flex justify-between items-center">
-        <h2 class="font-title-md text-title-md text-on-surface">
+        <h2 class="font-title-md text-title-md text-on-surface truncate">
             Recent Chats
         </h2>
 
-        <button
-            id="new-chat-btn"
-            type="button"
-            title="New chat"
-            class="text-on-surface-variant hover:text-secondary p-1 rounded-full hover:bg-surface-container"
-        >
-            <span class="material-symbols-outlined">edit_square</span>
-        </button>
+        <div class="flex items-center gap-1 flex-shrink-0">
+            <button
+                id="new-chat-btn"
+                type="button"
+                title="New chat"
+                class="text-on-surface-variant hover:text-secondary p-1 rounded-full hover:bg-surface-container cursor-pointer"
+            >
+                <span class="material-symbols-outlined text-xl">edit_square</span>
+            </button>
+            <button
+                id="collapse-history-btn"
+                type="button"
+                title="Collapse history panel"
+                aria-label="Collapse history panel"
+                class="text-on-surface-variant hover:text-secondary p-1 rounded-full hover:bg-surface-container cursor-pointer"
+            >
+                <span class="material-symbols-outlined text-lg">view_sidebar</span>
+            </button>
+        </div>
     </div>
 
     <!-- Dynamic Chat History -->
@@ -549,26 +1014,57 @@ code, kbd, pre, samp {
     >
         <!-- Chat entries will be added here by JavaScript -->
     </div>
-
 </aside>
 
 <!-- Center: Chat Interface -->
-<main class="flex-1 min-h-0 min-w-0 flex flex-col relative max-w-container-max mx-auto w-full overflow-hidden">
-<!-- Research modes -->
-<div class="flex-shrink-0 flex items-center gap-3 px-4 md:px-8 pt-4 pb-2">
-  <button id="mode-chat-btn" type="button" aria-pressed="true"
-    class="rounded-lg px-4 py-2 bg-indigo-600 text-white font-semibold">
-    AI Assistant
-  </button>
-  <button id="mode-papers-btn" type="button" aria-pressed="false"
-    class="rounded-lg px-4 py-2 border border-slate-200 bg-white text-slate-700 font-semibold">
-    Find Papers
-  </button>
-  <button id="mode-gaps-btn" type="button" aria-pressed="false"
-    class="rounded-lg px-4 py-2 border border-slate-200 bg-white text-slate-700 font-semibold flex items-center gap-1.5">
-    <span class="material-symbols-outlined text-sm">troubleshoot</span>
-    <span>Gap Analyzer</span>
-  </button>
+<main id="chat-main-container" class="flex-1 min-h-0 min-w-0 flex flex-col relative w-full overflow-hidden transition-all duration-300">
+<!-- Research modes top toolbar -->
+<div class="flex-shrink-0 flex items-center justify-between px-4 md:px-8 pt-4 pb-2 border-b border-slate-100">
+  <div class="flex items-center gap-2">
+    <!-- Button to expand left sidebar when minimized -->
+    <button id="expand-sidebar-btn" type="button" title="Expand left sidebar" aria-label="Expand sidebar"
+      class="hidden rounded-lg px-3 py-2 border border-slate-200 bg-white text-slate-700 font-semibold items-center gap-1.5 hover:bg-slate-50 transition-colors shadow-xs cursor-pointer">
+      <span class="material-symbols-outlined text-lg">menu</span>
+      <span class="text-xs">Tabs</span>
+    </button>
+
+    <!-- Button to restore history when collapsed -->
+    <button id="restore-history-btn" type="button" title="Show Recent Chats" aria-label="Show Recent Chats"
+      class="hidden rounded-lg px-2.5 py-2 border border-slate-200 bg-white text-slate-700 font-semibold items-center gap-1.5 hover:bg-slate-50 transition-colors shadow-xs cursor-pointer">
+      <span class="material-symbols-outlined text-base">history</span>
+      <span class="text-xs">History</span>
+    </button>
+
+    <button id="mode-home-btn" type="button" aria-pressed="false" title="Return to Overview / Home"
+      class="rounded-lg px-3.5 py-2 border border-slate-200 bg-white text-slate-700 font-semibold flex items-center gap-1.5 hover:bg-slate-50 transition-colors cursor-pointer">
+      <span class="material-symbols-outlined text-sm">home</span>
+      <span>Home</span>
+    </button>
+
+    <button id="mode-chat-btn" type="button" aria-pressed="true"
+      class="rounded-lg px-3.5 py-2 bg-indigo-600 text-white font-semibold flex items-center gap-1.5 transition-colors cursor-pointer">
+      <span class="material-symbols-outlined text-sm">smart_toy</span>
+      <span>AI Assistant</span>
+    </button>
+
+    <button id="mode-papers-btn" type="button" aria-pressed="false"
+      class="rounded-lg px-3.5 py-2 border border-slate-200 bg-white text-slate-700 font-semibold flex items-center gap-1.5 hover:bg-slate-50 transition-colors cursor-pointer">
+      <span class="material-symbols-outlined text-sm">search</span>
+      <span>Find Papers</span>
+    </button>
+
+    <button id="mode-gaps-btn" type="button" aria-pressed="false"
+      class="rounded-lg px-3.5 py-2 border border-slate-200 bg-white text-slate-700 font-semibold flex items-center gap-1.5 hover:bg-slate-50 transition-colors cursor-pointer">
+      <span class="material-symbols-outlined text-sm">troubleshoot</span>
+      <span>Gap Analyzer</span>
+    </button>
+
+    <button id="mode-compare-btn" type="button" aria-pressed="false"
+      class="rounded-lg px-3.5 py-2 border border-slate-200 bg-white text-slate-700 font-semibold flex items-center gap-1.5 hover:bg-slate-50 transition-colors cursor-pointer">
+      <span class="material-symbols-outlined text-sm">compare_arrows</span>
+      <span>Compare Papers</span>
+    </button>
+  </div>
 </div>
 
 <!-- Search results are displayed here when Find Papers mode is active -->
@@ -656,6 +1152,86 @@ code, kbd, pre, samp {
   </div>
 </div>
 
+<!-- Research Comparison View -->
+<div id="comparison-view"
+  class="hidden flex-1 min-h-0 overflow-y-auto overscroll-y-contain custom-scrollbar p-4 md:p-8 pb-36"
+  aria-live="polite">
+  <div class="max-w-6xl mx-auto space-y-6">
+    <!-- Header Card -->
+    <div class="rounded-2xl border border-blue-100 bg-gradient-to-r from-blue-50/70 via-white to-indigo-50/70 p-6 shadow-sm">
+      <div class="flex items-center gap-3 mb-2">
+        <span class="material-symbols-outlined text-3xl text-indigo-600">compare_arrows</span>
+        <h2 class="text-2xl font-bold text-slate-900">Research Methodology &amp; Empirical Comparison Matrix</h2>
+      </div>
+      <p class="text-sm text-slate-600 mb-5">
+        Conduct structured cross-paper comparative evaluations. Compares <span class="font-semibold text-slate-800">Methodologies, Datasets, Evaluation Metrics, and Author Limitations</span> with 100% claim-traceable inline citations.
+      </p>
+
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input id="compare-topic-input" type="text"
+            placeholder="Enter comparison prompt (e.g., Compare the methodologies used in these five papers.)"
+            class="flex-1 rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 shadow-sm" />
+          <button id="run-comparison-btn" type="button"
+            class="px-6 py-3 bg-indigo-600 text-white text-sm font-semibold rounded-xl hover:bg-indigo-700 transition shadow-sm flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined text-base">table_chart</span>
+            <span>Compare Papers</span>
+          </button>
+        </div>
+
+        <!-- Quick Comparison Presets -->
+        <div class="flex flex-wrap items-center gap-2 pt-0.5">
+          <span class="text-xs font-semibold text-slate-500 flex items-center gap-1">
+            <span class="material-symbols-outlined text-xs text-amber-500">lightbulb</span> Quick Prompts:
+          </span>
+          <button type="button" class="compare-preset-chip text-xs px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-700 transition shadow-xs" data-prompt="Compare the methodologies used in these five papers.">
+            Methodologies (5 Papers)
+          </button>
+          <button type="button" class="compare-preset-chip text-xs px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-purple-50 hover:border-purple-300 hover:text-purple-700 transition shadow-xs" data-prompt="Compare benchmark datasets and quantitative evaluation metrics across papers.">
+            Datasets &amp; Metrics
+          </button>
+          <button type="button" class="compare-preset-chip text-xs px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-700 transition shadow-xs" data-prompt="Compare author limitations, computational trade-offs, and failure cases.">
+            Limitations &amp; Bottlenecks
+          </button>
+          <button type="button" class="compare-preset-chip text-xs px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 transition shadow-xs" data-prompt="Compare deep learning architectures and attention mechanisms.">
+            Attention &amp; Deep Learning
+          </button>
+        </div>
+
+        <!-- Available Papers Checklist -->
+        <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-sm">checklist</span>
+              <span>Select Library Papers to Compare (Leave unselected to auto-select best matches)</span>
+            </span>
+            <div class="flex items-center gap-2 text-xs">
+              <button id="compare-select-all-btn" type="button" class="text-indigo-600 hover:underline">Select All</button>
+              <span class="text-slate-300">|</span>
+              <button id="compare-clear-all-btn" type="button" class="text-slate-500 hover:underline">Clear</button>
+            </div>
+          </div>
+          <div id="compare-available-papers" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 max-h-48 overflow-y-auto custom-scrollbar p-1">
+            <span class="text-xs text-slate-400 italic">Loading extracted library papers...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comparison Loading State -->
+    <div id="compare-loading-state" class="hidden rounded-2xl border border-indigo-100 bg-white p-12 text-center shadow-sm">
+      <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-indigo-50 text-indigo-600 mb-4 animate-spin">
+        <span class="material-symbols-outlined">sync</span>
+      </div>
+      <h3 class="text-base font-bold text-slate-800">Generating Cross-Paper Comparison Matrix...</h3>
+      <p class="text-xs text-slate-500 mt-1">Synthesizing architectures, benchmark datasets, quantitative metrics, and limitation claims with inline citations.</p>
+    </div>
+
+    <!-- Comparison Results Container -->
+    <div id="compare-results-container" class="space-y-6"></div>
+  </div>
+</div>
+
 <!-- Chat Canvas -->
 
 <div
@@ -664,26 +1240,41 @@ code, kbd, pre, samp {
     aria-live="polite"
 >
   <div id="chat-empty-state"
-       class="flex flex-1 flex-col items-center justify-center text-center px-4 py-16">
-    <div class="w-16 h-16 rounded-2xl bg-secondary-container flex items-center justify-center mb-5">
+       class="flex flex-1 flex-col items-center justify-center text-center px-4 py-12">
+    <div class="w-16 h-16 rounded-2xl bg-secondary-container flex items-center justify-center mb-4">
       <span class="material-symbols-outlined text-4xl text-secondary">
         auto_awesome
       </span>
     </div>
 
-    <h2 class="text-2xl font-semibold text-on-surface mb-3">
+    <h2 class="text-2xl font-semibold text-on-surface mb-2">
       What are you researching today?
     </h2>
 
-    <p class="max-w-lg text-on-surface-variant">
-      Ask a question about your research papers, explore findings,
-      or summarize evidence from your documents.
+    <p class="max-w-lg text-on-surface-variant text-sm mb-6">
+      Ask questions across your research papers, extract methodologies, analyze literature gaps, or generate comparative matrices.
     </p>
+
+    <!-- Suggested prompt chips -->
+    <div class="flex flex-wrap items-center justify-center gap-2 max-w-2xl">
+      <button type="button" class="chat-suggestion-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-indigo-200 bg-indigo-50/60 text-indigo-700 hover:bg-indigo-100 transition shadow-sm" data-prompt="Compare the methodologies used in these five papers.">
+        <span class="material-symbols-outlined text-xs">compare_arrows</span>
+        <span>Compare the methodologies used in these five papers</span>
+      </button>
+      <button type="button" class="chat-suggestion-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-purple-200 bg-purple-50/60 text-purple-700 hover:bg-purple-100 transition shadow-sm" data-prompt="What are the key trade-offs between ANN-SNN hybrid models and pure SNNs?">
+        <span class="material-symbols-outlined text-xs">tune</span>
+        <span>Trade-offs between ANN-SNN and pure SNN</span>
+      </button>
+      <button type="button" class="chat-suggestion-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-blue-200 bg-blue-50/60 text-blue-700 hover:bg-blue-100 transition shadow-sm" data-prompt="Compare datasets and accuracy metrics across diabetic retinopathy papers.">
+        <span class="material-symbols-outlined text-xs">table_chart</span>
+        <span>Compare datasets and accuracy metrics</span>
+      </button>
+    </div>
   </div>
 </div>
 
 <!-- Input Area (Fixed Bottom) -->
-<div class="relative flex-shrink-0 w-full bg-surface pt-3 pb-4 px-4 md:px-8">
+<div id="chat-bottom-input-bar" class="relative flex-shrink-0 w-full bg-surface pt-3 pb-4 px-4 md:px-8">
 <div class="max-w-3xl mx-auto flex flex-col gap-3">
 
 <!-- Quick Actions removed; keep the input area below -->
@@ -715,6 +1306,7 @@ code, kbd, pre, samp {
 </main>
 </div>
 </div>
+</div><!-- closes #app-workspace-slide -->
 <div id="researchExtractionModal" hidden>
     <section
         id="researchExtractionDialog"
@@ -750,17 +1342,37 @@ code, kbd, pre, samp {
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+    const homepageSlide = document.getElementById('homepage-slide');
+    const appWorkspaceSlide = document.getElementById('app-workspace-slide');
+    const sideNavBar = document.getElementById('side-nav-bar');
+    const workspaceMainArea = document.getElementById('workspace-main-area');
+    const workspacePanelsContainer = document.getElementById('workspace-panels-container');
+    const chatHistoryPanel = document.getElementById('chat-history-panel');
+    const chatMainContainer = document.getElementById('chat-main-container');
+    const minimizeSidebarBtn = document.getElementById('minimize-sidebar-btn');
+    const expandSidebarBtn = document.getElementById('expand-sidebar-btn');
+    const collapseHistoryBtn = document.getElementById('collapse-history-btn');
+    const restoreHistoryBtn = document.getElementById('restore-history-btn');
+
     const canvas = document.getElementById('chat-canvas');
     const textarea = document.getElementById('research-input');
     const sendButton = document.querySelector('.ai-action-btn');
     const recentChatsList = document.getElementById('recent-chats-list');
     const newChatButton = document.getElementById('new-chat-btn');
+    const newProjectButton = document.getElementById('new-project-btn');
     const paperResults = document.getElementById('paper-search-results');
+    const homeModeButton = document.getElementById('mode-home-btn');
     const chatModeButton = document.getElementById('mode-chat-btn');
     const papersModeButton = document.getElementById('mode-papers-btn');
     const gapsModeButton = document.getElementById('mode-gaps-btn');
+    const compareModeButton = document.getElementById('mode-compare-btn');
+    const navHomeButton = document.getElementById('nav-home-btn');
+    const navChatButton = document.getElementById('nav-chat-btn');
     const navGapsButton = document.getElementById('nav-gaps-btn');
+    const navCompareButton = document.getElementById('nav-compare-btn');
+    const chatBottomInputBar = document.getElementById('chat-bottom-input-bar');
     const gapView = document.getElementById('gap-analysis-view');
+    const compareView = document.getElementById('comparison-view');
 
     if (!canvas || !textarea || !sendButton || !recentChatsList ||
         !paperResults || !chatModeButton || !papersModeButton) {
@@ -779,38 +1391,158 @@ document.addEventListener('DOMContentLoaded', () => {
     let isSearchingPapers = false;
     let currentMode = 'chat';
 
-    // ---------- Mode switching ----------
+    // ---------- Slide Transitions (Home Page vs App Workspace) ----------
+
+    function openHomepageSlide() {
+        if (homepageSlide) {
+            homepageSlide.classList.remove('slide-hidden');
+        }
+        startHomeTypingAnimation();
+        setTimeout(() => {
+            const homeInput = document.getElementById('home-search-input');
+            if (homeInput) homeInput.focus();
+        }, 150);
+    }
+    window.openHomepageSlide = openHomepageSlide;
+
+    function openWorkspaceSlide(mode = 'chat', action = null) {
+        if (homepageSlide) {
+            homepageSlide.classList.add('slide-hidden');
+        }
+        setMode(mode);
+        if (action === 'upload') {
+            setTimeout(() => {
+                const pdfInput = document.getElementById('pdf-upload-input');
+                if (pdfInput) pdfInput.click();
+            }, 250);
+        }
+    }
+    window.openWorkspaceSlide = openWorkspaceSlide;
+
+    // ---------- Left-hand Tab Bar Minimize / Expand & History Shift ----------
+
+    function minimizeLeftSidebar() {
+        if (sideNavBar) sideNavBar.classList.add('sidebar-collapsed');
+        if (workspaceMainArea) workspaceMainArea.classList.add('sidebar-collapsed');
+        if (workspacePanelsContainer) workspacePanelsContainer.classList.add('history-right');
+        if (expandSidebarBtn) {
+            expandSidebarBtn.classList.remove('hidden');
+            expandSidebarBtn.classList.add('flex');
+        }
+        try {
+            localStorage.setItem('researchmind-sidebar-minimized', '1');
+        } catch (e) {}
+    }
+
+    function expandLeftSidebar() {
+        if (sideNavBar) sideNavBar.classList.remove('sidebar-collapsed');
+        if (workspaceMainArea) workspaceMainArea.classList.remove('sidebar-collapsed');
+        if (workspacePanelsContainer) workspacePanelsContainer.classList.remove('history-right');
+        if (expandSidebarBtn) {
+            expandSidebarBtn.classList.add('hidden');
+            expandSidebarBtn.classList.remove('flex');
+        }
+        try {
+            localStorage.removeItem('researchmind-sidebar-minimized');
+        } catch (e) {}
+    }
+
+    if (minimizeSidebarBtn) {
+        minimizeSidebarBtn.addEventListener('click', minimizeLeftSidebar);
+    }
+    if (expandSidebarBtn) {
+        expandSidebarBtn.addEventListener('click', expandLeftSidebar);
+    }
+
+    // Collapse / Restore Chat History panel
+    if (collapseHistoryBtn) {
+        collapseHistoryBtn.addEventListener('click', () => {
+            if (chatHistoryPanel) chatHistoryPanel.classList.add('history-collapsed');
+            if (restoreHistoryBtn) {
+                restoreHistoryBtn.classList.remove('hidden');
+                restoreHistoryBtn.classList.add('flex');
+            }
+        });
+    }
+
+    if (restoreHistoryBtn) {
+        restoreHistoryBtn.addEventListener('click', () => {
+            if (chatHistoryPanel) chatHistoryPanel.classList.remove('history-collapsed');
+            if (restoreHistoryBtn) {
+                restoreHistoryBtn.classList.add('hidden');
+                restoreHistoryBtn.classList.remove('flex');
+            }
+        });
+    }
+
+    // ---------- Mode switching (inside Workspace) ----------
 
     function setMode(mode) {
-        if (mode !== 'papers' && mode !== 'gaps') {
+        if (mode === 'home') {
+            openHomepageSlide();
+            return;
+        }
+
+        if (mode !== 'papers' && mode !== 'gaps' && mode !== 'compare') {
             currentMode = 'chat';
         } else {
             currentMode = mode;
         }
 
+        // Ensure homepage slide is hidden when in an app mode
+        if (homepageSlide && !homepageSlide.classList.contains('slide-hidden')) {
+            homepageSlide.classList.add('slide-hidden');
+        }
+
         const isChat = currentMode === 'chat';
         const isPapers = currentMode === 'papers';
         const isGaps = currentMode === 'gaps';
+        const isCompare = currentMode === 'compare';
 
         canvas.classList.toggle('hidden', !isChat);
         paperResults.classList.toggle('hidden', !isPapers);
         if (gapView) gapView.classList.toggle('hidden', !isGaps);
+        if (compareView) compareView.classList.toggle('hidden', !isCompare);
+        if (chatBottomInputBar) chatBottomInputBar.classList.remove('hidden');
 
         chatModeButton.className = isChat
-            ? 'rounded-lg px-4 py-2 bg-indigo-600 text-white font-semibold'
-            : 'rounded-lg px-4 py-2 border border-slate-200 bg-white text-slate-700 font-semibold';
+            ? 'rounded-lg px-3.5 py-2 bg-indigo-600 text-white font-semibold flex items-center gap-1.5 transition-colors cursor-pointer'
+            : 'rounded-lg px-3.5 py-2 border border-slate-200 bg-white text-slate-700 font-semibold flex items-center gap-1.5 hover:bg-slate-50 transition-colors cursor-pointer';
         papersModeButton.className = isPapers
-            ? 'rounded-lg px-4 py-2 bg-indigo-600 text-white font-semibold'
-            : 'rounded-lg px-4 py-2 border border-slate-200 bg-white text-slate-700 font-semibold';
+            ? 'rounded-lg px-3.5 py-2 bg-indigo-600 text-white font-semibold flex items-center gap-1.5 transition-colors cursor-pointer'
+            : 'rounded-lg px-3.5 py-2 border border-slate-200 bg-white text-slate-700 font-semibold flex items-center gap-1.5 hover:bg-slate-50 transition-colors cursor-pointer';
         if (gapsModeButton) {
             gapsModeButton.className = isGaps
-                ? 'rounded-lg px-4 py-2 bg-indigo-600 text-white font-semibold flex items-center gap-1.5'
-                : 'rounded-lg px-4 py-2 border border-slate-200 bg-white text-slate-700 font-semibold flex items-center gap-1.5';
+                ? 'rounded-lg px-3.5 py-2 bg-indigo-600 text-white font-semibold flex items-center gap-1.5 transition-colors cursor-pointer'
+                : 'rounded-lg px-3.5 py-2 border border-slate-200 bg-white text-slate-700 font-semibold flex items-center gap-1.5 hover:bg-slate-50 transition-colors cursor-pointer';
+            gapsModeButton.setAttribute('aria-pressed', String(isGaps));
+        }
+        if (compareModeButton) {
+            compareModeButton.className = isCompare
+                ? 'rounded-lg px-3.5 py-2 bg-indigo-600 text-white font-semibold flex items-center gap-1.5 transition-colors cursor-pointer'
+                : 'rounded-lg px-3.5 py-2 border border-slate-200 bg-white text-slate-700 font-semibold flex items-center gap-1.5 hover:bg-slate-50 transition-colors cursor-pointer';
+            compareModeButton.setAttribute('aria-pressed', String(isCompare));
+        }
+
+        // Sidebar active link highlighting
+        if (navChatButton) {
+            navChatButton.className = isChat
+                ? 'flex items-center gap-3.5 bg-secondary-container text-on-secondary-container rounded-xl px-4 py-3 border-l-4 border-secondary transition-all duration-200 font-medium cursor-pointer'
+                : 'flex items-center gap-3.5 text-on-surface-variant hover:bg-surface-container-high rounded-xl px-4 py-3 hover:bg-surface-container-highest/50 transition-all duration-200 hover:translate-x-1 font-medium cursor-pointer';
+        }
+        if (navGapsButton) {
+            navGapsButton.className = isGaps
+                ? 'flex items-center gap-3.5 bg-secondary-container text-on-secondary-container rounded-xl px-4 py-3 border-l-4 border-secondary transition-all duration-200 font-medium cursor-pointer'
+                : 'flex items-center gap-3.5 text-on-surface-variant hover:bg-surface-container-high rounded-xl px-4 py-3 hover:bg-surface-container-highest/50 transition-all duration-200 hover:translate-x-1 font-medium cursor-pointer';
+        }
+        if (navCompareButton) {
+            navCompareButton.className = isCompare
+                ? 'flex items-center gap-3.5 bg-secondary-container text-on-secondary-container rounded-xl px-4 py-3 border-l-4 border-secondary transition-all duration-200 font-medium cursor-pointer'
+                : 'flex items-center gap-3.5 text-on-surface-variant hover:bg-surface-container-high rounded-xl px-4 py-3 hover:bg-surface-container-highest/50 transition-all duration-200 hover:translate-x-1 font-medium cursor-pointer';
         }
 
         chatModeButton.setAttribute('aria-pressed', String(isChat));
         papersModeButton.setAttribute('aria-pressed', String(isPapers));
-        if (gapsModeButton) gapsModeButton.setAttribute('aria-pressed', String(isGaps));
 
         if (isChat) {
             textarea.placeholder = 'Ask ResearchMind or upload a paper...';
@@ -818,24 +1550,122 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (isPapers) {
             textarea.placeholder = 'Search papers, e.g. graph neural networks for diabetic retinopathy';
             sendButton.querySelector('.material-symbols-outlined').textContent = 'search';
-        } else {
+        } else if (isGaps) {
             textarea.placeholder = 'Enter research topic for gap analysis...';
             sendButton.querySelector('.material-symbols-outlined').textContent = 'auto_awesome';
             if (typeof loadUploadedPapersList === 'function') {
                 loadUploadedPapersList();
             }
+        } else {
+            textarea.placeholder = 'Enter comparison query, e.g. Compare the methodologies used in these five papers...';
+            sendButton.querySelector('.material-symbols-outlined').textContent = 'compare_arrows';
+            if (typeof loadComparisonAvailablePapers === 'function') {
+                loadComparisonAvailablePapers();
+            }
         }
     }
 
+    if (homeModeButton) homeModeButton.addEventListener('click', openHomepageSlide);
     chatModeButton.addEventListener('click', () => setMode('chat'));
     papersModeButton.addEventListener('click', () => setMode('papers'));
     if (gapsModeButton) gapsModeButton.addEventListener('click', () => setMode('gaps'));
+    if (compareModeButton) compareModeButton.addEventListener('click', () => setMode('compare'));
+
+    if (navHomeButton) {
+        navHomeButton.addEventListener('click', (e) => {
+            e.preventDefault();
+            openHomepageSlide();
+        });
+    }
+    if (navChatButton) {
+        navChatButton.addEventListener('click', (e) => {
+            e.preventDefault();
+            openWorkspaceSlide('chat');
+        });
+    }
     if (navGapsButton) {
         navGapsButton.addEventListener('click', (e) => {
             e.preventDefault();
-            setMode('gaps');
+            openWorkspaceSlide('gaps');
         });
     }
+    if (navCompareButton) {
+        navCompareButton.addEventListener('click', (e) => {
+            e.preventDefault();
+            openWorkspaceSlide('compare');
+        });
+    }
+    if (newProjectButton) {
+        newProjectButton.addEventListener('click', () => {
+            if (isSending) return;
+            activeChatId = null;
+            textarea.value = '';
+            showEmptyState();
+            renderChatList();
+            openHomepageSlide();
+        });
+    }
+
+    // ---------- Homepage Typing Animation & Interaction ----------
+
+    let homeTypingStarted = false;
+    function startHomeTypingAnimation() {
+        const textElement = document.getElementById("home-typing-text");
+        const brandElement = document.getElementById("home-typing-brand");
+        if (!textElement || !brandElement) return;
+
+        if (homeTypingStarted && textElement.textContent.length > 0) return;
+        homeTypingStarted = true;
+
+        const text = "Automate Your Literature Review with ";
+        const brand = "ResearchMind";
+        textElement.textContent = "";
+        brandElement.textContent = "";
+
+        let i = 0;
+        let j = 0;
+
+        function typeMainText() {
+            if (i < text.length) {
+                textElement.textContent += text.charAt(i);
+                i++;
+                setTimeout(typeMainText, 30);
+            } else {
+                typeBrandText();
+            }
+        }
+
+        function typeBrandText() {
+            if (j < brand.length) {
+                brandElement.textContent += brand.charAt(j);
+                j++;
+                setTimeout(typeBrandText, 40);
+            }
+        }
+
+        typeMainText();
+    }
+
+    function submitHomeQuery(customText) {
+        const input = document.getElementById('home-search-input');
+        const query = (typeof customText === 'string' && customText.trim())
+            ? customText.trim()
+            : (input ? input.value.trim() : '');
+
+        if (!query) return;
+
+        if (input) input.value = '';
+
+        // Transition from Homepage slide to Workspace slide
+        openWorkspaceSlide('chat');
+
+        textarea.value = query;
+        resizeTextarea();
+
+        // Run backend assistant pipeline
+        askResearchMind(query);
+    }
+    window.submitHomeQuery = submitHomeQuery;
 
     // ---------- Save and load chat history ----------
 
@@ -854,19 +1684,256 @@ document.addEventListener('DOMContentLoaded', () => {
         return conversations.find(chat => chat.id === activeChatId);
     }
 
-    // ---------- Markdown rendering ----------
+    // ---------- Inline Citations, Table Exports & Markdown rendering ----------
 
-    function renderMarkdown(element, text) {
+    function convertTableToMarkdown(tableEl) {
+        if (!tableEl) return '';
+        const ths = Array.from(tableEl.querySelectorAll('thead th'));
+        const headers = ths.map(th => th.textContent.trim().replace(/\s+/g, ' '));
+        const trs = Array.from(tableEl.querySelectorAll('tbody tr'));
+        const rows = trs.map(tr => 
+            Array.from(tr.querySelectorAll('td')).map(td => td.textContent.trim().replace(/[\n\r]+/g, ' ').replace(/\s+/g, ' '))
+        );
+        if (!headers.length && rows.length) return '';
+        const headerLine = '| ' + headers.join(' | ') + ' |';
+        const separatorLine = '| ' + headers.map(() => ':---').join(' | ') + ' |';
+        const rowLines = rows.map(r => '| ' + r.join(' | ') + ' |');
+        return [headerLine, separatorLine, ...rowLines].join('\n');
+    }
+
+    function convertTableToLatex(tableEl, caption = 'Comparative Evaluation of Research Methodologies') {
+        if (!tableEl) return '';
+        const ths = Array.from(tableEl.querySelectorAll('thead th'));
+        const headers = ths.map(th => th.textContent.trim().replace(/\s+/g, ' '));
+        const trs = Array.from(tableEl.querySelectorAll('tbody tr'));
+        const rows = trs.map(tr => 
+            Array.from(tr.querySelectorAll('td')).map(td => td.textContent.trim().replace(/[\n\r]+/g, ' ').replace(/\s+/g, ' '))
+        );
+        if (!headers.length) return '';
+
+        const escapeLatex = (str) => {
+            return str
+                .replace(/\\/g, '\\textbackslash{}')
+                .replace(/([&%$#_{}])/g, '\\$1')
+                .replace(/~/g, '\\textasciitilde{}')
+                .replace(/\^/g, '\\textasciicircum{}');
+        };
+
+        const numCols = headers.length;
+        const colSpec = numCols === 5
+            ? 'p{0.18\\textwidth} p{0.22\\textwidth} p{0.18\\textwidth} p{0.22\\textwidth} p{0.20\\textwidth}'
+            : headers.map(() => 'l').join(' ');
+
+        const latexHeader = headers.map(h => `\\textbf{${escapeLatex(h)}}`).join(' & ') + ' \\\\';
+        const latexRows = rows.map(r => r.map(c => escapeLatex(c)).join(' & ') + ' \\\\');
+
+        return [
+            '\\begin{table*}[t]',
+            '\\centering',
+            '\\small',
+            `\\caption{${escapeLatex(caption)}}`,
+            '\\label{tab:research_comparison}',
+            `\\begin{tabular}{${colSpec}}`,
+            '\\hline',
+            latexHeader,
+            '\\hline',
+            ...latexRows,
+            '\\hline',
+            '\\end{tabular}',
+            '\\end{table*}'
+        ].join('\n');
+    }
+
+    function convertTableToCsv(tableEl) {
+        if (!tableEl) return '';
+        const ths = Array.from(tableEl.querySelectorAll('thead th'));
+        const headers = ths.map(th => th.textContent.trim().replace(/\s+/g, ' '));
+        const trs = Array.from(tableEl.querySelectorAll('tbody tr'));
+        const rows = trs.map(tr => 
+            Array.from(tr.querySelectorAll('td')).map(td => td.textContent.trim().replace(/[\n\r]+/g, ' ').replace(/\s+/g, ' '))
+        );
+        const escapeCsv = (val) => `"${val.replace(/"/g, '""')}"`;
+        const lines = [
+            headers.map(escapeCsv).join(','),
+            ...rows.map(r => r.map(escapeCsv).join(','))
+        ];
+        return '\uFEFF' + lines.join('\r\n');
+    }
+
+    function downloadFile(content, fileName, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    function copyTextToClipboard(text, button, label = '') {
+        if (!text) return;
+        navigator.clipboard.writeText(text).then(() => {
+            flashButtonFeedback(button, `Copied ${label}!`.trim());
+        }).catch(err => {
+            console.error('Clipboard error:', err);
+        });
+    }
+
+    function flashButtonFeedback(button, message) {
+        if (!button) return;
+        const originalHtml = button.innerHTML;
+        button.innerHTML = `<span class="material-symbols-outlined text-xs text-emerald-600">check</span><span class="text-emerald-600 font-bold">${message}</span>`;
+        button.classList.add('bg-emerald-50', 'border-emerald-200');
+        setTimeout(() => {
+            button.innerHTML = originalHtml;
+            button.classList.remove('bg-emerald-50', 'border-emerald-200');
+        }, 2200);
+    }
+
+    function attachTableExportToolbars(container) {
+        if (!container) return;
+        const tables = container.querySelectorAll('table');
+        tables.forEach(tableEl => {
+            if (tableEl.previousElementSibling && tableEl.previousElementSibling.classList.contains('table-export-toolbar')) {
+                return;
+            }
+
+            const toolbar = document.createElement('div');
+            toolbar.className = 'table-export-toolbar flex items-center justify-end gap-1.5 my-2 text-xs select-none';
+            toolbar.innerHTML = `
+                <span class="text-[11px] font-medium text-slate-400 mr-1 flex items-center gap-0.5">
+                    <span class="material-symbols-outlined text-[13px]">ios_share</span> Export Table:
+                </span>
+                <button type="button" class="copy-md-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium transition shadow-xs" title="Copy table as Markdown">
+                    <span class="material-symbols-outlined text-[13px]">content_copy</span><span>Markdown</span>
+                </button>
+                <button type="button" class="copy-latex-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium transition shadow-xs" title="Copy table as LaTeX tabular code">
+                    <span class="material-symbols-outlined text-[13px]">code</span><span>LaTeX</span>
+                </button>
+                <button type="button" class="download-csv-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-medium transition shadow-xs" title="Download table as CSV">
+                    <span class="material-symbols-outlined text-[13px]">download</span><span>CSV</span>
+                </button>
+            `;
+
+            const mdBtn = toolbar.querySelector('.copy-md-btn');
+            const latexBtn = toolbar.querySelector('.copy-latex-btn');
+            const csvBtn = toolbar.querySelector('.download-csv-btn');
+
+            mdBtn.addEventListener('click', () => {
+                const md = convertTableToMarkdown(tableEl);
+                copyTextToClipboard(md, mdBtn, 'Markdown');
+            });
+
+            latexBtn.addEventListener('click', () => {
+                const latex = convertTableToLatex(tableEl);
+                copyTextToClipboard(latex, latexBtn, 'LaTeX');
+            });
+
+            csvBtn.addEventListener('click', () => {
+                const csv = convertTableToCsv(tableEl);
+                downloadFile(csv, 'research_table.csv', 'text/csv;charset=utf-8;');
+                flashButtonFeedback(csvBtn, 'Downloaded!');
+            });
+
+            tableEl.parentNode.insertBefore(toolbar, tableEl);
+        });
+    }
+
+    function formatInlineCitations(html, type = 'chat') {
+        if (!html || typeof html !== 'string') return '';
+        const toggleFn = type === 'gap' ? 'toggleGapCitation' : 'toggleCitation';
+        const dataAttr = type === 'gap' ? 'data-gap-citation' : 'data-citation';
+
+        // Match either HTML tags (<[^>]+>) or bracketed citations ([1], [1, 2], [1-3], [1][2])
+        // If an HTML tag is matched, return it untouched.
+        // If citation numbers are matched, format each number as an interactive clickable <sup> badge with context event.
+        return html.replace(/(<[^>]+>)|\[(\d+(?:\s*,\s*\d+)*)\]/g, (match, tag, nums) => {
+            if (tag) return tag;
+            if (!nums) return match;
+            const parts = nums.split(',').map(n => n.trim()).filter(Boolean);
+            return parts.map(n =>
+                `<sup class="citation-sup" ${dataAttr}="${n}" onclick="window.${toggleFn}('${n}', event)" title="View Source [${n}]">[${n}]</sup>`
+            ).join('');
+        });
+    }
+
+    function renderMarkdown(element, text, citationType = 'chat') {
         if (
             typeof marked !== 'undefined' &&
             typeof DOMPurify !== 'undefined'
         ) {
-            element.innerHTML = DOMPurify.sanitize(
+            let html = DOMPurify.sanitize(
                 marked.parse(text || '')
             );
+            html = formatInlineCitations(html, citationType);
+            element.innerHTML = html;
             element.classList.add('markdown-body');
+            attachTableExportToolbars(element);
         } else {
-            element.textContent = text || '';
+            let escaped = typeof DOMPurify !== 'undefined' ? DOMPurify.sanitize(text || '') : (text || '');
+            element.innerHTML = formatInlineCitations(escaped, citationType);
+            attachTableExportToolbars(element);
+        }
+    }
+
+    function renderAssistantMetadata(answerBubble, data) {
+        if (!data || !answerBubble) return;
+
+        if (data.plan && Array.isArray(data.plan) && data.plan.length > 0) {
+            const planDiv = document.createElement('div');
+            planDiv.className = 'mt-3 pt-2 border-t border-slate-100 text-xs text-slate-600';
+            const planTitle = document.createElement('div');
+            planTitle.className = 'font-semibold text-slate-700 mb-1 flex items-center gap-1';
+            planTitle.innerHTML = '<span class="material-symbols-outlined text-xs">assignment</span> Research Plan:';
+            const planOl = document.createElement('ol');
+            planOl.className = 'list-decimal list-inside space-y-0.5 text-slate-600';
+            data.plan.forEach(step => {
+                const li = document.createElement('li');
+                li.textContent = step;
+                planOl.appendChild(li);
+            });
+            planDiv.append(planTitle, planOl);
+            answerBubble.appendChild(planDiv);
+        }
+
+        if (data.sources && Array.isArray(data.sources) && data.sources.length > 0) {
+            const sourcesDetails = document.createElement('details');
+            sourcesDetails.className = 'mt-3 pt-2 border-t border-slate-100 text-xs text-slate-600';
+            const summary = document.createElement('summary');
+            summary.className = 'cursor-pointer font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1';
+            summary.innerHTML = `<span class="material-symbols-outlined text-xs">library_books</span> Retrieved Evidence Sources (${data.sources.length})`;
+            const sourcesList = document.createElement('div');
+            sourcesList.className = 'mt-2 space-y-2';
+            data.sources.forEach((src, sIdx) => {
+                const rankNum = src.rank || (sIdx + 1);
+                const card = document.createElement('div');
+                card.id = `cit-${rankNum}`;
+                card.className = 'p-2.5 bg-slate-50 rounded-lg border border-slate-200 transition-all duration-300';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between font-semibold text-slate-800">
+                        <span class="inline-flex items-center gap-1.5">
+                            <span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 font-mono text-[11px] font-bold">[${rankNum}]</span>
+                            <span>${DOMPurify.sanitize(src.title || 'Untitled')}</span>
+                            ${src.section ? `<em class="text-slate-500 font-normal">(${DOMPurify.sanitize(src.section)})</em>` : ''}
+                        </span>
+                    </div>
+                    <p class="mt-1 text-slate-600 line-clamp-3">${DOMPurify.sanitize(src.text || '')}</p>
+                `;
+                sourcesList.appendChild(card);
+            });
+            sourcesDetails.append(summary, sourcesList);
+            answerBubble.appendChild(sourcesDetails);
+        }
+
+        if (data.verification && typeof data.verification === 'object') {
+            const ver = data.verification;
+            const score = typeof ver.support_score === 'number' ? (ver.support_score * 100).toFixed(0) : '0';
+            const badge = document.createElement('div');
+            badge.className = `mt-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium ${ver.verified ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}`;
+            badge.innerHTML = `<span class="material-symbols-outlined text-xs">${ver.verified ? 'verified' : 'help'}</span> Evidence Support: ${score}% ${ver.message ? `— ${DOMPurify.sanitize(ver.message)}` : ''}`;
+            answerBubble.appendChild(badge);
         }
     }
 
@@ -905,7 +1972,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function addUserMessage(text) {
         const row = document.createElement('div');
-        row.className = 'flex w-full justify-end';
+        row.className = 'flex w-full justify-end chat-message-row';
 
         const bubble = document.createElement('div');
         bubble.className =
@@ -921,7 +1988,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function addAssistantMessage(text) {
         const row = document.createElement('div');
-        row.className = 'flex w-full justify-start gap-3';
+        row.className = 'flex w-full justify-start gap-3 chat-message-row';
 
         const avatar = document.createElement('div');
         avatar.className =
@@ -1078,7 +2145,8 @@ function renderChatList() {
             if (message.role === 'user') {
                 addUserMessage(message.content);
             } else {
-                addAssistantMessage(message.content);
+                const bubble = addAssistantMessage(message.content);
+                renderAssistantMetadata(bubble, message);
             }
         });
 
@@ -1759,6 +2827,26 @@ function renderPaperResults(papers, query = '') {
             card.append(paperTitle, meta, abstract);
         }
 
+        const compareBtn = document.createElement('button');
+        compareBtn.type = 'button';
+        compareBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-700 text-sm font-semibold transition';
+        compareBtn.innerHTML = '<span class="material-symbols-outlined text-sm">compare_arrows</span><span>Compare</span>';
+        compareBtn.title = 'Add this paper to comparison matrix';
+        compareBtn.addEventListener('click', () => {
+            setMode('compare');
+            const docId = paper.document_id || '';
+            const matchingCb = document.querySelector(`.compare-paper-cb[value="${docId}"]`);
+            if (matchingCb) {
+                matchingCb.checked = true;
+            }
+            const topicInput = document.getElementById('compare-topic-input');
+            if (topicInput && paper.title) {
+                topicInput.value = `Compare ${paper.title} with related papers in the literature.`;
+            }
+            triggerComparison();
+        });
+        actions.appendChild(compareBtn);
+
         if (actions.childElementCount) {
             card.appendChild(actions);
         }
@@ -1963,8 +3051,10 @@ resizeTextarea();
 
     // ---------- Call ResearchMind backend ----------
 
-    async function askResearchMind() {
-        const query = textarea.value.trim();
+    async function askResearchMind(overrideQuery = null) {
+        const query = (typeof overrideQuery === 'string' && overrideQuery.trim())
+            ? overrideQuery.trim()
+            : textarea.value.trim();
 
         if (!query || isSending) return;
 
@@ -2066,55 +3156,15 @@ resizeTextarea();
                 data.message ||
                 'ResearchMind returned an empty response.';
 
-            renderMarkdown(answerBubble, answer);
-
-            if (data.plan && Array.isArray(data.plan) && data.plan.length > 0) {
-                const planDiv = document.createElement('div');
-                planDiv.className = 'mt-3 pt-2 border-t border-slate-100 text-xs text-slate-600';
-                const planTitle = document.createElement('div');
-                planTitle.className = 'font-semibold text-slate-700 mb-1 flex items-center gap-1';
-                planTitle.innerHTML = '<span class="material-symbols-outlined text-xs">assignment</span> Research Plan:';
-                const planOl = document.createElement('ol');
-                planOl.className = 'list-decimal list-inside space-y-0.5 text-slate-600';
-                data.plan.forEach(step => {
-                    const li = document.createElement('li');
-                    li.textContent = step;
-                    planOl.appendChild(li);
-                });
-                planDiv.append(planTitle, planOl);
-                answerBubble.appendChild(planDiv);
-            }
-
-            if (data.sources && Array.isArray(data.sources) && data.sources.length > 0) {
-                const sourcesDetails = document.createElement('details');
-                sourcesDetails.className = 'mt-3 pt-2 border-t border-slate-100 text-xs text-slate-600';
-                const summary = document.createElement('summary');
-                summary.className = 'cursor-pointer font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1';
-                summary.innerHTML = `<span class="material-symbols-outlined text-xs">library_books</span> Retrieved Evidence Sources (${data.sources.length})`;
-                const sourcesList = document.createElement('div');
-                sourcesList.className = 'mt-2 space-y-2';
-                data.sources.forEach(src => {
-                    const card = document.createElement('div');
-                    card.className = 'p-2 bg-slate-50 rounded border border-slate-200';
-                    card.innerHTML = `<div class="font-semibold text-slate-800">#${src.rank}: ${DOMPurify.sanitize(src.title || 'Untitled')} ${src.section ? `<em>(${DOMPurify.sanitize(src.section)})</em>` : ''}</div><p class="mt-1 text-slate-600 line-clamp-3">${DOMPurify.sanitize(src.text || '')}</p>`;
-                    sourcesList.appendChild(card);
-                });
-                sourcesDetails.append(summary, sourcesList);
-                answerBubble.appendChild(sourcesDetails);
-            }
-
-            if (data.verification && typeof data.verification === 'object') {
-                const ver = data.verification;
-                const score = typeof ver.support_score === 'number' ? (ver.support_score * 100).toFixed(0) : '0';
-                const badge = document.createElement('div');
-                badge.className = `mt-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium ${ver.verified ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}`;
-                badge.innerHTML = `<span class="material-symbols-outlined text-xs">${ver.verified ? 'verified' : 'help'}</span> Evidence Support: ${score}% ${ver.message ? `— ${DOMPurify.sanitize(ver.message)}` : ''}`;
-                answerBubble.appendChild(badge);
-            }
+            renderMarkdown(answerBubble, answer, 'chat');
+            renderAssistantMetadata(answerBubble, data);
 
             chat.messages.push({
                 role: 'assistant',
-                content: answer
+                content: answer,
+                sources: data.sources || [],
+                plan: data.plan || [],
+                verification: data.verification || null
             });
 
         } catch (error) {
@@ -2182,6 +3232,15 @@ resizeTextarea();
                 resizeTextarea();
             }
             triggerGapAnalysis();
+        } else if (currentMode === 'compare') {
+            const val = textarea.value.trim();
+            if (val) {
+                const topicInput = document.getElementById('compare-topic-input');
+                if (topicInput) topicInput.value = val;
+                textarea.value = '';
+                resizeTextarea();
+            }
+            triggerComparison();
         } else {
             askResearchMind();
         }
@@ -2206,6 +3265,15 @@ resizeTextarea();
                     resizeTextarea();
                 }
                 triggerGapAnalysis();
+            } else if (currentMode === 'compare') {
+                const val = textarea.value.trim();
+                if (val) {
+                    const topicInput = document.getElementById('compare-topic-input');
+                    if (topicInput) topicInput.value = val;
+                    textarea.value = '';
+                    resizeTextarea();
+                }
+                triggerComparison();
             } else {
                 askResearchMind();
             }
@@ -2402,22 +3470,24 @@ resizeTextarea();
                     <span class="material-symbols-outlined text-indigo-600 text-sm">library_books</span>
                     <h4 class="font-semibold text-slate-800 text-sm">Analyzed Literature Corpus (${papers.length} Papers)</h4>
                 </div>
-                <span class="text-xs text-slate-500">Cross-analyzed from Uploaded Library &amp; Web</span>
+                <span class="text-xs text-slate-500 font-medium">Numbered [1]–[${papers.length}] for Inline Citations</span>
             `;
             corpusSection.appendChild(corpusHeader);
 
             const pillsContainer = document.createElement('div');
             pillsContainer.className = 'flex flex-wrap gap-2';
 
-            papers.forEach(p => {
+            papers.forEach((p, idx) => {
+                const pNum = p.index || (idx + 1);
                 const pill = document.createElement('div');
+                pill.id = `gap-cit-${pNum}`;
                 const isUploaded = (p.source || '').toLowerCase().includes('uploaded');
-                pill.className = `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border ${isUploaded ? 'bg-purple-50 text-purple-800 border-purple-200' : 'bg-blue-50 text-blue-800 border-blue-200'}`;
+                pill.className = `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-all duration-300 cursor-pointer ${isUploaded ? 'bg-purple-50 text-purple-800 border-purple-200' : 'bg-blue-50 text-blue-800 border-blue-200'}`;
                 
                 const icon = isUploaded ? 'description' : 'public';
-                let contentHtml = `<span class="material-symbols-outlined text-xs">${icon}</span><span class="truncate max-w-xs" title="${DOMPurify.sanitize(p.title)}">${DOMPurify.sanitize(p.title || 'Untitled')}</span>`;
+                let contentHtml = `<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 font-mono font-bold text-[11px] mr-0.5">[${pNum}]</span><span class="material-symbols-outlined text-xs">${icon}</span><span class="truncate max-w-xs" title="${DOMPurify.sanitize(p.title)}">${DOMPurify.sanitize(p.title || 'Untitled')}</span>`;
                 if (p.landing_page || p.pdf_url) {
-                    contentHtml += `<a href="${p.landing_page || p.pdf_url}" target="_blank" rel="noopener noreferrer" class="ml-1 hover:underline">↗</a>`;
+                    contentHtml += `<a href="${p.landing_page || p.pdf_url}" target="_blank" rel="noopener noreferrer" class="ml-1 hover:underline text-indigo-600 font-bold" title="Open Paper Link">↗</a>`;
                 }
                 pill.innerHTML = contentHtml;
                 pillsContainer.appendChild(pill);
@@ -2431,12 +3501,17 @@ resizeTextarea();
         if (data.summary) {
             const summaryCard = document.createElement('div');
             summaryCard.className = 'rounded-2xl border border-slate-200 bg-white p-6 shadow-sm';
+            let summaryHtml = typeof marked !== 'undefined'
+                ? DOMPurify.sanitize(marked.parse(data.summary))
+                : DOMPurify.sanitize(data.summary);
+            summaryHtml = formatInlineCitations(summaryHtml, 'gap');
+
             summaryCard.innerHTML = `
                 <div class="flex items-center gap-2 mb-3">
                     <span class="material-symbols-outlined text-indigo-600 text-base">insights</span>
                     <h3 class="text-base font-bold text-slate-900">Research Landscape &amp; State-of-the-Art Synthesis</h3>
                 </div>
-                <div class="text-sm leading-relaxed text-slate-700 whitespace-pre-wrap markdown-body output-times">${DOMPurify.sanitize(data.summary)}</div>
+                <div class="text-sm leading-relaxed text-slate-700 whitespace-pre-wrap markdown-body output-times">${summaryHtml}</div>
             `;
             container.appendChild(summaryCard);
         }
@@ -2480,6 +3555,7 @@ resizeTextarea();
                     ? 'bg-purple-50 text-purple-700 border-purple-200'
                     : (cat.toLowerCase().includes('dataset') ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-indigo-50 text-indigo-700 border-indigo-200');
 
+                const formattedDesc = formatInlineCitations(DOMPurify.sanitize(g.description || ''), 'gap');
                 gapItem.innerHTML = `
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex flex-wrap items-center gap-2">
@@ -2489,7 +3565,7 @@ resizeTextarea();
                         <span class="text-xs text-slate-400 font-mono">#GAP-${idx + 1}</span>
                     </div>
                     <h4 class="font-bold text-slate-900 text-sm mt-1">${DOMPurify.sanitize(g.title || 'Untitled Gap')}</h4>
-                    <p class="text-sm text-slate-700 leading-relaxed output-times">${DOMPurify.sanitize(g.description || '')}</p>
+                    <p class="text-sm text-slate-700 leading-relaxed output-times">${formattedDesc}</p>
                 `;
 
                 const evSources = Array.isArray(g.evidence_sources) ? g.evidence_sources : [];
@@ -2500,14 +3576,15 @@ resizeTextarea();
                     
                     if (evSources.length) {
                         const sP = document.createElement('div');
-                        sP.innerHTML = `<strong class="text-slate-700">Evidenced in:</strong> ${DOMPurify.sanitize(evSources.join('; '))}`;
+                        const formattedSources = formatInlineCitations(DOMPurify.sanitize(evSources.join('; ')), 'gap');
+                        sP.innerHTML = `<strong class="text-slate-700">Evidenced in:</strong> ${formattedSources}`;
                         evDiv.appendChild(sP);
                     }
                     if (evQuotes.length) {
                         evQuotes.forEach(q => {
                             const qEl = document.createElement('blockquote');
                             qEl.className = 'border-l-2 border-indigo-400 pl-2 text-slate-500 italic my-1 output-times';
-                            qEl.textContent = `"${q}"`;
+                            qEl.innerHTML = `"${formatInlineCitations(DOMPurify.sanitize(q), 'gap')}"`;
                             evDiv.appendChild(qEl);
                         });
                     }
@@ -2540,6 +3617,8 @@ resizeTextarea();
                 const hItem = document.createElement('div');
                 hItem.className = 'rounded-xl border border-emerald-200/70 bg-white p-5 shadow-sm space-y-3';
 
+                const formattedHypo = formatInlineCitations(DOMPurify.sanitize(h.hypothesis || ''), 'gap');
+                const formattedRationale = formatInlineCitations(DOMPurify.sanitize(h.rationale || ''), 'gap');
                 hItem.innerHTML = `
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <h4 class="font-bold text-emerald-950 text-sm flex items-center gap-2">
@@ -2550,9 +3629,9 @@ resizeTextarea();
                     </div>
                     <div class="p-3 bg-emerald-50/50 rounded-lg border border-emerald-100">
                         <strong class="text-xs uppercase tracking-wide text-emerald-800 block mb-1">Scientific Hypothesis:</strong>
-                        <p class="text-sm text-slate-800 font-medium leading-relaxed output-times">${DOMPurify.sanitize(h.hypothesis || '')}</p>
+                        <p class="text-sm text-slate-800 font-medium leading-relaxed output-times">${formattedHypo}</p>
                     </div>
-                    ${h.rationale ? `<p class="text-xs text-slate-600 leading-relaxed output-times"><strong>Rationale:</strong> ${DOMPurify.sanitize(h.rationale)}</p>` : ''}
+                    ${h.rationale ? `<p class="text-xs text-slate-600 leading-relaxed output-times"><strong>Rationale:</strong> ${formattedRationale}</p>` : ''}
                 `;
 
                 const exploreBtn = document.createElement('button');
@@ -2598,14 +3677,20 @@ resizeTextarea();
                 const baselines = Array.isArray(exp.baselines_to_compare) ? exp.baselines_to_compare.join(', ') : (exp.baselines_to_compare || '');
                 const metrics = Array.isArray(exp.evaluation_metrics) ? exp.evaluation_metrics.join(', ') : (exp.evaluation_metrics || '');
 
+                const formattedObj = formatInlineCitations(DOMPurify.sanitize(exp.objective || ''), 'gap');
+                const formattedMethod = formatInlineCitations(DOMPurify.sanitize(exp.proposed_method || ''), 'gap');
+                const formattedBms = formatInlineCitations(DOMPurify.sanitize(bms), 'gap');
+                const formattedBaselines = formatInlineCitations(DOMPurify.sanitize(baselines), 'gap');
+                const formattedMetrics = formatInlineCitations(DOMPurify.sanitize(metrics), 'gap');
+
                 expItem.innerHTML = `
                     <h4 class="font-bold text-slate-900 text-sm mb-1">${DOMPurify.sanitize(exp.title || 'Experiment Proposal')}</h4>
-                    <p class="text-slate-700 text-sm leading-relaxed output-times"><strong>Objective:</strong> ${DOMPurify.sanitize(exp.objective || '')}</p>
+                    <p class="text-slate-700 text-sm leading-relaxed output-times"><strong>Objective:</strong> ${formattedObj}</p>
                     <div class="p-3 bg-slate-50 rounded-lg border border-slate-100 space-y-1.5 output-times">
-                        <p><strong>Proposed Architecture / Method:</strong> ${DOMPurify.sanitize(exp.proposed_method || '')}</p>
-                        ${bms ? `<p><strong>Target Benchmarks &amp; Datasets:</strong> ${DOMPurify.sanitize(bms)}</p>` : ''}
-                        ${baselines ? `<p><strong>Baselines to Beat:</strong> ${DOMPurify.sanitize(baselines)}</p>` : ''}
-                        ${metrics ? `<p><strong>Evaluation Metrics:</strong> ${DOMPurify.sanitize(metrics)}</p>` : ''}
+                        <p><strong>Proposed Architecture / Method:</strong> ${formattedMethod}</p>
+                        ${bms ? `<p><strong>Target Benchmarks &amp; Datasets:</strong> ${formattedBms}</p>` : ''}
+                        ${baselines ? `<p><strong>Baselines to Beat:</strong> ${formattedBaselines}</p>` : ''}
+                        ${metrics ? `<p><strong>Evaluation Metrics:</strong> ${formattedMetrics}</p>` : ''}
                     </div>
                 `;
 
@@ -2616,8 +3701,322 @@ resizeTextarea();
         }
     }
 
+    // ---------- Research Comparison Logic ----------
+
+    let availableComparisonPapers = [];
+    let isComparingPapers = false;
+
+    async function loadComparisonAvailablePapers() {
+        const container = document.getElementById('compare-available-papers');
+        if (!container) return;
+
+        try {
+            const res = await fetch(`${API_BASE}/api/comparison/available-papers`);
+            if (!res.ok) return;
+            const data = await res.json();
+            availableComparisonPapers = data.papers || [];
+
+            container.replaceChildren();
+
+            if (!availableComparisonPapers.length) {
+                container.innerHTML = '<span class="text-xs text-slate-400 italic">No extracted papers found in library.</span>';
+                return;
+            }
+
+            availableComparisonPapers.forEach((p, idx) => {
+                const label = document.createElement('label');
+                label.className = 'flex items-center gap-2 p-2 rounded-lg bg-white border border-slate-200/80 hover:border-indigo-300 transition text-xs cursor-pointer select-none';
+                label.innerHTML = `
+                    <input type="checkbox" value="${p.document_id}" class="compare-paper-cb rounded text-indigo-600 focus:ring-indigo-500 w-3.5 h-3.5" ${idx < 5 ? 'checked' : ''} />
+                    <span class="truncate font-medium text-slate-700" title="${DOMPurify.sanitize(p.title)}">${DOMPurify.sanitize(p.title)}</span>
+                `;
+                container.appendChild(label);
+            });
+        } catch (e) {
+            console.error('Failed to load comparison papers:', e);
+        }
+    }
+
+    const selectAllCompareBtn = document.getElementById('compare-select-all-btn');
+    if (selectAllCompareBtn) {
+        selectAllCompareBtn.addEventListener('click', () => {
+            document.querySelectorAll('.compare-paper-cb').forEach(cb => cb.checked = true);
+        });
+    }
+
+    const clearAllCompareBtn = document.getElementById('compare-clear-all-btn');
+    if (clearAllCompareBtn) {
+        clearAllCompareBtn.addEventListener('click', () => {
+            document.querySelectorAll('.compare-paper-cb').forEach(cb => cb.checked = false);
+        });
+    }
+
+    const runCompareBtn = document.getElementById('run-comparison-btn');
+    const compareTopicInput = document.getElementById('compare-topic-input');
+    if (runCompareBtn) {
+        runCompareBtn.addEventListener('click', () => triggerComparison());
+    }
+    if (compareTopicInput) {
+        compareTopicInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                triggerComparison();
+            }
+        });
+    }
+
+    async function triggerComparison() {
+        if (isComparingPapers) return;
+
+        const topicInput = document.getElementById('compare-topic-input');
+        const query = (topicInput ? topicInput.value : '').trim() || textarea.value.trim() || 'Compare the methodologies used in these five papers.';
+        if (topicInput) topicInput.value = query;
+
+        const selectedDocIds = [];
+        document.querySelectorAll('.compare-paper-cb:checked').forEach(cb => {
+            if (cb.value) selectedDocIds.push(cb.value);
+        });
+
+        const loadingState = document.getElementById('compare-loading-state');
+        const resultsContainer = document.getElementById('compare-results-container');
+        if (loadingState) loadingState.classList.remove('hidden');
+        if (resultsContainer) {
+            resultsContainer.classList.add('hidden');
+            resultsContainer.replaceChildren();
+        }
+
+        isComparingPapers = true;
+        if (runCompareBtn) {
+            runCompareBtn.disabled = true;
+            runCompareBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        }
+
+        try {
+            const resp = await fetch(`${API_BASE}/api/compare`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    query: query,
+                    document_ids: selectedDocIds.length ? selectedDocIds : null,
+                })
+            });
+
+            if (!resp.ok) {
+                const errData = await resp.json().catch(() => ({}));
+                throw new Error(errData.detail || `Server returned status ${resp.status}`);
+            }
+
+            const data = await resp.json();
+            if (loadingState) loadingState.classList.add('hidden');
+            if (resultsContainer) {
+                resultsContainer.classList.remove('hidden');
+                renderComparisonReport(data, resultsContainer);
+            }
+        } catch (error) {
+            if (loadingState) loadingState.classList.add('hidden');
+            if (resultsContainer) {
+                resultsContainer.classList.remove('hidden');
+                resultsContainer.innerHTML = `
+                    <div class="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-800">
+                        <div class="flex items-center gap-2 font-semibold mb-1">
+                            <span class="material-symbols-outlined text-base">error</span>
+                            <span>Comparison Failed</span>
+                        </div>
+                        <p>${DOMPurify.sanitize(error.message)}</p>
+                    </div>
+                `;
+            }
+        } finally {
+            isComparingPapers = false;
+            if (runCompareBtn) {
+                runCompareBtn.disabled = false;
+                runCompareBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        }
+    }
+
+    function renderComparisonReport(data, container) {
+        container.replaceChildren();
+
+        // 1. Comparison Matrix Card
+        const matrixCard = document.createElement('div');
+        matrixCard.className = 'rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4';
+
+        const matrixHeader = document.createElement('div');
+        matrixHeader.className = 'flex flex-wrap items-center justify-between border-b border-slate-100 pb-3 gap-3';
+
+        const leftSide = document.createElement('div');
+        leftSide.className = 'flex items-center gap-2.5';
+        leftSide.innerHTML = `
+            <span class="material-symbols-outlined text-indigo-600 text-2xl">table_chart</span>
+            <div>
+                <h3 class="text-base font-bold text-slate-900">Research Comparison Matrix</h3>
+                <span id="compare-matrix-counter" class="text-xs text-slate-500 font-medium">${data.papers ? data.papers.length : 0} Papers Analyzed &bull; Traceable Citations</span>
+            </div>
+        `;
+
+        const rightSide = document.createElement('div');
+        rightSide.className = 'flex flex-wrap items-center gap-2';
+
+        // Real-time table filter input
+        const filterWrapper = document.createElement('div');
+        filterWrapper.className = 'relative';
+        filterWrapper.innerHTML = `
+            <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">search</span>
+            <input type="text" id="compare-matrix-filter" placeholder="Filter claims in table..." class="pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 text-xs focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 w-36 sm:w-52" />
+        `;
+
+        // Export Buttons
+        const exportGroup = document.createElement('div');
+        exportGroup.className = 'flex items-center gap-1.5';
+
+        const copyMdBtn = document.createElement('button');
+        copyMdBtn.type = 'button';
+        copyMdBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition shadow-xs';
+        copyMdBtn.innerHTML = '<span class="material-symbols-outlined text-xs">content_copy</span><span>Markdown</span>';
+        copyMdBtn.title = 'Copy comparison table as Markdown';
+
+        const copyLatexBtn = document.createElement('button');
+        copyLatexBtn.type = 'button';
+        copyLatexBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition shadow-xs';
+        copyLatexBtn.innerHTML = '<span class="material-symbols-outlined text-xs">code</span><span>LaTeX</span>';
+        copyLatexBtn.title = 'Copy comparison table as LaTeX tabular environment';
+
+        const downloadCsvBtn = document.createElement('button');
+        downloadCsvBtn.type = 'button';
+        downloadCsvBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition shadow-xs';
+        downloadCsvBtn.innerHTML = '<span class="material-symbols-outlined text-xs">download</span><span>CSV</span>';
+        downloadCsvBtn.title = 'Download comparison table as CSV file';
+
+        exportGroup.append(copyMdBtn, copyLatexBtn, downloadCsvBtn);
+        rightSide.append(filterWrapper, exportGroup);
+        matrixHeader.append(leftSide, rightSide);
+        matrixCard.appendChild(matrixHeader);
+
+        const tableDiv = document.createElement('div');
+        tableDiv.className = 'overflow-x-auto';
+        let markdownContent = data.markdown_table || data.full_answer;
+        let renderedHtml = typeof marked !== 'undefined'
+            ? DOMPurify.sanitize(marked.parse(markdownContent))
+            : DOMPurify.sanitize(markdownContent);
+        renderedHtml = formatInlineCitations(renderedHtml, 'chat');
+        tableDiv.innerHTML = `<div class="markdown-body output-times">${renderedHtml}</div>`;
+        matrixCard.appendChild(tableDiv);
+
+        const tableElement = tableDiv.querySelector('table');
+        if (tableElement) {
+            const filterInput = filterWrapper.querySelector('#compare-matrix-filter');
+            const counterSpan = leftSide.querySelector('#compare-matrix-counter');
+            if (filterInput) {
+                filterInput.addEventListener('input', (e) => {
+                    const q = e.target.value.toLowerCase().trim();
+                    const trs = tableElement.querySelectorAll('tbody tr');
+                    let matched = 0;
+                    trs.forEach(tr => {
+                        const txt = tr.textContent.toLowerCase();
+                        const isMatch = !q || txt.includes(q);
+                        tr.style.display = isMatch ? '' : 'none';
+                        if (isMatch) matched++;
+                    });
+                    if (counterSpan) {
+                        counterSpan.textContent = q ? `Showing ${matched} of ${trs.length} Papers` : `${trs.length} Papers Analyzed • Traceable Citations`;
+                    }
+                });
+            }
+
+            copyMdBtn.addEventListener('click', () => {
+                const mdText = data.markdown_table || convertTableToMarkdown(tableElement);
+                copyTextToClipboard(mdText, copyMdBtn, 'Markdown');
+            });
+
+            copyLatexBtn.addEventListener('click', () => {
+                const latexText = convertTableToLatex(tableElement, 'Comparative Evaluation of Research Methodologies, Datasets, Metrics, and Limitations');
+                copyTextToClipboard(latexText, copyLatexBtn, 'LaTeX');
+            });
+
+            downloadCsvBtn.addEventListener('click', () => {
+                const csvText = convertTableToCsv(tableElement);
+                downloadFile(csvText, 'research_comparison_table.csv', 'text/csv;charset=utf-8;');
+                flashButtonFeedback(downloadCsvBtn, 'Downloaded!');
+            });
+        }
+
+        container.appendChild(matrixCard);
+
+        // 2. Traceable Sources Drawer
+        if (data.sources && Array.isArray(data.sources) && data.sources.length > 0) {
+            const sourcesCard = document.createElement('div');
+            sourcesCard.className = 'rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-3';
+            sourcesCard.innerHTML = `
+                <div class="flex items-center gap-2 border-b border-slate-100 pb-2">
+                    <span class="material-symbols-outlined text-indigo-600">menu_book</span>
+                    <h3 class="text-base font-bold text-slate-900">Traceable Evidence Sources (${data.sources.length} Papers)</h3>
+                </div>
+                <p class="text-xs text-slate-500">Every claim in the table above is cited inline. Click [1], [2], etc. to inspect source passages below.</p>
+            `;
+
+            const sourcesList = document.createElement('div');
+            sourcesList.className = 'space-y-3 mt-3';
+
+            data.sources.forEach((src, idx) => {
+                const rankNum = src.rank || (idx + 1);
+                const sCard = document.createElement('div');
+                sCard.id = `cit-${rankNum}`;
+                sCard.className = 'p-4 bg-slate-50 rounded-xl border border-slate-200 transition-all duration-300';
+                sCard.innerHTML = `
+                    <div class="flex items-center justify-between font-semibold text-slate-900 mb-2">
+                        <span class="inline-flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-700 font-mono text-xs font-bold">[${rankNum}]</span>
+                            <span class="text-sm">${DOMPurify.sanitize(src.title || 'Untitled')}</span>
+                        </span>
+                        ${src.document_id ? `<span class="text-[11px] text-slate-400 font-mono truncate max-w-[120px]">ID: ${DOMPurify.sanitize(src.document_id.slice(0, 10))}…</span>` : ''}
+                    </div>
+                    <div class="text-xs text-slate-700 whitespace-pre-wrap leading-relaxed font-times bg-white p-3 rounded-lg border border-slate-100 output-times">${DOMPurify.sanitize(src.text || '')}</div>
+                `;
+                sourcesList.appendChild(sCard);
+            });
+
+            sourcesCard.appendChild(sourcesList);
+            container.appendChild(sourcesCard);
+        }
+    }
+
     // Load initial list of uploaded library papers on startup
     loadUploadedPapersList();
+    loadComparisonAvailablePapers();
+
+    // Suggestion chips in empty state & comparison presets & home quick chips
+    document.addEventListener('click', (e) => {
+        const homeChip = e.target.closest('.home-quick-chip');
+        if (homeChip) {
+            const prompt = homeChip.getAttribute('data-prompt');
+            if (prompt) {
+                submitHomeQuery(prompt);
+            }
+            return;
+        }
+
+        const chip = e.target.closest('.chat-suggestion-chip');
+        if (chip) {
+            const prompt = chip.getAttribute('data-prompt');
+            if (prompt) {
+                setMode('chat');
+                textarea.value = prompt;
+                resizeTextarea();
+                askResearchMind();
+            }
+        }
+
+        const compChip = e.target.closest('.compare-preset-chip');
+        if (compChip) {
+            const prompt = compChip.getAttribute('data-prompt');
+            if (prompt) {
+                const topicInput = document.getElementById('compare-topic-input');
+                if (topicInput) topicInput.value = prompt;
+                triggerComparison();
+            }
+        }
+    });
 
     // ---------- New chat button ----------
 
@@ -2638,27 +4037,103 @@ resizeTextarea();
 
     // ---------- Citation highlighting ----------
 
-    window.toggleCitation = function (id) {
-        const citation = document.getElementById('cit-' + id);
+    window.toggleCitation = function (id, event) {
+        let citation = null;
+
+        // 1. Try to find the citation card inside the caller's specific message bubble or comparison view
+        if (event && event.target) {
+            const contextContainer = event.target.closest('#comparison-view, .chat-message-row, [data-message-id], .space-y-6, .max-w-3xl, .rounded-2xl');
+            if (contextContainer) {
+                citation = contextContainer.querySelector('#cit-' + id);
+            }
+        }
+
+        // 2. Fallback to global search if not found in local context
+        if (!citation) {
+            citation = document.getElementById('cit-' + id);
+        }
 
         if (!citation) return;
 
-        document.querySelectorAll('ol li').forEach(element => {
+        const parentDetails = citation.closest('details');
+        if (parentDetails) {
+            parentDetails.open = true;
+        }
+
+        document.querySelectorAll('[id^="cit-"]').forEach(element => {
             element.classList.remove(
-                'bg-surface-container-high',
-                'rounded',
-                'px-2',
-                '-ml-2'
+                'bg-indigo-100',
+                'border-indigo-500',
+                'ring-2',
+                'ring-indigo-300',
+                'shadow-md'
             );
         });
 
         citation.classList.add(
-            'bg-surface-container-high',
-            'rounded',
-            'px-2',
-            '-ml-2'
+            'bg-indigo-100',
+            'border-indigo-500',
+            'ring-2',
+            'ring-indigo-300',
+            'shadow-md'
         );
+
+        citation.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+        setTimeout(() => {
+            citation.classList.remove('ring-2', 'ring-indigo-300', 'shadow-md');
+        }, 3500);
     };
+
+    window.toggleGapCitation = function (id) {
+        const paperPill = document.getElementById('gap-cit-' + id);
+        if (!paperPill) return;
+
+        document.querySelectorAll('[id^="gap-cit-"]').forEach(element => {
+            element.classList.remove(
+                'ring-4',
+                'ring-indigo-400',
+                'shadow-lg',
+                'scale-105'
+            );
+        });
+
+        paperPill.classList.add(
+            'ring-4',
+            'ring-indigo-400',
+            'shadow-lg',
+            'scale-105'
+        );
+
+        paperPill.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+        setTimeout(() => {
+            paperPill.classList.remove(
+                'ring-4',
+                'ring-indigo-400',
+                'shadow-lg',
+                'scale-105'
+            );
+        }, 3500);
+    };
+
+    // Global event delegation for citations
+    document.addEventListener('click', function(e) {
+        const sup = e.target.closest('[data-citation]');
+        if (sup) {
+            const id = sup.getAttribute('data-citation');
+            if (id && typeof window.toggleCitation === 'function') {
+                window.toggleCitation(id);
+            }
+        }
+        const gapSup = e.target.closest('[data-gap-citation]');
+        if (gapSup) {
+            const id = gapSup.getAttribute('data-gap-citation');
+            if (id && typeof window.toggleGapCitation === 'function') {
+                window.toggleGapCitation(id);
+            }
+        }
+    });
 
     // ---------- PDF Paper Upload Handler ----------
     const uploadPaperBtn = document.getElementById('upload-paper-btn');
@@ -2727,20 +4202,41 @@ resizeTextarea();
         });
     }
 
-    // ---------- Initialize chat ----------
+    // ---------- Initialize views & chat ----------
 
     loadConversations();
-    setMode('chat');
-    resizeTextarea();
 
-    // Accept a question passed from the homepage URL.
+    // Restore saved sidebar minimized preference
+    try {
+        if (localStorage.getItem('researchmind-sidebar-minimized') === '1') {
+            minimizeLeftSidebar();
+        }
+    } catch (e) {}
+
+    // Check URL parameters for initial query, mode, or action
     const params = new URLSearchParams(window.location.search);
     const initialQuery = params.get('query');
+    const requestedMode = params.get('mode');
+    const requestedAction = params.get('action');
+    const autoRun = params.get('auto');
 
     if (initialQuery) {
-        textarea.value = initialQuery;
-        resizeTextarea();
+        openWorkspaceSlide('chat');
+        if (autoRun === '1' || autoRun === 'true' || autoRun !== null) {
+            submitHomeQuery(initialQuery);
+        } else {
+            textarea.value = initialQuery;
+            resizeTextarea();
+        }
+    } else if (requestedAction === 'upload') {
+        openWorkspaceSlide('chat', 'upload');
+    } else if (requestedMode && (requestedMode === 'chat' || requestedMode === 'papers' || requestedMode === 'gaps' || requestedMode === 'compare')) {
+        openWorkspaceSlide(requestedMode);
+    } else {
+        // Default to the full-screen Homepage starting slide
+        openHomepageSlide();
     }
+    resizeTextarea();
 });
 </script>
 

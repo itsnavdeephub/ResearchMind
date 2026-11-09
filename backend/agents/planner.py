@@ -70,63 +70,58 @@ Instructions:
 """
 
         # Reserve room for the prompt, response, and safety margin.
-        response = requests.post(
-            self.api_url,
-            json={
-                "model": self.model,
-                "messages": [
-                    {
-                        "role": "system",
-                        "content": "You are a careful research planning assistant.",
-                    },
-                    {
-                        "role": "user",
-                        "content": prompt,
-                    },
-                ],
-                "temperature": 0.2,
-                "max_tokens": 300,
-            },
-            timeout=120,
-        )
-
-        if not response.ok:
-            print(
-                "PLANNER QWEN ERROR:",
-                response.status_code,
-                response.text[:3000],
-                flush=True,
+        try:
+            response = requests.post(
+                self.api_url,
+                json={
+                    "model": self.model,
+                    "messages": [
+                        {
+                            "role": "system",
+                            "content": "You are a careful research planning assistant.",
+                        },
+                        {
+                            "role": "user",
+                            "content": prompt,
+                        },
+                    ],
+                    "temperature": 0.2,
+                    "max_tokens": 300,
+                },
+                timeout=15,
             )
 
-        response.raise_for_status()
+            if response.ok:
+                result = response.json()
+                content = result["choices"][0]["message"]["content"] or ""
+                content = content.strip()
 
-        result = response.json()
-        content = result["choices"][0]["message"]["content"] or ""
-        content = content.strip()
+                plan = []
 
-        plan = []
+                for line in content.splitlines():
+                    line = line.strip()
 
-        for line in content.splitlines():
-            line = line.strip()
+                    if not line:
+                        continue
 
-            if not line:
-                continue
+                    # Remove common numbering such as "1.", "2)", or "-".
+                    cleaned = line.lstrip("-• ").strip()
 
-            # Remove common numbering such as "1.", "2)", or "-".
-            cleaned = line.lstrip("-• ").strip()
+                    if len(cleaned) > 2 and cleaned[0].isdigit():
+                        cleaned = cleaned.lstrip("0123456789").lstrip(".-) ").strip()
 
-            if len(cleaned) > 2 and cleaned[0].isdigit():
-                cleaned = cleaned.lstrip("0123456789").lstrip(".-) ").strip()
+                    if cleaned:
+                        plan.append(cleaned)
 
-            if cleaned:
-                plan.append(cleaned)
+                if plan:
+                    return plan[:5]
 
-        # Fallback if the model returns an empty response.
-        if not plan:
-            return [
-                f"Identify the evidence relevant to: {query}",
-                "Compare the retrieved evidence and determine what it supports.",
-                "Check whether the evidence is sufficient to answer the question.",
-            ]
+        except Exception as exc:
+            pass
 
-        return plan[:5]
+        return [
+            f"Identify the evidence relevant to: {query}",
+            "Compare the retrieved evidence and determine what it supports.",
+            "Check whether the evidence is sufficient to answer the question.",
+            "Synthesize findings and ground claims with inline citations.",
+        ]

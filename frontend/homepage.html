@@ -216,21 +216,33 @@
 
             <div class="hidden md:flex gap-8 font-body-lg text-body-lg font-medium">
 
-                <a class="text-secondary font-bold border-b-2 border-secondary pb-1" href="#">
-                    Features
+                <a class="text-secondary font-bold border-b-2 border-secondary pb-1" href="lreuse.html?mode=home">
+                    Overview
                 </a>
 
-                <a class="text-on-surface-variant font-medium hover:text-secondary transition-colors duration-200" href="#">
-                    Library
+                <a class="text-on-surface-variant font-medium hover:text-secondary transition-colors duration-200" href="lreuse.html?mode=chat">
+                    AI Assistant
                 </a>
 
-                <a class="text-on-surface-variant font-medium hover:text-secondary transition-colors duration-200" href="#">
-                    About
+                <a class="text-on-surface-variant font-medium hover:text-secondary transition-colors duration-200" href="lreuse.html?mode=papers">
+                    Explore Papers
+                </a>
+
+                <a class="text-on-surface-variant font-medium hover:text-secondary transition-colors duration-200" href="lreuse.html?mode=gaps">
+                    Gap Analyzer
+                </a>
+
+                <a class="text-on-surface-variant font-medium hover:text-secondary transition-colors duration-200" href="lreuse.html?mode=compare">
+                    Compare Papers
                 </a>
 
             </div>
 
             <div class="flex items-center gap-4">
+                <a href="lreuse.html" class="bg-[linear-gradient(135deg,#4648d4,#ac59fb)] text-white px-5 py-2 rounded-full font-medium text-sm hover:opacity-90 transition-opacity flex items-center gap-1.5 shadow-sm">
+                    <span class="material-symbols-outlined text-[18px]">smart_toy</span>
+                    <span>Launch Assistant</span>
+                </a>
             </div>
 
         </div>
@@ -269,21 +281,23 @@
             <!-- Large Search Bar -->
             <div class="max-w-2xl mx-auto mb-12 relative">
 
-                <div class="glass-panel rounded-full p-2 flex items-center shadow-lg relative z-10 group transition-all duration-300 focus-within:ring-2 focus-within:ring-secondary focus-within:shadow-[0_0_20px_rgba(70,72,212,0.15)]">
+                <form onsubmit="event.preventDefault(); goTosearch();" class="glass-panel rounded-full p-2 flex items-center shadow-lg relative z-10 group transition-all duration-300 focus-within:ring-2 focus-within:ring-secondary focus-within:shadow-[0_0_20px_rgba(70,72,212,0.15)]">
 
                     <span class="material-symbols-outlined text-outline ml-4 mr-2" data-icon="search">
                         search
                     </span>
 
                     <input
+                        id="searchInput"
                         class="flex-grow bg-transparent border-none focus:ring-0 text-on-surface font-body-lg text-body-lg placeholder-outline-variant h-12 outline-none"
                         placeholder="Enter a research topic, claim, or paste a paper URL..."
                         type="text"
+                        autocomplete="off"
                     />
 
                     <button
-                        onclick="goTosearch()"
-                        class="bg-[linear-gradient(135deg,#4648d4,#ac59fb)] text-on-secondary px-6 py-3 rounded-full font-title-md text-title-md font-medium active:scale-95 transition-transform flex items-center gap-2"
+                        type="submit"
+                        class="bg-[linear-gradient(135deg,#4648d4,#ac59fb)] text-on-secondary px-6 py-3 rounded-full font-title-md text-title-md font-medium active:scale-95 transition-transform flex items-center gap-2 cursor-pointer shadow-md"
                     >
 
                         <span class="material-symbols-outlined text-[20px]">
@@ -294,12 +308,17 @@
 
                     </button>
 
-                </div>
+                </form>
 
                 <script>
                     function goTosearch() {
-                        const query = document.getElementById('searchInput').value.trim();
-                        window.location.href = 'search.html?query=' + encodeURIComponent(query);
+                        const input = document.getElementById('searchInput');
+                        const query = input ? input.value.trim() : '';
+                        if (query) {
+                            window.location.href = 'lreuse.html?query=' + encodeURIComponent(query) + '&auto=1';
+                        } else {
+                            window.location.href = 'lreuse.html?mode=home';
+                        }
                     }
                 </script>
 
@@ -309,22 +328,34 @@
             <!-- Primary Buttons -->
             <div class="flex flex-wrap justify-center gap-4">
 
-                <button class="glass-panel text-on-surface px-8 py-3 rounded-lg font-title-md text-title-md font-medium flex items-center gap-2 hover:bg-surface-container transition-colors">
-                    Start Research
+                <button onclick="window.location.href='lreuse.html?mode=chat'" class="glass-panel text-on-surface px-8 py-3 rounded-lg font-title-md text-title-md font-medium flex items-center gap-2 hover:bg-surface-container transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-secondary">smart_toy</span>
+                    <span>Start Research</span>
                 </button>
 
-                <button class="glass-panel text-on-surface px-8 py-3 rounded-lg font-title-md text-title-md font-medium flex items-center gap-2 hover:bg-surface-container transition-colors">
+                <button onclick="window.location.href='lreuse.html?action=upload'" class="glass-panel text-on-surface px-8 py-3 rounded-lg font-title-md text-title-md font-medium flex items-center gap-2 hover:bg-surface-container transition-colors cursor-pointer">
 
-                    <span class="material-symbols-outlined" data-icon="upload_file">
+                    <span class="material-symbols-outlined text-purple-600" data-icon="upload_file">
                         upload_file
                     </span>
 
-                    Upload PDF
+                    <span>Upload PDF</span>
 
                 </button>
 
-                <button class="bg-transparent text-on-surface-variant px-8 py-3 rounded-lg font-title-md text-title-md font-medium hover:bg-surface-container-highest transition-colors">
-                    Explore Papers
+                <button onclick="window.location.href='lreuse.html?mode=papers'" class="glass-panel text-on-surface px-8 py-3 rounded-lg font-title-md text-title-md font-medium flex items-center gap-2 hover:bg-surface-container transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-blue-600">search</span>
+                    <span>Explore Papers</span>
+                </button>
+
+                <button onclick="window.location.href='lreuse.html?mode=gaps'" class="glass-panel text-on-surface px-8 py-3 rounded-lg font-title-md text-title-md font-medium flex items-center gap-2 hover:bg-surface-container transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-emerald-600">troubleshoot</span>
+                    <span>Gap Analyzer</span>
+                </button>
+
+                <button onclick="window.location.href='lreuse.html?mode=compare'" class="glass-panel text-on-surface px-8 py-3 rounded-lg font-title-md text-title-md font-medium flex items-center gap-2 hover:bg-surface-container transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-amber-600">compare_arrows</span>
+                    <span>Compare Papers</span>
                 </button>
 
             </div>
@@ -352,7 +383,7 @@
 
 
                 <!-- Feature 1: GraphRAG (Large Card) -->
-                <div class="bento-card glass-panel rounded-xl p-8 md:col-span-2 md:row-span-2 flex flex-col relative overflow-hidden bg-white">
+                <div onclick="window.location.href='lreuse.html?query=Synthesize+literature+using+Knowledge+GraphRAG&auto=1'" class="bento-card glass-panel rounded-xl p-8 md:col-span-2 md:row-span-2 flex flex-col relative overflow-hidden bg-white cursor-pointer hover:border-secondary transition-all">
 
                     <div
                         class="absolute right-0 top-0 w-[400px] h-[400px] opacity-20 pointer-events-none mix-blend-multiply"
@@ -380,7 +411,7 @@
 
 
                 <!-- Feature 2: PDF Analysis -->
-                <div class="bento-card glass-panel rounded-xl p-6 flex flex-col bg-white">
+                <div onclick="window.location.href='lreuse.html?action=upload'" class="bento-card glass-panel rounded-xl p-6 flex flex-col bg-white cursor-pointer hover:border-purple-400 transition-all">
 
                     <div class="bg-surface-container-high w-10 h-10 rounded-lg flex items-center justify-center mb-4 text-secondary">
 
@@ -402,7 +433,7 @@
 
 
                 <!-- Feature 3: Citation Verification -->
-                <div class="bento-card glass-panel rounded-xl p-6 flex flex-col bg-white">
+                <div onclick="window.location.href='lreuse.html?query=Verify+empirical+citations+across+papers&auto=1'" class="bento-card glass-panel rounded-xl p-6 flex flex-col bg-white cursor-pointer hover:border-blue-400 transition-all">
 
                     <div class="bg-surface-container-high w-10 h-10 rounded-lg flex items-center justify-center mb-4 text-secondary">
 
@@ -424,7 +455,7 @@
 
 
                 <!-- Feature 4: Multi-Agent Reasoning -->
-                <div class="bento-card glass-panel rounded-xl p-8 md:col-span-2 flex flex-col justify-center bg-white relative overflow-hidden">
+                <div onclick="window.location.href='lreuse.html?mode=chat'" class="bento-card glass-panel rounded-xl p-8 md:col-span-2 flex flex-col justify-center bg-white relative overflow-hidden cursor-pointer hover:border-secondary transition-all">
 
                     <div
                         class="absolute right-[-10%] top-[-20%] w-[300px] h-[300px] opacity-10 pointer-events-none"
@@ -456,7 +487,7 @@
 
 
                 <!-- Feature 5: Gap Discovery -->
-                <div class="bento-card glass-panel rounded-xl p-6 flex flex-col bg-white">
+                <div onclick="window.location.href='lreuse.html?mode=gaps'" class="bento-card glass-panel rounded-xl p-6 flex flex-col bg-white cursor-pointer hover:border-emerald-400 transition-all">
 
                     <div class="bg-surface-container-high w-10 h-10 rounded-lg flex items-center justify-center mb-4 text-secondary">
 
@@ -478,7 +509,7 @@
 
 
                 <!-- Feature 6: Experiment Rec -->
-                <div class="bento-card glass-panel rounded-xl p-6 flex flex-col bg-white">
+                <div onclick="window.location.href='lreuse.html?mode=compare'" class="bento-card glass-panel rounded-xl p-6 flex flex-col bg-white cursor-pointer hover:border-amber-400 transition-all">
 
                     <div class="bg-surface-container-high w-10 h-10 rounded-lg flex items-center justify-center mb-4 text-secondary">
 
