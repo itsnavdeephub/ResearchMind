@@ -1,0 +1,32 @@
+{
+  "document_id": "3a6f412b2f56db8b5cbe65ac171369c91ee457da4ed0cc2568fe27058bd9dad6",
+  "title": "BRAIN TUMER DETECTION SYSTERM USING DEEP LEARNING",
+  "extraction": {
+    "methods": [
+      {
+        "name": "Auto Contrast Enhancer, Tumor Detector and Classifier",
+        "details": "The system uses ODTWCHE for enhancing image contrast during the initial phase and employs deep transfer learning with a pre-trained Inception V3 model in the subsequent phase for tumor classification."
+      }
+    ],
+    "datasets": [
+      {
+        "name": "Public dataset of MRI images",
+        "size": "Not specified",
+        "split_or_usage": "Consists of MRI images with varying contrast and brightness levels"
+      }
+    ],
+    "findings": [
+      {
+        "claim": "Achieved the highest accuracy compared to state-of-the-art models",
+        "values": [
+          "98.89%"
+        ]
+      }
+    ],
+    "explicit_limitations": [
+      {
+        "description": "The paper does not specify the size of the public dataset used for testing the system's performance."
+      }
+    ]
+  }
+}

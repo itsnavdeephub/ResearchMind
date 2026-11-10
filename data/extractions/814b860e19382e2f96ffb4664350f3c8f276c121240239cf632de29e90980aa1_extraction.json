@@ -1,0 +1,27 @@
+{
+  "document_id": "814b860e19382e2f96ffb4664350f3c8f276c121240239cf632de29e90980aa1",
+  "title": "Crowd-based Multi-Predicate Screening of Papers in Literature Reviews",
+  "extraction": {
+    "methods": [
+      {
+        "name": "Adaptive Strategy",
+        "details": "An adaptive strategy that continuously reassesses the statistical properties of the problem to minimize the number of votes needed to make decisions for each paper."
+      }
+    ],
+    "datasets": [],
+    "findings": [
+      {
+        "claim": "The adaptive strategy outperforms non-adaptive approaches in terms of cost and accuracy.",
+        "values": []
+      }
+    ],
+    "explicit_limitations": [
+      {
+        "description": "Research in the area of using crowdsourcing for systematic reviews is still in its infancy."
+      },
+      {
+        "description": "The paper discusses the potential benefits but does not provide specific details on the size or nature of the datasets used in the experiments."
+      }
+    ]
+  }
+}

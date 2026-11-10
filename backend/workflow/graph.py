@@ -201,6 +201,10 @@ class ResearchPipeline:
         candidate_k: int = 20,
         final_k: int = 5,
     ) -> dict:
+        if self.agents.comparison.is_comparison_query(query):
+            candidate_k = max(candidate_k, 40)
+            final_k = max(final_k, 20)
+
         embedding_files = self._find_latest_embeddings()
 
         def retrieve_evidence():

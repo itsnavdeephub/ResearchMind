@@ -1,0 +1,75 @@
+{
+  "document_id": "5a3176782646c12cba8001d496100e2966a7c9de07cbd0faa32b9d1cc40465a3",
+  "title": "Enhancing Brain Tumor Classification with Advanced Machine Learning Techniques: A Study on Glioma, Meningioma, and Brain Tumor MRI Images",
+  "extraction": {
+    "methods": [
+      {
+        "name": "InceptionV3",
+        "details": "Used as a transfer learning model for classifying MRI images of brain tumors."
+      },
+      {
+        "name": "VGG-16",
+        "details": "Used as a transfer learning model for classifying MRI images of brain tumors."
+      },
+      {
+        "name": "Xception",
+        "details": "Used as a transfer learning model for classifying MRI images of brain tumors."
+      },
+      {
+        "name": "ResNet50",
+        "details": "Used as a transfer learning model for classifying MRI images of brain tumors."
+      },
+      {
+        "name": "MobileNet",
+        "details": "Used as a transfer learning model for classifying MRI images of brain tumors; achieved the highest training accuracy of 99.15% and testing accuracy of 92.13%."
+      },
+      {
+        "name": "EfficientNet",
+        "details": "Used as a transfer learning model for classifying MRI images of brain tumors."
+      },
+      {
+        "name": "Bagging",
+        "details": "Ensemble method used to improve the classification performance when combined with MobileNet."
+      }
+    ],
+    "datasets": [
+      {
+        "name": "MRI images of glioma, meningioma, and typical brain tumors",
+        "size": "Not specified",
+        "split_or_usage": "Used for training and testing transfer learning models"
+      }
+    ],
+    "findings": [
+      {
+        "claim": "MobileNet achieved the highest training accuracy among the tested models.",
+        "values": [
+          "99.15%"
+        ]
+      },
+      {
+        "claim": "MobileNet achieved a testing accuracy of 92.13%.",
+        "values": [
+          "92.13%"
+        ]
+      },
+      {
+        "claim": "MobileNet achieved an ROC AUC score of 0.9610.",
+        "values": [
+          "0.9610"
+        ]
+      },
+      {
+        "claim": "The Bagging ensemble combined with MobileNet improved classification accuracy.",
+        "values": [
+          "88.42%",
+          "0.9735"
+        ]
+      }
+    ],
+    "explicit_limitations": [
+      {
+        "description": "The size of the dataset used for training and testing is not specified."
+      }
+    ]
+  }
+}

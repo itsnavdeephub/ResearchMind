@@ -1391,12 +1391,42 @@ document.addEventListener('DOMContentLoaded', () => {
     let isSearchingPapers = false;
     let currentMode = 'chat';
 
+    const SESSION_ACTIVE_KEY = 'researchmind-session-active-chat';
+    const SESSION_MODE_KEY = 'researchmind-session-mode';
+
+    function isPageReload() {
+        try {
+            const navEntries = performance.getEntriesByType('navigation');
+            if (navEntries && navEntries.length > 0) {
+                return navEntries[0].type === 'reload';
+            }
+            if (window.performance && window.performance.navigation) {
+                return window.performance.navigation.type === 1; // TYPE_RELOAD
+            }
+        } catch (_) {}
+        return false;
+    }
+
+    function setActiveChatId(id) {
+        activeChatId = id;
+        try {
+            if (id) {
+                sessionStorage.setItem(SESSION_ACTIVE_KEY, id);
+            } else {
+                sessionStorage.removeItem(SESSION_ACTIVE_KEY);
+            }
+        } catch (_) {}
+    }
+
     // ---------- Slide Transitions (Home Page vs App Workspace) ----------
 
     function openHomepageSlide() {
         if (homepageSlide) {
             homepageSlide.classList.remove('slide-hidden');
         }
+        try {
+            sessionStorage.setItem(SESSION_MODE_KEY, 'home');
+        } catch (_) {}
         startHomeTypingAnimation();
         setTimeout(() => {
             const homeInput = document.getElementById('home-search-input');
@@ -1409,6 +1439,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (homepageSlide) {
             homepageSlide.classList.add('slide-hidden');
         }
+        try {
+            sessionStorage.setItem(SESSION_MODE_KEY, mode || 'chat');
+        } catch (_) {}
         setMode(mode);
         if (action === 'upload') {
             setTimeout(() => {
@@ -1488,6 +1521,10 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             currentMode = mode;
         }
+
+        try {
+            sessionStorage.setItem(SESSION_MODE_KEY, currentMode);
+        } catch (_) {}
 
         // Ensure homepage slide is hidden when in an app mode
         if (homepageSlide && !homepageSlide.classList.contains('slide-hidden')) {
@@ -1598,7 +1635,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (newProjectButton) {
         newProjectButton.addEventListener('click', () => {
             if (isSending) return;
-            activeChatId = null;
+            setActiveChatId(null);
             textarea.value = '';
             showEmptyState();
             renderChatList();
@@ -2048,7 +2085,7 @@ function renderChatList() {
         openButton.addEventListener('click', () => {
             if (isSending || isSearchingPapers) return;
 
-            activeChatId = chat.id;
+            setActiveChatId(chat.id);
             textarea.value = '';
             resizeTextarea();
 
@@ -2097,10 +2134,10 @@ function renderChatList() {
 
             saveConversations();
 
-            // If the active item was deleted, open the next recent item.
+            // If the active item was deleted, open the next recent item or start new.
             if (activeChatId === chat.id) {
                 const nextChat = conversations[0] || null;
-                activeChatId = nextChat ? nextChat.id : null;
+                setActiveChatId(nextChat ? nextChat.id : null);
 
                 if (nextChat) {
                     textarea.value = '';
@@ -2178,7 +2215,7 @@ function renderChatList() {
         };
 
         conversations.unshift(chat);
-        activeChatId = chat.id;
+        setActiveChatId(chat.id);
 
         saveConversations();
         renderChatList();
@@ -2208,14 +2245,36 @@ function renderChatList() {
             (a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)
         );
 
-        if (conversations.length > 0) {
-            activeChatId = conversations[0].id;
-            renderChatList();
-            renderConversation(conversations[0]);
-        } else {
-            renderChatList();
-            showEmptyState();
+        const isReload = isPageReload();
+        let sessionChatId = null;
+        try {
+            sessionChatId = sessionStorage.getItem(SESSION_ACTIVE_KEY);
+        } catch (_) {}
+
+        // If the site was refreshed (reload) and there was an active chat open in this session, restore it
+        if (isReload && sessionChatId) {
+            const chatToRestore = conversations.find(c => c.id === sessionChatId);
+            if (chatToRestore) {
+                setActiveChatId(chatToRestore.id);
+                renderChatList();
+                if (chatToRestore.type === 'papers') {
+                    setMode('papers');
+                    renderPaperResults(
+                        chatToRestore.papers || [],
+                        chatToRestore.query || chatToRestore.title
+                    );
+                } else {
+                    renderConversation(chatToRestore);
+                }
+                return;
+            }
         }
+
+        // For every new start (opening site, new tab, new session):
+        // Starts fresh from a NEW CHAT for AI Assistant!
+        setActiveChatId(null);
+        renderChatList();
+        showEmptyState();
     }
 
     // ---------- Paper search ----------
@@ -3026,7 +3085,7 @@ if (query.trim().length > 48) {
 }
 
 conversations.unshift(paperChat);
-activeChatId = paperChat.id;
+setActiveChatId(paperChat.id);
 
 saveConversations();
 renderChatList();
@@ -4024,7 +4083,7 @@ resizeTextarea();
         newChatButton.addEventListener('click', () => {
             if (isSending) return;
 
-            activeChatId = null;
+            setActiveChatId(null);
             textarea.value = '';
 
             resizeTextarea();
@@ -4220,6 +4279,12 @@ resizeTextarea();
     const requestedAction = params.get('action');
     const autoRun = params.get('auto');
 
+    const isReload = isPageReload();
+    let sessionMode = null;
+    try {
+        sessionMode = sessionStorage.getItem(SESSION_MODE_KEY);
+    } catch (_) {}
+
     if (initialQuery) {
         openWorkspaceSlide('chat');
         if (autoRun === '1' || autoRun === 'true' || autoRun !== null) {
@@ -4232,8 +4297,14 @@ resizeTextarea();
         openWorkspaceSlide('chat', 'upload');
     } else if (requestedMode && (requestedMode === 'chat' || requestedMode === 'papers' || requestedMode === 'gaps' || requestedMode === 'compare')) {
         openWorkspaceSlide(requestedMode);
+    } else if (isReload && sessionMode && sessionMode !== 'home') {
+        // Page was refreshed while in an active workspace mode — restore that mode!
+        openWorkspaceSlide(sessionMode);
+    } else if (isReload && activeChatId) {
+        // Page was refreshed with an active chat open — stay in AI Assistant chat!
+        openWorkspaceSlide('chat');
     } else {
-        // Default to the full-screen Homepage starting slide
+        // Every new start begins cleanly from the full-screen Homepage slide
         openHomepageSlide();
     }
     resizeTextarea();

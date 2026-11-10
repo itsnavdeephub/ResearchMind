@@ -1,0 +1,36 @@
+{
+  "document_id": "06d2e25ab863c45035841ae1128945545a81d35bd6016bebe1963dc68998dc33",
+  "filename": "06d2e25ab863c450.pdf",
+  "title": "Mini Lesions Detection on Diabetic Retinopathy Images via Large Scale CNN Features",
+  "extraction": {
+    "methods": [
+      {
+        "name": "Large-size Feature Pyramid Network (LFPN)",
+        "details": "Preserves more image details for mini lesion instance detection by using a stride-1 feature map, the same size as the input image, for RoI-pooling and classification in RCNN. Uses the top layer for region proposal and maps ROIs to the stride-1 feature map."
+      }
+    ],
+    "datasets": [
+      {
+        "name": "Custom Dataset",
+        "size": 5198,
+        "split_or_usage": "training / validation"
+      }
+    ],
+    "findings": [
+      {
+        "claim": "Superiority of proposed method over FPN and Faster RCNN",
+        "values": []
+      }
+    ],
+    "explicit_limitations": [
+      {
+        "description": "Not explicitly stated in the provided excerpt."
+      }
+    ],
+    "observed_failure_cases": [
+      {
+        "description": "Not explicitly stated in the provided excerpt."
+      }
+    ]
+  }
+}

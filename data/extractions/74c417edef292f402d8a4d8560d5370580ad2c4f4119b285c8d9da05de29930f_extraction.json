@@ -1,0 +1,32 @@
+{
+  "document_id": "74c417edef292f402d8a4d8560d5370580ad2c4f4119b285c8d9da05de29930f",
+  "title": "Predicting Tumor Category Using Artificial Neural Networks",
+  "extraction": {
+    "methods": [
+      {
+        "name": "Multilayer Perceptron Neural Network",
+        "details": "The model uses a multilayer perceptron topology with a linear sigmoid activation function."
+      }
+    ],
+    "datasets": [
+      {
+        "name": "Primary Tumor",
+        "size": "Not specified",
+        "split_or_usage": "Training and testing"
+      }
+    ],
+    "findings": [
+      {
+        "claim": "The ANN model correctly predicts the tumor category",
+        "values": [
+          "76.67% accuracy"
+        ]
+      }
+    ],
+    "explicit_limitations": [
+      {
+        "description": "The size of the dataset used for training and testing is not specified in the provided text."
+      }
+    ]
+  }
+}

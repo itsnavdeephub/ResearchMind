@@ -1,0 +1,38 @@
+{
+  "document_id": "8c5dc4ca43ea1585f76f8c7f56feb9620446375fe09b1205aebee52cb574f8d8",
+  "filename": "8c5dc4ca43ea1585.pdf",
+  "title": "An Intelligent Multimodal Deep Learning Framework for Early Diagnosis of Diabetic and Hypertensive Retinopathy Using Retinal Fundus Images",
+  "extraction": {
+    "methods": [
+      {
+        "name": "Hybrid Mode",
+        "details": "A MATLAB-developed hybrid model integrating fundus imaging with systemic clinical biomarkers and electronic health records for the classification of Diabetic Retinopathy (DR) and Hypertensive Retinopathy (HR)."
+      }
+    ],
+    "datasets": [
+      {
+        "name": null,
+        "size": null,
+        "split_or_usage": null
+      }
+    ],
+    "findings": [
+      {
+        "claim": "detection accuracy",
+        "values": [
+          "98%"
+        ]
+      }
+    ],
+    "explicit_limitations": [
+      {
+        "description": "No specific limitations mentioned in the provided abstract."
+      }
+    ],
+    "observed_failure_cases": [
+      {
+        "description": "No specific failure cases or misclassification modes noted in the provided abstract."
+      }
+    ]
+  }
+}
