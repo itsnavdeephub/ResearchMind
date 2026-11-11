@@ -1,4 +1,13 @@
 import sys
+import os
+
+# Explicitly initialize torch cuda so PyTorch safely queries and handles NVML state at startup
+try:
+    import torch
+    if torch.cuda.is_available():
+        torch.cuda.init()
+except Exception:
+    pass
 
 # Protect against [Errno 5] Input/output error if terminal disconnects or closes
 class SafeStream:
@@ -31,6 +40,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.config import settings
 from backend.api.routes import router as research_router
 from backend.api.upload import router as upload_router
+from backend.api.manuscript_routes import router as manuscript_router
 
 
 app = FastAPI(
@@ -62,6 +72,7 @@ app.add_middleware(
 
 app.include_router(research_router)
 app.include_router(upload_router)
+app.include_router(manuscript_router)
 
 
 # --------------------------------------------------

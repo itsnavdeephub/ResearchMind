@@ -465,6 +465,108 @@ Standalone research query:
 
         # Research requests go through the existing research pipeline.
         if classification["intent"] == "research":
+            clean_msg = message.strip()
+
+            # 1. Handle generic citation verification requests that lack a specific proposition
+            if re.match(r"^verify empirical citations( and evidence claims)?( across literature)?\.?$", clean_msg, re.I):
+                return {
+                    "status": "success",
+                    "intent": "citation_verification_guidance",
+                    "intent_reason": "User requested citation and empirical claim verification.",
+                    "answer": (
+                        "### 📋 Empirical Citation & Claim Verification\n\n"
+                        "ResearchMind verifies scientific assertions against peer-reviewed literature, "
+                        "checks citation fidelity, and evaluates quantitative evidence to prevent hallucinations.\n\n"
+                        "To verify a specific claim or citation:\n\n"
+                        "1. **Provide a scientific assertion**, for example:\n"
+                        "   - `Verify claim: Quantum transfer learning with ResNet-18 achieves 97% accuracy on diabetic retinopathy detection.`\n"
+                        "   - `Verify claim: Multimodal fusion of UWF-CFP and OCTA images improves diabetic retinopathy severity grading.`\n"
+                        "   - `Verify claim: Ensemble deep learning completely eliminates all false positive diagnoses across every patient cohort.`\n\n"
+                        "2. **Or open the Citation Verifier:** Click the **Citation Verifier** tab in the sidebar to run interactive claim audits with evidence support meters, source quotations, and miscitation detection."
+                    ),
+                    "sources": [],
+                    "plan": [
+                        "Extract the empirical proposition or cited assertion",
+                        "Retrieve dense and sparse evidence passages from academic literature",
+                        "Evaluate veracity: Supported, Contradicted, or Empirical Overclaim",
+                        "Audit citation fidelity and detect potential miscitations",
+                    ],
+                    "verification": {
+                        "verified": True,
+                        "support_score": 1.0,
+                        "message": "Citation Verifier is ready to audit your empirical claims.",
+                        "checks": [],
+                    },
+                    "comparison_table": [],
+                }
+
+            # 2. Handle explicit claim verification requests
+            claim_match = re.match(r"^(?:please\s+)?verify\s+(?:the\s+)?(?:claim|citation|assertion|statement)[:\s]+(.+)$", clean_msg, re.I)
+            if claim_match:
+                extracted_claim = claim_match.group(1).strip()
+                if len(extracted_claim) >= 8:
+                    print(f"[AssistantService] Verifying explicit claim: {extracted_claim}")
+                    v_res = self.research_pipeline.verify_claim(extracted_claim)
+
+                    verdict_emoji = {
+                        "SUPPORTED": "✅",
+                        "CONTRADICTED": "❌",
+                        "PARTIALLY_SUPPORTED": "⚠️",
+                        "UNRESOLVED": "❓",
+                    }.get(v_res.get("verdict", "UNRESOLVED"), "🔍")
+
+                    primary = v_res.get("primary_source") or {}
+                    pri_title = primary.get("title") or "Retrieved Literature"
+                    pri_excerpt = primary.get("excerpt") or ""
+                    pri_doi = primary.get("doi")
+                    pri_doi_str = f" ([DOI]({pri_doi}))" if pri_doi and pri_doi != "N/A" else ""
+
+                    answer_md = (
+                        f"### {verdict_emoji} Claim Verification: [{v_res.get('verdict')} · {int(v_res.get('confidence', 0.8) * 100)}% Confidence]\n\n"
+                        f"**Claim Evaluated:**\n> *\"{extracted_claim}\"*\n\n"
+                        f"**Summary:** {v_res.get('summary', '')}\n\n"
+                        f"**Academic Rationale:**\n{v_res.get('rationale', '')}\n\n"
+                        f"**Primary Grounding Source:**\n"
+                        f"- **Paper:** *{pri_title}*{pri_doi_str}\n"
+                    )
+                    if primary.get("section"):
+                        answer_md += f"- **Section:** {primary.get('section')}\n"
+                    if pri_excerpt:
+                        answer_md += f"- **Decisive Excerpt:**\n  > \"{pri_excerpt}\"\n\n"
+
+                    if v_res.get("citation_fidelity"):
+                        answer_md += f"**Citation Fidelity Audit:**\n{v_res.get('citation_fidelity')}\n\n"
+
+                    checks = v_res.get("checks", [])
+                    if checks:
+                        answer_md += "| Proposition | Alignment | Analysis |\n| :--- | :--- | :--- |\n"
+                        for chk in checks:
+                            sub_c = chk.get("claim", "")
+                            sub_v = chk.get("verdict", "")
+                            sub_r = chk.get("reason", "")
+                            answer_md += f"| {sub_c} | `{sub_v}` | {sub_r} |\n"
+
+                    sources = v_res.get("evidence_sources", [])
+                    return {
+                        "status": "success",
+                        "intent": "claim_verification",
+                        "intent_reason": "Empirical claim verification successfully executed.",
+                        "answer": answer_md,
+                        "sources": sources,
+                        "plan": [
+                            f"Retrieve literature evidence matching claim: '{extracted_claim[:50]}...'",
+                            "Evaluate claim-evidence alignment and fidelity",
+                            "Determine empirical veracity: Supported / Contradicted / Overclaim",
+                        ],
+                        "verification": {
+                            "verified": v_res.get("verdict") == "SUPPORTED",
+                            "support_score": v_res.get("confidence", 0.85),
+                            "message": v_res.get("summary", ""),
+                            "checks": checks,
+                        },
+                        "comparison_table": [],
+                    }
+
             research_query = self.rewrite_research_query(
                 message,
                 messages_history,

@@ -514,3 +514,37 @@ async def get_comparison_available_papers():
             status_code=500,
             detail=f"Failed to fetch available comparison papers: {str(exc)}",
         ) from exc
+
+
+# ---------------------------------------------------------
+# Citation & Claim Verification
+# ---------------------------------------------------------
+
+class ClaimVerificationRequest(BaseModel):
+    claim: str = Field(..., min_length=3, max_length=5000, description="Scientific claim or statement to verify")
+    document_ids: list[str] | None = Field(default=None, max_length=20)
+
+
+@router.post("/verify/claim")
+@router.post("/citations/verify")
+async def verify_empirical_claim(request: ClaimVerificationRequest):
+    """Verify an empirical research claim against indexed literature and return a structured audit."""
+    claim = request.claim.strip()
+    if not claim:
+        raise HTTPException(status_code=400, detail="Claim text is required.")
+
+    try:
+        report = await run_in_threadpool(
+            pipeline.verify_claim,
+            claim,
+            request.document_ids,
+        )
+        return {
+            "status": "success",
+            **report,
+        }
+    except Exception as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Claim verification failed: {str(exc)}",
+        ) from exc

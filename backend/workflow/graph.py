@@ -294,3 +294,77 @@ class ResearchPipeline:
             }
 
         return self.agents.run(query, evidence)
+
+    def verify_claim(
+        self,
+        claim: str,
+        document_ids: list[str] | None = None,
+        candidate_k: int = 30,
+        final_k: int = 8,
+    ) -> dict:
+        """Verify an empirical claim against indexed literature and return a structured audit."""
+        claim = claim.strip()
+        if not claim:
+            return {
+                "verdict": "UNRESOLVED",
+                "confidence": 0.0,
+                "summary": "No claim provided.",
+                "rationale": "Claim text was empty.",
+                "evidence_sources": [],
+            }
+
+        embedding_files = self._find_latest_embeddings()
+        evidence = []
+        if embedding_files:
+            retriever = ResearchRetriever()
+            try:
+                raw_evidence = retriever.search(
+                    query=claim,
+                    candidate_k=candidate_k,
+                    final_k=final_k,
+                )
+                if document_ids:
+                    doc_set = set(document_ids)
+                    evidence = [e for e in raw_evidence if e.get("document_id") in doc_set]
+                    if not evidence:
+                        evidence = raw_evidence
+                else:
+                    evidence = raw_evidence
+            except Exception as e:
+                print(f"[ResearchPipeline] Evidence retrieval error during claim verification: {e}")
+            finally:
+                try:
+                    retriever.close()
+                except Exception:
+                    pass
+
+        # If evidence is completely empty or insufficient, discover relevant literature
+        if not evidence or len(evidence) < 1:
+            print("[ResearchPipeline] No local evidence for claim. Discovering papers...")
+            try:
+                ingestion = AutomaticIngestion()
+                ingestion.run(query=claim, max_results=2)
+                if self._find_latest_embeddings():
+                    retriever = ResearchRetriever()
+                    try:
+                        evidence = retriever.search(query=claim, candidate_k=candidate_k, final_k=final_k)
+                    finally:
+                        retriever.close()
+            except Exception as e:
+                print(f"[ResearchPipeline] Live paper ingestion for claim verification failed: {e}")
+
+        verif_result = self.agents.verifier.verify_claim(claim, evidence)
+        verif_result["claim"] = claim
+        verif_result["evidence_sources"] = [
+            {
+                "rank": idx,
+                "title": item.get("title") or item.get("filename") or f"Source {idx}",
+                "doi": item.get("doi"),
+                "publication_year": item.get("publication_year"),
+                "section": item.get("section") or "Relevant Section",
+                "text": (item.get("text") or "").strip()[:800],
+                "score": round(float(item.get("reranker_score") or item.get("rrf_score") or 0.0), 4),
+            }
+            for idx, item in enumerate(evidence[:6], start=1)
+        ]
+        return verif_result

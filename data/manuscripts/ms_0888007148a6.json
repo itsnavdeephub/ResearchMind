@@ -1,0 +1,335 @@
+{
+  "manuscript_id": "ms_0888007148a6",
+  "title": "Quantum-Classical Hybrid Architectures for Diabetic Retinopathy Triage",
+  "topic": "Diabetic Retinopathy Classification with Quantum Neural Networks",
+  "domain": "Medical Image Analysis / Quantum Machine Learning",
+  "keywords": [
+    "Diabetic Retinopathy",
+    "Quantum Transfer Learning",
+    "MobileNetV3",
+    "CORAL",
+    "Fundus Imaging"
+  ],
+  "problem_statement": "Manual grading of diabetic retinopathy is time-consuming, while existing deep learning architectures suffer from high compute demands and poor calibration across intermediate disease stages.",
+  "research_objectives": [
+    "Develop a hybrid quantum-classical neural network pipeline",
+    "Improve ordinal triage on fundus imaging"
+  ],
+  "research_questions": [
+    "Can parameterized quantum circuits enhance representation of fundus lesions without excessive parameter overhead?"
+  ],
+  "research_gap": "Current quantum ML approaches operate on downscaled 64x64 inputs and lack ordinal loss formulations for progressive retinopathy.",
+  "expected_contributions": [
+    "A parameter-efficient quantum-classical hybrid pipeline with CORAL ordinal classification",
+    "Evaluation on APTOS 2019 and IDRiD benchmarks"
+  ],
+  "paper_type": "Original Research Paper",
+  "proposed_methodology": "MobileNetV3 feature extractor coupled with a 4-qubit parameterized variational quantum circuit and CORAL ordinal head",
+  "dataset_info": "APTOS 2019 Blindness Detection (3,662 fundus images) and IDRiD (516 images)",
+  "experimental_status": "planned",
+  "experimental_results": "",
+  "target_publisher": "IEEE",
+  "target_journal": "IEEE Transactions on Medical Imaging",
+  "author_info": [],
+  "writing_preferences": {
+    "tone": "academic_formal",
+    "reference_style": "ieee"
+  },
+  "citations": [
+    {
+      "index": 1,
+      "document_id": "fcaf6fe1f9755aed72d183af6e41c870fecbc66852f657ef98bb1af9385fe064",
+      "title": "Detection and classification of Diabetic Retinopathy in Retinal Images using ANN",
+      "authors": [],
+      "publication_year": 2016,
+      "doi": "https://doi.org/10.5281/zenodo.21600249",
+      "journal": "",
+      "source_url": "https://openalex.org/W2530047516",
+      "snippet": "Diabetic retinopathy is a Complication of diabetes that causes vision loss if it is not recognized and treated timely. It is characterized by the changes in blood vessels and abnormalities in macular region. To detect these abnormalities manually, ophthalmologists perform pupil dilation which irritates patient eye. To overcome this drawback, image processing technique is used in diabetic retinopathy. And a completely automated system is presented in this paper for the detection and classification of diabetic retinopathy. This paper focuses on Artificial Neural Network (ANN) to detect diabetic retinopathy in retinal fundus images. To develop this proposed system, a detection of microaneurysms, exudates and blood vessels is done from retinal fundus images. GLCM is formed using MATLAB functio"
+    },
+    {
+      "index": 2,
+      "document_id": "533b5bcf09e2a094edd6d0c8da9ba7c39e271b4808a9b528b795aced13fd27e2",
+      "title": "Diabetic Retinopathy Detection Using Quantum Transfer Learning",
+      "authors": [],
+      "publication_year": 2024,
+      "doi": "https://doi.org/10.48550/arxiv.2405.01734",
+      "journal": "",
+      "source_url": "",
+      "snippet": "Diabetic Retinopathy (DR), a prevalent complication in diabetes patients, can lead to vision impairment due to lesions formed on the retina. Detecting DR at an advanced stage often results in irreversible blindness. The traditional process of diagnosing DR through retina fundus images by ophthalmologists is not only time-intensive but also expensive. While classical transfer learning models have been widely adopted for computer-aided detection of DR, their high maintenance costs can hinder their detection efficiency. In contrast, Quantum Transfer Learning offers a more effective solution to this challenge. This approach is notably advantageous because it operates on heuristic principles, making it highly optimized for the task. Our proposed methodology leverages this hybrid quantum transfe"
+    },
+    {
+      "index": 3,
+      "document_id": "fbdbbc008bc3582b7c3fb1bd8412cf700a335dbb6b5326c315ddea2fe62e0ea3",
+      "title": "Quantum driven deep learning for enhanced diabetic retinopathy detection",
+      "authors": [],
+      "publication_year": 2024,
+      "doi": "https://doi.org/10.30574/wjarr.2024.22.1.0964",
+      "journal": "",
+      "source_url": "",
+      "snippet": "Traditional convolutional neural networks (CNNs) have shown potential for recognizing retinopathy caused by diabetes (DR). However, developing quantum computing has the possibility for improved feature representation. We propose a hybrid approach that combines classical CNNs with quantum circuits to capitalize on both classical and quantum information for DR classification. Using the Keras and Qiskit frameworks, our model encodes picture features into quantum states, allowing for richer representations. Through experiments on a collection of retinal pictures, our model displays competitive performance, with excellent reliability and precision in categorizing DR severity levels. This combination of classical and quantum paradigms offers a fresh approach to enhancing DR diagnosis and therapy"
+    },
+    {
+      "index": 4,
+      "document_id": "05f323fefbbe4ac3c76e43e232f328f22391e76fe2e8a66d1f2deb505a55c536",
+      "title": "Mobile-Ready Automated Triage of Diabetic Retinopathy Using Digital Fundus Images",
+      "authors": [],
+      "publication_year": 2026,
+      "doi": "",
+      "journal": "",
+      "source_url": "",
+      "snippet": "**Abstract.** Diabetic Retinopathy (DR) is a major cause of vision impairment worldwide. However, manual diagnosis is often time-consuming and prone to errors, leading to delays in screening. This paper presents a lightweight, automated deep learning framework aimed at efficiently assessing DR severity from digital fundus images. We use the MobileNetV3 architecture along with a Consistent Rank Logits (CORAL) head to handle the ordered nature of disease progression while maintaining computational efficiency for environments with limited resources. The model is trained and validated on a combined dataset of APTOS 2019 and IDRiD images, using a strong preprocessing pipeline that includes circular cropping and Ben Graham’s method to normalize domain differences. Extensive experiments, such as "
+    }
+  ],
+  "sections": [
+    {
+      "section_id": "title",
+      "section_order": 1,
+      "section_title": "Title",
+      "subsections": [
+        "Concise, descriptive academic title"
+      ],
+      "content": "# Quantum-Classical Hybrid Architectures for Diabetic Retinopathy Triage",
+      "evidence_references": [],
+      "generation_status": "drafted",
+      "verification_status": "unverified",
+      "verification_notes": "",
+      "word_count": 8,
+      "updated_at": "2026-11-10T13:41:44.905531+00:00",
+      "version_history": [
+        {
+          "version": 1,
+          "content": "# Quantum-Classical Hybrid Architectures for Diabetic Retinopathy Triage",
+          "action": "initial_structure",
+          "timestamp": "2026-11-10T13:41:44.905531+00:00"
+        }
+      ]
+    },
+    {
+      "section_id": "abstract",
+      "section_order": 2,
+      "section_title": "Abstract",
+      "subsections": [
+        "Background",
+        "Objective",
+        "Method",
+        "Results",
+        "Conclusion"
+      ],
+      "content": "",
+      "evidence_references": [],
+      "generation_status": "not_started",
+      "verification_status": "unverified",
+      "verification_notes": "",
+      "word_count": 0,
+      "updated_at": "2026-11-10T13:41:44.905531+00:00",
+      "version_history": []
+    },
+    {
+      "section_id": "keywords",
+      "section_order": 3,
+      "section_title": "Keywords",
+      "subsections": [
+        "4-7 representative index terms"
+      ],
+      "content": "**Keywords:** Diabetic Retinopathy, Quantum Transfer Learning, MobileNetV3, CORAL, Fundus Imaging",
+      "evidence_references": [],
+      "generation_status": "drafted",
+      "verification_status": "unverified",
+      "verification_notes": "",
+      "word_count": 10,
+      "updated_at": "2026-11-10T13:41:44.905531+00:00",
+      "version_history": [
+        {
+          "version": 1,
+          "content": "**Keywords:** Diabetic Retinopathy, Quantum Transfer Learning, MobileNetV3, CORAL, Fundus Imaging",
+          "action": "initial_structure",
+          "timestamp": "2026-11-10T13:41:44.905531+00:00"
+        }
+      ]
+    },
+    {
+      "section_id": "introduction",
+      "section_order": 4,
+      "section_title": "Introduction",
+      "subsections": [
+        "Background & Context",
+        "Research Motivation",
+        "Problem Statement",
+        "Research Objectives",
+        "Research Contributions"
+      ],
+      "content": "",
+      "evidence_references": [],
+      "generation_status": "not_started",
+      "verification_status": "unverified",
+      "verification_notes": "",
+      "word_count": 0,
+      "updated_at": "2026-11-10T13:41:44.905531+00:00",
+      "version_history": []
+    },
+    {
+      "section_id": "related-work-literature-review",
+      "section_order": 5,
+      "section_title": "Related Work / Literature Review",
+      "subsections": [
+        "State-of-the-Art Survey",
+        "Taxonomy of Approaches",
+        "Critical Comparative Synthesis"
+      ],
+      "content": "",
+      "evidence_references": [],
+      "generation_status": "not_started",
+      "verification_status": "unverified",
+      "verification_notes": "",
+      "word_count": 0,
+      "updated_at": "2026-11-10T13:41:44.905531+00:00",
+      "version_history": []
+    },
+    {
+      "section_id": "research-gap",
+      "section_order": 6,
+      "section_title": "Research Gap",
+      "subsections": [
+        "Identified Limitations of Existing Works",
+        "Open Technical Bottlenecks",
+        "Justification for Proposed Study"
+      ],
+      "content": "",
+      "evidence_references": [],
+      "generation_status": "not_started",
+      "verification_status": "unverified",
+      "verification_notes": "",
+      "word_count": 0,
+      "updated_at": "2026-11-10T13:41:44.905531+00:00",
+      "version_history": []
+    },
+    {
+      "section_id": "proposed-methodology",
+      "section_order": 7,
+      "section_title": "Proposed Methodology",
+      "subsections": [
+        "Research Design & Framework",
+        "Proposed Architecture",
+        "Dataset Description",
+        "Data Preprocessing",
+        "Proposed Algorithms or Models",
+        "Experimental Setup & Implementation Details",
+        "Evaluation Metrics"
+      ],
+      "content": "",
+      "evidence_references": [],
+      "generation_status": "not_started",
+      "verification_status": "unverified",
+      "verification_notes": "",
+      "word_count": 0,
+      "updated_at": "2026-11-10T13:41:44.905531+00:00",
+      "version_history": []
+    },
+    {
+      "section_id": "results-and-experimental-analysis",
+      "section_order": 8,
+      "section_title": "Results and Experimental Analysis",
+      "subsections": [
+        "Empirical Performance Comparison",
+        "Ablation Study",
+        "Statistical Significance & Analysis"
+      ],
+      "content": "",
+      "evidence_references": [],
+      "generation_status": "not_started",
+      "verification_status": "unverified",
+      "verification_notes": "",
+      "word_count": 0,
+      "updated_at": "2026-11-10T13:41:44.905531+00:00",
+      "version_history": []
+    },
+    {
+      "section_id": "discussion",
+      "section_order": 9,
+      "section_title": "Discussion",
+      "subsections": [
+        "Interpretation of Findings",
+        "Architectural Trade-offs",
+        "Clinical or Practical Implications"
+      ],
+      "content": "",
+      "evidence_references": [],
+      "generation_status": "not_started",
+      "verification_status": "unverified",
+      "verification_notes": "",
+      "word_count": 0,
+      "updated_at": "2026-11-10T13:41:44.905531+00:00",
+      "version_history": []
+    },
+    {
+      "section_id": "limitations",
+      "section_order": 10,
+      "section_title": "Limitations",
+      "subsections": [
+        "Author-Acknowledged Constraints",
+        "Assumptions & Failure Modes"
+      ],
+      "content": "",
+      "evidence_references": [],
+      "generation_status": "not_started",
+      "verification_status": "unverified",
+      "verification_notes": "",
+      "word_count": 0,
+      "updated_at": "2026-11-10T13:41:44.905531+00:00",
+      "version_history": []
+    },
+    {
+      "section_id": "future-work",
+      "section_order": 11,
+      "section_title": "Future Work",
+      "subsections": [
+        "Potential Algorithmic Extensions",
+        "Broader Validation Plans"
+      ],
+      "content": "",
+      "evidence_references": [],
+      "generation_status": "not_started",
+      "verification_status": "unverified",
+      "verification_notes": "",
+      "word_count": 0,
+      "updated_at": "2026-11-10T13:41:44.905531+00:00",
+      "version_history": []
+    },
+    {
+      "section_id": "conclusion",
+      "section_order": 12,
+      "section_title": "Conclusion",
+      "subsections": [
+        "Summary of Core Findings",
+        "Impact on Research Community"
+      ],
+      "content": "",
+      "evidence_references": [],
+      "generation_status": "not_started",
+      "verification_status": "unverified",
+      "verification_notes": "",
+      "word_count": 0,
+      "updated_at": "2026-11-10T13:41:44.905531+00:00",
+      "version_history": []
+    },
+    {
+      "section_id": "references",
+      "section_order": 13,
+      "section_title": "References",
+      "subsections": [
+        "Complete peer-reviewed bibliographic citations"
+      ],
+      "content": "",
+      "evidence_references": [],
+      "generation_status": "not_started",
+      "verification_status": "unverified",
+      "verification_notes": "",
+      "word_count": 0,
+      "updated_at": "2026-11-10T13:41:44.905531+00:00",
+      "version_history": []
+    }
+  ],
+  "created_at": "2026-11-10T13:41:44.905455+00:00",
+  "updated_at": "2026-11-10T14:22:43.283423+00:00"
+}

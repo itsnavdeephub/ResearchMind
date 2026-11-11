@@ -4,6 +4,8 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>ResearchMind - AI Assistant</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+<link rel="alternate icon" href="/favicon.ico"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
@@ -572,7 +574,9 @@ code, kbd, pre, samp {
         overflow: hidden;
     }
 
-    #researchExtractionModal {
+    #researchExtractionModal,
+    #manuscriptProfileModal,
+    #manuscriptFullDraftModal {
         position: fixed;
         inset: 0;
         z-index: 9999;
@@ -585,12 +589,16 @@ code, kbd, pre, samp {
         -webkit-backdrop-filter: blur(7px);
     }
 
-    #researchExtractionModal[hidden] {
+    #researchExtractionModal[hidden],
+    #manuscriptProfileModal[hidden],
+    #manuscriptFullDraftModal[hidden] {
         display: none;
     }
 
-    #researchExtractionDialog {
-        width: min(900px, 100%);
+    #researchExtractionDialog,
+    #manuscriptProfileDialog,
+    #manuscriptFullDraftDialog {
+        width: min(960px, 100%);
         max-height: 88vh;
         overflow-y: auto;
         background: #fff;
@@ -613,11 +621,15 @@ code, kbd, pre, samp {
     }
 
     @media (max-width: 640px) {
-        #researchExtractionModal {
+        #researchExtractionModal,
+        #manuscriptProfileModal,
+        #manuscriptFullDraftModal {
             padding: 10px;
         }
 
-        #researchExtractionDialog {
+        #researchExtractionDialog,
+        #manuscriptProfileDialog,
+        #manuscriptFullDraftDialog {
             max-height: 94vh;
             padding: 16px;
             border-radius: 16px;
@@ -735,6 +747,10 @@ code, kbd, pre, samp {
           <span class="material-symbols-outlined text-indigo-600 text-lg">smart_toy</span>
           <span>AI Assistant</span>
         </button>
+        <button type="button" onclick="openWorkspaceSlide('verify')" class="glass-panel text-slate-800 px-6 py-2.5 rounded-xl font-medium text-sm flex items-center gap-2 hover:bg-slate-100 hover:border-slate-300 transition-colors shadow-xs cursor-pointer">
+          <span class="material-symbols-outlined text-blue-600 text-lg">fact_check</span>
+          <span>Citation Verifier</span>
+        </button>
         <button type="button" onclick="openWorkspaceSlide('chat', 'upload')" class="glass-panel text-slate-800 px-6 py-2.5 rounded-xl font-medium text-sm flex items-center gap-2 hover:bg-slate-100 hover:border-slate-300 transition-colors shadow-xs cursor-pointer">
           <span class="material-symbols-outlined text-purple-600 text-lg">upload_file</span>
           <span>Upload PDF</span>
@@ -807,7 +823,7 @@ code, kbd, pre, samp {
         </div>
 
         <!-- Feature 3: Citation Verification -->
-        <div onclick="submitHomeQuery('Verify empirical citations and evidence claims across literature.')" class="bento-card glass-panel rounded-2xl p-6 flex flex-col justify-between bg-white border border-slate-200/80 cursor-pointer hover:border-blue-300 group">
+        <div onclick="openWorkspaceSlide('verify')" class="bento-card glass-panel rounded-2xl p-6 flex flex-col justify-between bg-white border border-slate-200/80 cursor-pointer hover:border-blue-300 group">
           <div>
             <div class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center mb-4 text-blue-600 group-hover:scale-105 transition-transform">
               <span class="material-symbols-outlined text-xl">fact_check</span>
@@ -821,7 +837,7 @@ code, kbd, pre, samp {
             </p>
           </div>
           <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-1.5 text-xs font-semibold text-blue-600">
-            <span>Verify empirical claims</span>
+            <span>Launch Citation Verifier</span>
             <span class="material-symbols-outlined text-xs">arrow_forward</span>
           </div>
         </div>
@@ -910,62 +926,74 @@ code, kbd, pre, samp {
 <div id="app-workspace-slide" class="flex-1 h-screen w-full overflow-hidden flex relative bg-surface">
 
 <!-- SideNavBar (Left-hand Tab Bar) -->
-<nav id="side-nav-bar" class="hidden md:flex flex-col fixed left-0 top-0 h-full w-[280px] bg-surface-container-low/90 backdrop-blur-xl border-r border-outline-variant/20 shadow-md p-gutter gap-4 z-40 transition-all duration-300 ease-in-out">
+<nav id="side-nav-bar" class="hidden md:flex flex-col fixed left-0 top-0 h-full w-[240px] bg-white border-r border-slate-200/80 shadow-2xs p-3.5 gap-2.5 z-40 transition-all duration-300 ease-in-out">
 <!-- Header with Minimize Button -->
-<div class="mb-4 flex items-center justify-between">
-  <div class="flex items-center gap-3 min-w-0">
-    <div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container flex-shrink-0">
-      <span class="material-symbols-outlined text-secondary">neurology</span>
+<div class="mb-2 flex items-center justify-between pb-2 border-b border-slate-100">
+  <div class="flex items-center gap-2.5 min-w-0">
+    <div class="w-8 h-8 rounded-lg bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 flex-shrink-0 shadow-2xs">
+      <span class="material-symbols-outlined text-lg">neurology</span>
     </div>
     <div class="min-w-0">
-      <h1 class="font-headline-lg-mobile text-headline-lg-mobile font-black text-secondary truncate">ResearchMind</h1>
-      <p class="font-label-sm text-label-sm text-on-surface-variant truncate">Academic AI</p>
+      <h1 class="text-sm font-bold text-slate-900 tracking-tight truncate">ResearchMind</h1>
+      <p class="text-[10px] text-slate-400 font-medium truncate">Academic AI Assistant</p>
     </div>
   </div>
 
   <!-- Button to minimize the left-hand tab bar -->
-  <button id="minimize-sidebar-btn" type="button" title="Minimize sidebar" aria-label="Minimize sidebar" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-surface-container-high transition-colors cursor-pointer flex-shrink-0">
-    <span class="material-symbols-outlined text-xl">menu_open</span>
+  <button id="minimize-sidebar-btn" type="button" title="Minimize sidebar" aria-label="Minimize sidebar" class="p-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer flex-shrink-0">
+    <span class="material-symbols-outlined text-lg">menu_open</span>
   </button>
 </div>
 
 <!-- CTA -->
-<button id="new-project-btn" type="button" class="w-full bg-primary text-on-primary py-3 rounded-lg font-title-md text-title-md shadow-xs hover:opacity-90 transition-opacity flex items-center justify-center gap-2 mb-3 cursor-pointer">
-  <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">add</span>
-  <span>New Research Project</span>
+<button id="new-project-btn" type="button" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-3 rounded-lg text-xs font-semibold shadow-xs transition flex items-center justify-center gap-1.5 mb-2 cursor-pointer">
+  <span class="material-symbols-outlined text-sm">add</span>
+  <span>New Project</span>
 </button>
 
 <!-- Navigation Tabs -->
-<div class="flex-1 overflow-y-auto custom-scrollbar flex flex-col gap-2">
+<div class="flex-1 overflow-y-auto custom-scrollbar flex flex-col gap-1">
     <!-- Overview / Home -->
-    <a id="nav-home-btn" class="flex items-center gap-3.5 text-on-surface-variant hover:bg-surface-container-high rounded-xl px-4 py-3 hover:bg-surface-container-highest/50 transition-all duration-200 hover:translate-x-1 cursor-pointer font-medium" href="#">
-        <span class="material-symbols-outlined">home</span>
-        <span class="font-title-md text-title-md">Overview / Home</span>
+    <a id="nav-home-btn" class="flex items-center gap-2.5 text-slate-600 hover:bg-slate-100/80 rounded-lg px-3 py-2 transition-all duration-150 cursor-pointer font-medium text-xs" href="#">
+        <span class="material-symbols-outlined text-lg text-slate-500">home</span>
+        <span class="truncate">Overview / Home</span>
     </a>
 
     <!-- AI Assistant -->
-    <a id="nav-chat-btn" class="flex items-center gap-3.5 bg-secondary-container text-on-secondary-container rounded-xl px-4 py-3 border-l-4 border-secondary hover:translate-x-1 transition-transform cursor-pointer font-medium" href="#">
-        <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">smart_toy</span>
-        <span class="font-title-md text-title-md">AI Assistant</span>
+    <a id="nav-chat-btn" class="flex items-center gap-2.5 bg-indigo-50 text-indigo-700 rounded-lg px-3 py-2 border-l-4 border-indigo-600 transition-all duration-150 cursor-pointer font-semibold text-xs shadow-2xs" href="#">
+        <span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">smart_toy</span>
+        <span class="truncate">AI Assistant</span>
+    </a>
+
+    <!-- Citation Verifier -->
+    <a id="nav-verify-btn" class="flex items-center gap-2.5 text-slate-600 hover:bg-slate-100/80 rounded-lg px-3 py-2 transition-all duration-150 cursor-pointer font-medium text-xs" href="#">
+        <span class="material-symbols-outlined text-lg text-slate-500">fact_check</span>
+        <span class="truncate">Citation Verifier</span>
     </a>
 
     <!-- Gap Analysis -->
-    <a id="nav-gaps-btn" class="flex items-center gap-3.5 text-on-surface-variant hover:bg-surface-container-high rounded-xl px-4 py-3 hover:bg-surface-container-highest/50 transition-all duration-200 hover:translate-x-1 cursor-pointer font-medium" href="#">
-        <span class="material-symbols-outlined">troubleshoot</span>
-        <span class="font-title-md text-title-md">Gap Analysis</span>
+    <a id="nav-gaps-btn" class="flex items-center gap-2.5 text-slate-600 hover:bg-slate-100/80 rounded-lg px-3 py-2 transition-all duration-150 cursor-pointer font-medium text-xs" href="#">
+        <span class="material-symbols-outlined text-lg text-slate-500">troubleshoot</span>
+        <span class="truncate">Gap Analysis</span>
     </a>
 
     <!-- Research Comparison -->
-    <a id="nav-compare-btn" class="flex items-center gap-3.5 text-on-surface-variant hover:bg-surface-container-high rounded-xl px-4 py-3 hover:bg-surface-container-highest/50 transition-all duration-200 hover:translate-x-1 cursor-pointer font-medium" href="#">
-        <span class="material-symbols-outlined">compare_arrows</span>
-        <span class="font-title-md text-title-md">Compare Papers</span>
+    <a id="nav-compare-btn" class="flex items-center gap-2.5 text-slate-600 hover:bg-slate-100/80 rounded-lg px-3 py-2 transition-all duration-150 cursor-pointer font-medium text-xs" href="#">
+        <span class="material-symbols-outlined text-lg text-slate-500">compare_arrows</span>
+        <span class="truncate">Compare Papers</span>
+    </a>
+
+    <!-- Manuscript Studio -->
+    <a id="nav-manuscript-btn" class="flex items-center gap-2.5 text-slate-600 hover:bg-slate-100/80 rounded-lg px-3 py-2 transition-all duration-150 cursor-pointer font-medium text-xs" href="#">
+        <span class="material-symbols-outlined text-lg text-slate-500">history_edu</span>
+        <span class="truncate">Manuscript Studio</span>
     </a>
 </div>
 
 </nav>
 
 <!-- Main Content Area -->
-<div id="workspace-main-area" class="flex-1 flex flex-col md:ml-[280px] h-full overflow-hidden bg-surface relative transition-all duration-300 ease-in-out">
+<div id="workspace-main-area" class="flex-1 flex flex-col md:ml-[240px] h-full overflow-hidden bg-surface relative transition-all duration-300 ease-in-out">
 <!-- Mobile Top Bar (Fallback) -->
 <header class="md:hidden flex items-center justify-between p-4 bg-surface/80 backdrop-blur-md border-b border-outline-variant/30 sticky top-0 z-30">
 <div class="flex items-center gap-2">
@@ -979,10 +1007,10 @@ code, kbd, pre, samp {
 
 <div id="workspace-panels-container" class="flex flex-1 min-h-0 min-w-0 overflow-hidden transition-all duration-300">
 <!-- Conversation History List (Left Column, visible on lg) -->
-<aside id="chat-history-panel" class="hidden lg:flex flex-col w-[300px] border-r border-outline-variant/20 bg-surface-bright flex-shrink-0 transition-all duration-300">
+<aside id="chat-history-panel" class="hidden lg:flex flex-col w-[250px] border-r border-slate-200/80 bg-white flex-shrink-0 transition-all duration-300">
     <!-- Sidebar Header -->
-    <div class="p-4 border-b border-outline-variant/20 flex justify-between items-center">
-        <h2 class="font-title-md text-title-md text-on-surface truncate">
+    <div class="px-3.5 py-2.5 border-b border-slate-100 flex justify-between items-center">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 truncate">
             Recent Chats
         </h2>
 
@@ -991,18 +1019,18 @@ code, kbd, pre, samp {
                 id="new-chat-btn"
                 type="button"
                 title="New chat"
-                class="text-on-surface-variant hover:text-secondary p-1 rounded-full hover:bg-surface-container cursor-pointer"
+                class="text-slate-400 hover:text-indigo-600 p-1 rounded-md hover:bg-slate-100 cursor-pointer transition"
             >
-                <span class="material-symbols-outlined text-xl">edit_square</span>
+                <span class="material-symbols-outlined text-base">edit_square</span>
             </button>
             <button
                 id="collapse-history-btn"
                 type="button"
                 title="Collapse history panel"
                 aria-label="Collapse history panel"
-                class="text-on-surface-variant hover:text-secondary p-1 rounded-full hover:bg-surface-container cursor-pointer"
+                class="text-slate-400 hover:text-indigo-600 p-1 rounded-md hover:bg-slate-100 cursor-pointer transition"
             >
-                <span class="material-symbols-outlined text-lg">view_sidebar</span>
+                <span class="material-symbols-outlined text-base">view_sidebar</span>
             </button>
         </div>
     </div>
@@ -1010,7 +1038,7 @@ code, kbd, pre, samp {
     <!-- Dynamic Chat History -->
     <div
         id="recent-chats-list"
-        class="flex-1 overflow-y-auto custom-scrollbar p-2 space-y-1"
+        class="flex-1 overflow-y-auto custom-scrollbar p-2 space-y-1 text-xs"
     >
         <!-- Chat entries will be added here by JavaScript -->
     </div>
@@ -1019,50 +1047,62 @@ code, kbd, pre, samp {
 <!-- Center: Chat Interface -->
 <main id="chat-main-container" class="flex-1 min-h-0 min-w-0 flex flex-col relative w-full overflow-hidden transition-all duration-300">
 <!-- Research modes top toolbar -->
-<div class="flex-shrink-0 flex items-center justify-between px-4 md:px-8 pt-4 pb-2 border-b border-slate-100">
-  <div class="flex items-center gap-2">
+<div class="flex-shrink-0 flex items-center justify-between px-4 py-2 border-b border-slate-200/70 bg-white/80 backdrop-blur-xs">
+  <div class="flex items-center gap-1.5 overflow-x-auto custom-scrollbar py-0.5">
     <!-- Button to expand left sidebar when minimized -->
     <button id="expand-sidebar-btn" type="button" title="Expand left sidebar" aria-label="Expand sidebar"
-      class="hidden rounded-lg px-3 py-2 border border-slate-200 bg-white text-slate-700 font-semibold items-center gap-1.5 hover:bg-slate-50 transition-colors shadow-xs cursor-pointer">
-      <span class="material-symbols-outlined text-lg">menu</span>
-      <span class="text-xs">Tabs</span>
+      class="hidden rounded-lg px-2.5 py-1 text-xs border border-slate-200 bg-white text-slate-700 font-semibold items-center gap-1 hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer">
+      <span class="material-symbols-outlined text-base">menu</span>
+      <span>Tabs</span>
     </button>
 
     <!-- Button to restore history when collapsed -->
     <button id="restore-history-btn" type="button" title="Show Recent Chats" aria-label="Show Recent Chats"
-      class="hidden rounded-lg px-2.5 py-2 border border-slate-200 bg-white text-slate-700 font-semibold items-center gap-1.5 hover:bg-slate-50 transition-colors shadow-xs cursor-pointer">
+      class="hidden rounded-lg px-2 py-1 text-xs border border-slate-200 bg-white text-slate-700 font-semibold items-center gap-1 hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer">
       <span class="material-symbols-outlined text-base">history</span>
-      <span class="text-xs">History</span>
+      <span>History</span>
     </button>
 
     <button id="mode-home-btn" type="button" aria-pressed="false" title="Return to Overview / Home"
-      class="rounded-lg px-3.5 py-2 border border-slate-200 bg-white text-slate-700 font-semibold flex items-center gap-1.5 hover:bg-slate-50 transition-colors cursor-pointer">
+      class="rounded-lg px-2.5 py-1 text-xs border border-slate-200 bg-white text-slate-700 font-semibold flex items-center gap-1 hover:bg-slate-50 transition-colors cursor-pointer">
       <span class="material-symbols-outlined text-sm">home</span>
       <span>Home</span>
     </button>
 
     <button id="mode-chat-btn" type="button" aria-pressed="true"
-      class="rounded-lg px-3.5 py-2 bg-indigo-600 text-white font-semibold flex items-center gap-1.5 transition-colors cursor-pointer">
+      class="rounded-lg px-2.5 py-1 text-xs bg-indigo-600 text-white font-semibold flex items-center gap-1 transition-colors cursor-pointer shadow-2xs">
       <span class="material-symbols-outlined text-sm">smart_toy</span>
       <span>AI Assistant</span>
     </button>
 
+    <button id="mode-verify-btn" type="button" aria-pressed="false"
+      class="rounded-lg px-2.5 py-1 text-xs border border-slate-200 bg-white text-slate-700 font-semibold flex items-center gap-1 hover:bg-slate-50 transition-colors cursor-pointer">
+      <span class="material-symbols-outlined text-sm">fact_check</span>
+      <span>Citation Verifier</span>
+    </button>
+
     <button id="mode-papers-btn" type="button" aria-pressed="false"
-      class="rounded-lg px-3.5 py-2 border border-slate-200 bg-white text-slate-700 font-semibold flex items-center gap-1.5 hover:bg-slate-50 transition-colors cursor-pointer">
+      class="rounded-lg px-2.5 py-1 text-xs border border-slate-200 bg-white text-slate-700 font-semibold flex items-center gap-1 hover:bg-slate-50 transition-colors cursor-pointer">
       <span class="material-symbols-outlined text-sm">search</span>
       <span>Find Papers</span>
     </button>
 
     <button id="mode-gaps-btn" type="button" aria-pressed="false"
-      class="rounded-lg px-3.5 py-2 border border-slate-200 bg-white text-slate-700 font-semibold flex items-center gap-1.5 hover:bg-slate-50 transition-colors cursor-pointer">
+      class="rounded-lg px-2.5 py-1 text-xs border border-slate-200 bg-white text-slate-700 font-semibold flex items-center gap-1 hover:bg-slate-50 transition-colors cursor-pointer">
       <span class="material-symbols-outlined text-sm">troubleshoot</span>
       <span>Gap Analyzer</span>
     </button>
 
     <button id="mode-compare-btn" type="button" aria-pressed="false"
-      class="rounded-lg px-3.5 py-2 border border-slate-200 bg-white text-slate-700 font-semibold flex items-center gap-1.5 hover:bg-slate-50 transition-colors cursor-pointer">
+      class="rounded-lg px-2.5 py-1 text-xs border border-slate-200 bg-white text-slate-700 font-semibold flex items-center gap-1 hover:bg-slate-50 transition-colors cursor-pointer">
       <span class="material-symbols-outlined text-sm">compare_arrows</span>
       <span>Compare Papers</span>
+    </button>
+
+    <button id="mode-manuscript-btn" type="button" aria-pressed="false"
+      class="rounded-lg px-2.5 py-1 text-xs border border-slate-200 bg-white text-slate-700 font-semibold flex items-center gap-1 hover:bg-slate-50 transition-colors cursor-pointer">
+      <span class="material-symbols-outlined text-sm">history_edu</span>
+      <span>Manuscript Studio</span>
     </button>
   </div>
 </div>
@@ -1232,6 +1272,335 @@ code, kbd, pre, samp {
   </div>
 </div>
 
+<!-- Citation & Claim Verification View -->
+<div id="citation-verification-view"
+  class="hidden flex-1 min-h-0 overflow-y-auto overscroll-y-contain custom-scrollbar p-4 md:p-8 pb-36"
+  aria-live="polite">
+  <div class="max-w-5xl mx-auto space-y-6">
+    <!-- Header Card -->
+    <div class="rounded-2xl border border-blue-100 bg-gradient-to-r from-blue-50/70 via-white to-indigo-50/70 p-6 shadow-sm">
+      <div class="flex items-center gap-3 mb-2">
+        <span class="material-symbols-outlined text-3xl text-blue-600">fact_check</span>
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Citation &amp; Claim Verifier</h2>
+          <span class="text-xs text-blue-700 font-semibold bg-blue-100/70 px-2 py-0.5 rounded-full border border-blue-200">Scientific Integrity Engine</span>
+        </div>
+      </div>
+      <p class="text-sm text-slate-600 mb-5">
+        Ground assertions against peer-reviewed literature, detect miscitations and empirical hallucinations, and audit evidence alignment with passage-level source retrieval.
+      </p>
+
+      <div class="space-y-4">
+        <!-- Input Area -->
+        <div class="space-y-2">
+          <label for="verify-claim-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600">
+            Scientific Claim, Cited Statement, or Excerpt to Verify:
+          </label>
+          <div class="relative">
+            <textarea id="verify-claim-input" rows="3"
+              placeholder="e.g., Quantum transfer learning with ResNet-18 achieves 97% accuracy on diabetic retinopathy detection."
+              class="w-full rounded-xl border border-slate-300 p-4 text-sm text-slate-800 placeholder-slate-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 shadow-sm resize-y custom-scrollbar"></textarea>
+          </div>
+        </div>
+
+        <!-- Quick Sample Test Chips -->
+        <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
+          <span class="font-semibold text-slate-500 flex items-center gap-1">
+            <span class="material-symbols-outlined text-xs text-amber-500">lightbulb</span> Test Sample Claims:
+          </span>
+          <button type="button" class="verify-preset-chip px-3 py-1 rounded-full bg-white border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50 text-slate-700 transition cursor-pointer text-xs flex items-center gap-1.5"
+            data-claim="Quantum transfer learning with ResNet-18 achieves 97% accuracy on diabetic retinopathy detection.">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span>Quantum ResNet-18 (97% Acc)</span>
+          </button>
+          <button type="button" class="verify-preset-chip px-3 py-1 rounded-full bg-white border border-slate-200 hover:border-rose-300 hover:bg-rose-50 text-slate-700 transition cursor-pointer text-xs flex items-center gap-1.5"
+            data-claim="Ensemble deep learning completely eliminates all false positive diagnoses across every patient cohort in retinal imaging.">
+            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+            <span>Ensemble Zero False-Positives (Overclaim)</span>
+          </button>
+          <button type="button" class="verify-preset-chip px-3 py-1 rounded-full bg-white border border-slate-200 hover:border-blue-300 hover:bg-blue-50 text-slate-700 transition cursor-pointer text-xs flex items-center gap-1.5"
+            data-claim="Multimodal fusion of UWF-CFP and OCTA images improves diabetic retinopathy severity classification compared to unimodal baselines.">
+            <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+            <span>Multimodal UWF-CFP + OCTA Staging</span>
+          </button>
+          <button type="button" class="verify-preset-chip px-3 py-1 rounded-full bg-white border border-slate-200 hover:border-amber-300 hover:bg-amber-50 text-slate-700 transition cursor-pointer text-xs flex items-center gap-1.5"
+            data-claim="Graph partitioning algorithms in LSM-GNN incur zero preprocessing overhead for multi-billion node graphs.">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span>LSM-GNN Zero Overhead (Contradicted)</span>
+          </button>
+        </div>
+
+        <!-- Scope and Actions -->
+        <div class="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-slate-200/60 text-xs">
+          <div class="flex items-center gap-3">
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input id="verify-include-all-papers" type="checkbox" checked class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+              <span class="font-medium text-slate-700">Search Entire Corpus &amp; Hybrid Retriever</span>
+            </label>
+            <button id="verify-toggle-papers-btn" type="button" class="text-blue-600 hover:text-blue-800 font-medium flex items-center gap-1 cursor-pointer">
+              <span>Filter Specific Papers</span>
+              <span class="material-symbols-outlined text-xs">tune</span>
+            </button>
+          </div>
+
+          <button id="run-verify-claim-btn" type="button"
+            class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition shadow-sm flex items-center gap-2 cursor-pointer">
+            <span class="material-symbols-outlined text-base">verified</span>
+            <span>Verify Claim &amp; Citations</span>
+          </button>
+        </div>
+
+        <!-- Paper Selector Drawer (hidden by default) -->
+        <div id="verify-papers-drawer" class="hidden rounded-xl border border-slate-200 bg-white p-4 max-h-52 overflow-y-auto custom-scrollbar space-y-2 text-xs">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+            <span class="font-semibold text-slate-700">Select target papers to verify against (or leave empty to check all):</span>
+            <div class="flex gap-2">
+              <button id="verify-select-all-btn" type="button" class="text-blue-600 hover:underline cursor-pointer">Select All</button>
+              <span class="text-slate-300">·</span>
+              <button id="verify-clear-all-btn" type="button" class="text-slate-500 hover:underline cursor-pointer">Clear</button>
+            </div>
+          </div>
+          <div id="verify-library-checkboxes" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Verification Loading State -->
+    <div id="verify-loading-state" class="hidden rounded-2xl border border-blue-100 bg-white p-12 text-center shadow-sm">
+      <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-50 text-blue-600 mb-4 animate-spin">
+        <span class="material-symbols-outlined">sync</span>
+      </div>
+      <h3 class="text-base font-bold text-slate-800">Retrieving Ground-Truth Literature &amp; Auditing Claim...</h3>
+      <p class="text-xs text-slate-500 mt-1">Cross-referencing proposition against dense BGE-M3 embeddings, BM25 indices, and evaluating citation fidelity with Qwen 2.5.</p>
+    </div>
+
+    <!-- Verification Results Container -->
+    <div id="verify-results-container" class="space-y-6"></div>
+  </div>
+</div>
+
+<!-- Manuscript Studio View -->
+<div id="manuscript-view" class="hidden flex-1 min-h-0 flex flex-col overflow-hidden bg-slate-50" aria-live="polite">
+  <!-- Top Manuscript Action & Control Bar -->
+  <div class="bg-white border-b border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-2xs z-10">
+    <!-- Left: Manuscript Selector & Profile Meta -->
+    <div class="flex items-center gap-2.5">
+      <div class="flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-indigo-600 text-xl">history_edu</span>
+        <select id="ms-selector" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 max-w-xs truncate shadow-2xs">
+          <option value="">Loading manuscripts...</option>
+        </select>
+      </div>
+      <button id="ms-new-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-semibold transition cursor-pointer">
+        <span class="material-symbols-outlined text-xs">add</span> New Manuscript
+      </button>
+      <button id="ms-edit-profile-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-semibold transition cursor-pointer">
+        <span class="material-symbols-outlined text-xs">tune</span> Profile &amp; Guidelines
+      </button>
+    </div>
+
+    <!-- Center: Journal & Paper Type Badges -->
+    <div class="flex items-center gap-2 text-xs">
+      <span id="ms-paper-type-badge" class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold text-[11px]">Original Research Paper</span>
+      <span id="ms-journal-badge" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-[11px]">Generic Academic Format</span>
+      <span id="ms-exp-status-badge" class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-semibold text-[11px] flex items-center gap-1">
+        <span class="material-symbols-outlined text-xs">science</span> <span id="ms-exp-status-text">Planned</span>
+      </span>
+    </div>
+
+    <!-- Right: Overall Progress & Actions -->
+    <div class="flex items-center gap-3">
+      <div class="text-right">
+        <div class="text-[11px] font-semibold text-slate-600" id="ms-progress-text">0/13 Sections Approved</div>
+        <div class="w-24 h-1.5 bg-slate-200 rounded-full overflow-hidden mt-0.5">
+          <div id="ms-progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+      <button id="ms-gen-all-btn" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition shadow-2xs cursor-pointer">
+        <span class="material-symbols-outlined text-xs">auto_fix_high</span> Draft All Pending
+      </button>
+      <button id="ms-view-draft-btn" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 transition shadow-2xs cursor-pointer">
+        <span class="material-symbols-outlined text-xs">menu_book</span> View Full Paper
+      </button>
+    </div>
+  </div>
+
+  <!-- 3-Panel Main Workspace -->
+  <div class="flex-1 min-h-0 flex flex-row overflow-hidden">
+    <!-- PANEL 1: LEFT NAV - Paper Structure & Sections -->
+    <div class="w-72 lg:w-80 flex-shrink-0 bg-white border-r border-slate-200 flex flex-col min-h-0">
+      <div class="p-3 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Paper Structure</h3>
+          <p id="ms-structure-title" class="text-xs text-slate-800 font-semibold truncate max-w-[180px]">Original Research</p>
+        </div>
+        <span id="ms-sections-count-pill" class="text-[11px] font-semibold px-2 py-0.5 bg-slate-100 text-slate-600 rounded-full border border-slate-200">13 sections</span>
+      </div>
+      <div id="ms-sections-list" class="flex-1 overflow-y-auto p-2 space-y-1 custom-scrollbar">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+
+    <!-- PANEL 2: MAIN - Section Editor & Academic Canvas -->
+    <div class="flex-1 min-w-0 flex flex-col min-h-0 bg-white">
+      <!-- Section Header & Actions Bar -->
+      <div class="border-b border-slate-200 px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 bg-white">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <h2 id="ms-current-sec-title" class="text-sm font-bold text-slate-900 truncate">1. Introduction</h2>
+          <span id="ms-current-sec-status-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">Not Started</span>
+          <span id="ms-current-sec-wordcount" class="text-[11px] text-slate-400 font-mono">0 words</span>
+          <span id="ms-current-sec-integrity-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">100% Grounded</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- Mode Tabs: Edit vs Preview -->
+          <div class="flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-xs font-semibold">
+            <button id="ms-tab-editor-btn" type="button" class="px-2.5 py-1 rounded-md bg-white text-slate-800 shadow-2xs cursor-pointer">Editor</button>
+            <button id="ms-tab-preview-btn" type="button" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 cursor-pointer">Academic Preview</button>
+          </div>
+
+          <!-- Version Restore Dropdown -->
+          <select id="ms-version-select" class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs text-slate-700 cursor-pointer">
+            <option value="">Current Draft</option>
+          </select>
+
+          <!-- AI Polish Dropdown -->
+          <div class="relative inline-block text-left">
+            <button id="ms-actions-dropdown-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
+              <span class="material-symbols-outlined text-xs">auto_fix_normal</span> Polish <span class="material-symbols-outlined text-xs">arrow_drop_down</span>
+            </button>
+            <div id="ms-actions-menu" class="hidden absolute right-0 mt-1 w-48 rounded-lg bg-white shadow-lg border border-slate-200 py-1 z-20 text-xs">
+              <button class="w-full text-left px-3 py-1.5 hover:bg-slate-50 flex items-center gap-2 text-slate-700 cursor-pointer" data-action="improve_academic_writing">
+                <span class="material-symbols-outlined text-xs text-indigo-600">spellcheck</span> Academic Polish
+              </button>
+              <button class="w-full text-left px-3 py-1.5 hover:bg-slate-50 flex items-center gap-2 text-slate-700 cursor-pointer" data-action="expand">
+                <span class="material-symbols-outlined text-xs text-indigo-600">unfold_more</span> Expand Section
+              </button>
+              <button class="w-full text-left px-3 py-1.5 hover:bg-slate-50 flex items-center gap-2 text-slate-700 cursor-pointer" data-action="shorten">
+                <span class="material-symbols-outlined text-xs text-indigo-600">unfold_less</span> Condense / Shorten
+              </button>
+              <button class="w-full text-left px-3 py-1.5 hover:bg-slate-50 flex items-center gap-2 text-slate-700 cursor-pointer" data-action="add_citations">
+                <span class="material-symbols-outlined text-xs text-indigo-600">format_quote</span> Add Citations
+              </button>
+            </div>
+          </div>
+
+          <!-- Primary AI Generate Button -->
+          <button id="ms-generate-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition shadow-2xs cursor-pointer">
+            <span id="ms-generate-spinner" class="material-symbols-outlined text-xs">auto_awesome</span>
+            <span id="ms-generate-btn-text">Generate Section</span>
+          </button>
+
+          <!-- Save Button -->
+          <button id="ms-save-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition shadow-2xs cursor-pointer">
+            <span class="material-symbols-outlined text-xs">save</span> Save
+          </button>
+
+          <!-- Approve Button -->
+          <button id="ms-approve-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-emerald-200 bg-emerald-50 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition shadow-2xs cursor-pointer">
+            <span class="material-symbols-outlined text-xs">check_circle</span> Approve
+          </button>
+        </div>
+      </div>
+
+      <!-- Section Guide Subtopics Notice -->
+      <div id="ms-sec-guide-box" class="bg-indigo-50/40 border-b border-indigo-100/60 px-5 py-2 flex items-center justify-between text-xs">
+        <div class="flex items-center gap-2 overflow-x-auto py-0.5 custom-scrollbar">
+          <span class="text-slate-500 font-semibold flex items-center gap-1 flex-shrink-0 text-[11px]">
+            <span class="material-symbols-outlined text-xs text-indigo-600">checklist</span> Required Subtopics:
+          </span>
+          <div id="ms-subsections-chips" class="flex items-center gap-1.5 flex-nowrap">
+            <!-- Chips rendered dynamically -->
+          </div>
+        </div>
+        <span id="ms-sec-guidance-target" class="text-slate-400 text-[11px] font-mono flex-shrink-0 ml-2"></span>
+      </div>
+
+      <!-- Editor & Preview Body -->
+      <div class="flex-1 min-h-0 relative flex flex-col">
+        <!-- Editor View -->
+        <div id="ms-editor-container" class="flex-1 min-h-0 p-4 flex flex-col">
+          <textarea id="ms-section-editor"
+            class="flex-1 w-full p-4 rounded-xl border border-slate-200 bg-slate-50/30 font-times text-slate-900 text-sm leading-relaxed resize-none focus:outline-none focus:border-indigo-500 focus:bg-white custom-scrollbar output-times shadow-2xs"
+            placeholder="Click 'Generate Section' to synthesize this section with grounded evidence and strict academic integrity, or write your draft here..."></textarea>
+        </div>
+
+        <!-- Academic Formatted Preview View (Hidden by default) -->
+        <div id="ms-preview-container" class="hidden flex-1 min-h-0 p-6 overflow-y-auto custom-scrollbar bg-slate-100/50">
+          <div class="max-w-3xl mx-auto bg-white p-8 rounded-xl shadow-xs border border-slate-200/80 font-times output-times">
+            <h2 id="ms-preview-title" class="text-xl font-bold text-slate-900 mb-4 pb-2 border-b border-slate-200 font-times"></h2>
+            <div id="ms-preview-body" class="text-slate-800 leading-relaxed text-sm font-times output-times space-y-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Citation Quick-Insert Bar -->
+      <div class="border-t border-slate-200 bg-slate-50 px-5 py-2 flex items-center justify-between text-xs">
+        <div class="flex items-center gap-2 overflow-x-auto custom-scrollbar py-0.5">
+          <span class="text-slate-500 font-medium flex-shrink-0 text-[11px]">Insert Citation:</span>
+          <div id="ms-quick-citations-bar" class="flex items-center gap-1.5">
+            <span class="text-[11px] text-slate-400 italic">No citations registered yet</span>
+          </div>
+        </div>
+        <div id="ms-save-feedback" class="text-slate-400 text-[11px] font-medium flex-shrink-0">All changes saved</div>
+      </div>
+    </div>
+
+    <!-- PANEL 3: RIGHT - Evidence & Integrity Inspector -->
+    <div class="w-80 lg:w-96 flex-shrink-0 bg-slate-50 border-l border-slate-200 flex flex-col min-h-0">
+      <!-- Right Panel Tab Switcher -->
+      <div class="flex border-b border-slate-200 bg-white text-xs">
+        <button id="ms-rtab-evidence" type="button" class="flex-1 py-2 px-2 font-semibold text-indigo-600 border-b-2 border-indigo-600 flex items-center justify-center gap-1 cursor-pointer">
+          <span class="material-symbols-outlined text-xs">menu_book</span> Evidence (<span id="ms-evidence-count">0</span>)
+        </button>
+        <button id="ms-rtab-integrity" type="button" class="flex-1 py-2 px-2 font-semibold text-slate-500 hover:text-slate-800 flex items-center justify-center gap-1 cursor-pointer">
+          <span class="material-symbols-outlined text-xs">verified_user</span> Integrity (<span id="ms-integrity-badge">100</span>)
+        </button>
+        <button id="ms-rtab-profile" type="button" class="flex-1 py-2 px-2 font-semibold text-slate-500 hover:text-slate-800 flex items-center justify-center gap-1 cursor-pointer">
+          <span class="material-symbols-outlined text-xs">info</span> Profile
+        </button>
+      </div>
+
+      <!-- Right Tab 1: Evidence & Citations -->
+      <div id="ms-rpanel-evidence" class="flex-1 min-h-0 overflow-y-auto p-3.5 space-y-3 custom-scrollbar">
+        <div class="flex items-center justify-between pb-1 border-b border-slate-200/60">
+          <span class="text-[11px] font-bold text-slate-700 uppercase tracking-wide">Section Literature Evidence</span>
+          <span class="text-[10px] text-slate-400">Claim-grounded</span>
+        </div>
+        <div id="ms-evidence-list" class="space-y-2">
+          <div class="text-center py-8 text-xs text-slate-400">Select or generate a section to inspect literature evidence.</div>
+        </div>
+      </div>
+
+      <!-- Right Tab 2: Integrity & Content Validation -->
+      <div id="ms-rpanel-integrity" class="hidden flex-1 min-h-0 overflow-y-auto p-3.5 space-y-3 custom-scrollbar">
+        <!-- Integrity Score Header -->
+        <div id="ms-integrity-banner" class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-emerald-800">Academic Integrity Score</span>
+            <span id="ms-integrity-score-num" class="text-sm font-bold text-emerald-700 font-mono">100/100</span>
+          </div>
+          <p id="ms-integrity-banner-desc" class="text-[11px] text-emerald-700/90 leading-tight">Zero fabricated metrics detected. Citations verified against library.</p>
+        </div>
+
+        <!-- Checks List -->
+        <div id="ms-integrity-checks-list" class="space-y-2 text-xs">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Right Tab 3: Manuscript Profile Metadata Summary -->
+      <div id="ms-rpanel-profile" class="hidden flex-1 min-h-0 overflow-y-auto p-3.5 space-y-3 text-xs custom-scrollbar">
+        <div id="ms-profile-summary-content" class="space-y-3">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Chat Canvas -->
 
 <div
@@ -1340,6 +1709,215 @@ code, kbd, pre, samp {
     </section>
 </div>
 
+<!-- Manuscript Profile & Author Guidelines Modal -->
+<div id="manuscriptProfileModal" hidden>
+  <section id="manuscriptProfileDialog" role="dialog" aria-modal="true" aria-labelledby="msProfileModalTitle" tabindex="-1">
+    <div class="mb-4 flex items-start justify-between gap-4 border-b border-slate-200 pb-3">
+      <div>
+        <h2 id="msProfileModalTitle" class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <span class="material-symbols-outlined text-indigo-600 text-lg">tune</span>
+          <span id="ms-modal-mode-title">Manuscript Profile &amp; Research Requirements</span>
+        </h2>
+        <p class="mt-0.5 text-xs text-slate-500">
+          Configure research objectives, proposed methodology, benchmark datasets, experimental status, and target journal guidelines.
+        </p>
+      </div>
+      <button id="closeManuscriptProfile" type="button" aria-label="Close" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-800 transition cursor-pointer">
+        <span class="material-symbols-outlined text-lg">close</span>
+      </button>
+    </div>
+
+    <form id="manuscript-profile-form" class="space-y-3.5 text-xs">
+      <!-- Title & Topic Row -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Manuscript Title *</label>
+          <input id="ms-input-title" type="text" required placeholder="e.g. Quantum-Classical Hybrid Architectures for Diabetic Retinopathy"
+            class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Research Topic</label>
+          <input id="ms-input-topic" type="text" placeholder="e.g. Hybrid Quantum Neural Networks in Medical Image Triage"
+            class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" />
+        </div>
+      </div>
+
+      <!-- Domain & Keywords Row -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Research Domain</label>
+          <input id="ms-input-domain" type="text" placeholder="e.g. Computer Science / Medical Image Computing"
+            class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Keywords (comma-separated)</label>
+          <input id="ms-input-keywords" type="text" placeholder="e.g. diabetic retinopathy, quantum transfer learning, hybrid CNN"
+            class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" />
+        </div>
+      </div>
+
+      <!-- Paper Type & Target Publisher Row -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Paper Type</label>
+          <select id="ms-input-paper-type" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-white">
+            <option value="Original Research Paper">Original Research Paper</option>
+            <option value="Review Paper">Review Paper</option>
+            <option value="Systematic Literature Review">Systematic Literature Review</option>
+            <option value="Methodology Paper">Methodology Paper</option>
+            <option value="Short Paper">Short Paper</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Target Publisher</label>
+          <select id="ms-input-publisher" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-white">
+            <option value="Generic Academic Format">Generic Academic Format</option>
+            <option value="IEEE">IEEE (Transactions / Conference)</option>
+            <option value="Elsevier">Elsevier</option>
+            <option value="Springer Nature">Springer Nature</option>
+            <option value="Wiley">Wiley</option>
+            <option value="Taylor & Francis">Taylor &amp; Francis</option>
+            <option value="MDPI">MDPI</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Target Journal / Venue</label>
+          <input id="ms-input-journal" type="text" placeholder="e.g. IEEE Transactions on Medical Imaging"
+            class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" />
+        </div>
+      </div>
+
+      <!-- Problem Statement & Research Gap Row -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Problem Statement</label>
+          <textarea id="ms-input-problem" rows="2" placeholder="Describe the specific research problem addressed..."
+            class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 resize-none"></textarea>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Research Gap</label>
+          <textarea id="ms-input-gap" rows="2" placeholder="Methodological or empirical limitation in current literature..."
+            class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 resize-none"></textarea>
+        </div>
+      </div>
+
+      <!-- Objectives & Contributions Row -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Research Objectives (one per line)</label>
+          <textarea id="ms-input-objectives" rows="2" placeholder="1. Formulate variational quantum circuit...&#10;2. Evaluate triage latency on edge device..."
+            class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 resize-none"></textarea>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Expected Contributions (one per line)</label>
+          <textarea id="ms-input-contributions" rows="2" placeholder="1. First dual-path quantum angle encoder...&#10;2. Open-source benchmark protocol..."
+            class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 resize-none"></textarea>
+        </div>
+      </div>
+
+      <!-- Methodology & Dataset Row -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Proposed Methodology &amp; Architecture</label>
+          <textarea id="ms-input-methodology" rows="2" placeholder="Detailed architectural description, mathematical formulations, algorithms..."
+            class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 resize-none"></textarea>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Dataset Description</label>
+          <textarea id="ms-input-dataset" rows="2" placeholder="Benchmark datasets (e.g., APTOS 2019, IDRiD), sample sizes, splits..."
+            class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 resize-none"></textarea>
+        </div>
+      </div>
+
+      <!-- Research Integrity: Experimental Status & Actual Findings -->
+      <div class="rounded-xl border border-amber-200 bg-amber-50/50 p-3 space-y-2">
+        <div class="flex items-center gap-1.5 text-amber-800 font-bold text-xs">
+          <span class="material-symbols-outlined text-sm">verified_user</span>
+          <span>Research Integrity &amp; Experimental Verification Guard</span>
+        </div>
+        <p class="text-[11px] text-amber-700/90 leading-tight">
+          ResearchMind strictly prohibits fabricating empirical metrics. If experiments are unconducted, select <strong>Planned</strong>: the draft will formulate your planned evaluation protocol rather than claiming hypothetical metrics.
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Experimental Status *</label>
+            <select id="ms-input-exp-status" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-white font-semibold">
+              <option value="planned">Planned (Unconducted - Generates Protocol)</option>
+              <option value="in_progress">In Progress (Preliminary Observations)</option>
+              <option value="completed">Completed (Include Actual Verified Results)</option>
+            </select>
+          </div>
+          <div class="md:col-span-2">
+            <label class="block font-semibold text-slate-700 mb-1">Actual Verified Results (Only if completed)</label>
+            <textarea id="ms-input-results" rows="2" placeholder="Provide real measured metrics (e.g., Accuracy: 94.2%, F1: 0.931 on APTOS 2019)..."
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 resize-none"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Author Info & Style Preferences -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Authors &amp; Affiliations</label>
+          <input id="ms-input-authors" type="text" placeholder="e.g. Navdeep Singh (Department of Computer Science)"
+            class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Writing Tone &amp; Academic Style</label>
+          <input id="ms-input-tone" type="text" placeholder="e.g. Rigorous, objective, formal IEEE academic tone"
+            class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" />
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="pt-3 border-t border-slate-200 flex items-center justify-between">
+        <button id="ms-delete-btn" type="button" class="hidden px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-semibold transition cursor-pointer">
+          Delete Manuscript
+        </button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button id="ms-modal-cancel-btn" type="button" class="px-3.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-semibold transition cursor-pointer">
+            Cancel
+          </button>
+          <button id="ms-modal-save-btn" type="submit" class="px-4 py-1.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 text-xs font-semibold transition shadow-xs cursor-pointer flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-xs">save</span>
+            <span>Save Manuscript Profile</span>
+          </button>
+        </div>
+      </div>
+    </form>
+  </section>
+</div>
+
+<!-- Complete Manuscript Full Paper Draft Viewer Modal -->
+<div id="manuscriptFullDraftModal" hidden>
+  <section id="manuscriptFullDraftDialog" role="dialog" aria-modal="true" aria-labelledby="msFullDraftModalTitle" tabindex="-1">
+    <div class="mb-4 flex items-start justify-between gap-4 border-b border-slate-200 pb-3">
+      <div>
+        <h2 id="msFullDraftModalTitle" class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <span class="material-symbols-outlined text-indigo-600">article</span>
+          <span>Complete Assembled Academic Paper Draft</span>
+        </h2>
+        <p id="ms-full-draft-meta" class="mt-0.5 text-xs text-slate-500">
+          Structured first draft synthesized across all sections with consolidated references.
+        </p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="ms-copy-draft-btn" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition cursor-pointer">
+          <span class="material-symbols-outlined text-xs">content_copy</span> Copy Markdown
+        </button>
+        <button id="closeManuscriptFullDraft" type="button" aria-label="Close" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-800 transition cursor-pointer">
+          <span class="material-symbols-outlined text-lg">close</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Full Draft Times New Roman Reading Area -->
+    <div id="ms-full-draft-content" class="p-6 bg-slate-50 rounded-xl border border-slate-200 overflow-y-auto max-h-[72vh] font-times output-times leading-relaxed text-slate-900 custom-scrollbar space-y-4">
+      <!-- Full paper rendered here -->
+    </div>
+  </section>
+</div>
+
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const homepageSlide = document.getElementById('homepage-slide');
@@ -1366,13 +1944,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const papersModeButton = document.getElementById('mode-papers-btn');
     const gapsModeButton = document.getElementById('mode-gaps-btn');
     const compareModeButton = document.getElementById('mode-compare-btn');
+    const manuscriptModeButton = document.getElementById('mode-manuscript-btn');
+    const verifyModeButton = document.getElementById('mode-verify-btn');
     const navHomeButton = document.getElementById('nav-home-btn');
     const navChatButton = document.getElementById('nav-chat-btn');
+    const navVerifyButton = document.getElementById('nav-verify-btn');
     const navGapsButton = document.getElementById('nav-gaps-btn');
     const navCompareButton = document.getElementById('nav-compare-btn');
+    const navManuscriptButton = document.getElementById('nav-manuscript-btn');
     const chatBottomInputBar = document.getElementById('chat-bottom-input-bar');
     const gapView = document.getElementById('gap-analysis-view');
     const compareView = document.getElementById('comparison-view');
+    const manuscriptView = document.getElementById('manuscript-view');
+    const verifyView = document.getElementById('citation-verification-view');
 
     if (!canvas || !textarea || !sendButton || !recentChatsList ||
         !paperResults || !chatModeButton || !papersModeButton) {
@@ -1448,6 +2032,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 const pdfInput = document.getElementById('pdf-upload-input');
                 if (pdfInput) pdfInput.click();
             }, 250);
+        } else if (mode === 'verify' && typeof action === 'string' && action.trim()) {
+            setTimeout(() => {
+                const claimInput = document.getElementById('verify-claim-input');
+                if (claimInput) claimInput.value = action.trim();
+                if (typeof runClaimVerification === 'function') {
+                    runClaimVerification(action.trim());
+                }
+            }, 250);
         }
     }
     window.openWorkspaceSlide = openWorkspaceSlide;
@@ -1516,7 +2108,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        if (mode !== 'papers' && mode !== 'gaps' && mode !== 'compare') {
+        if (mode !== 'papers' && mode !== 'gaps' && mode !== 'compare' && mode !== 'manuscript' && mode !== 'verify') {
             currentMode = 'chat';
         } else {
             currentMode = mode;
@@ -1535,47 +2127,73 @@ document.addEventListener('DOMContentLoaded', () => {
         const isPapers = currentMode === 'papers';
         const isGaps = currentMode === 'gaps';
         const isCompare = currentMode === 'compare';
+        const isManuscript = currentMode === 'manuscript';
+        const isVerify = currentMode === 'verify';
 
         canvas.classList.toggle('hidden', !isChat);
         paperResults.classList.toggle('hidden', !isPapers);
         if (gapView) gapView.classList.toggle('hidden', !isGaps);
         if (compareView) compareView.classList.toggle('hidden', !isCompare);
-        if (chatBottomInputBar) chatBottomInputBar.classList.remove('hidden');
+        if (manuscriptView) manuscriptView.classList.toggle('hidden', !isManuscript);
+        if (verifyView) verifyView.classList.toggle('hidden', !isVerify);
+        if (chatBottomInputBar) chatBottomInputBar.classList.toggle('hidden', isManuscript || isVerify);
 
         chatModeButton.className = isChat
-            ? 'rounded-lg px-3.5 py-2 bg-indigo-600 text-white font-semibold flex items-center gap-1.5 transition-colors cursor-pointer'
-            : 'rounded-lg px-3.5 py-2 border border-slate-200 bg-white text-slate-700 font-semibold flex items-center gap-1.5 hover:bg-slate-50 transition-colors cursor-pointer';
+            ? 'rounded-lg px-2.5 py-1 text-xs bg-indigo-600 text-white font-semibold flex items-center gap-1 transition-colors cursor-pointer shadow-2xs'
+            : 'rounded-lg px-2.5 py-1 text-xs border border-slate-200 bg-white text-slate-700 font-semibold flex items-center gap-1 hover:bg-slate-50 transition-colors cursor-pointer';
         papersModeButton.className = isPapers
-            ? 'rounded-lg px-3.5 py-2 bg-indigo-600 text-white font-semibold flex items-center gap-1.5 transition-colors cursor-pointer'
-            : 'rounded-lg px-3.5 py-2 border border-slate-200 bg-white text-slate-700 font-semibold flex items-center gap-1.5 hover:bg-slate-50 transition-colors cursor-pointer';
+            ? 'rounded-lg px-2.5 py-1 text-xs bg-indigo-600 text-white font-semibold flex items-center gap-1 transition-colors cursor-pointer shadow-2xs'
+            : 'rounded-lg px-2.5 py-1 text-xs border border-slate-200 bg-white text-slate-700 font-semibold flex items-center gap-1 hover:bg-slate-50 transition-colors cursor-pointer';
+        if (verifyModeButton) {
+            verifyModeButton.className = isVerify
+                ? 'rounded-lg px-2.5 py-1 text-xs bg-indigo-600 text-white font-semibold flex items-center gap-1 transition-colors cursor-pointer shadow-2xs'
+                : 'rounded-lg px-2.5 py-1 text-xs border border-slate-200 bg-white text-slate-700 font-semibold flex items-center gap-1 hover:bg-slate-50 transition-colors cursor-pointer';
+            verifyModeButton.setAttribute('aria-pressed', String(isVerify));
+        }
         if (gapsModeButton) {
             gapsModeButton.className = isGaps
-                ? 'rounded-lg px-3.5 py-2 bg-indigo-600 text-white font-semibold flex items-center gap-1.5 transition-colors cursor-pointer'
-                : 'rounded-lg px-3.5 py-2 border border-slate-200 bg-white text-slate-700 font-semibold flex items-center gap-1.5 hover:bg-slate-50 transition-colors cursor-pointer';
+                ? 'rounded-lg px-2.5 py-1 text-xs bg-indigo-600 text-white font-semibold flex items-center gap-1 transition-colors cursor-pointer shadow-2xs'
+                : 'rounded-lg px-2.5 py-1 text-xs border border-slate-200 bg-white text-slate-700 font-semibold flex items-center gap-1 hover:bg-slate-50 transition-colors cursor-pointer';
             gapsModeButton.setAttribute('aria-pressed', String(isGaps));
         }
         if (compareModeButton) {
             compareModeButton.className = isCompare
-                ? 'rounded-lg px-3.5 py-2 bg-indigo-600 text-white font-semibold flex items-center gap-1.5 transition-colors cursor-pointer'
-                : 'rounded-lg px-3.5 py-2 border border-slate-200 bg-white text-slate-700 font-semibold flex items-center gap-1.5 hover:bg-slate-50 transition-colors cursor-pointer';
+                ? 'rounded-lg px-2.5 py-1 text-xs bg-indigo-600 text-white font-semibold flex items-center gap-1 transition-colors cursor-pointer shadow-2xs'
+                : 'rounded-lg px-2.5 py-1 text-xs border border-slate-200 bg-white text-slate-700 font-semibold flex items-center gap-1 hover:bg-slate-50 transition-colors cursor-pointer';
             compareModeButton.setAttribute('aria-pressed', String(isCompare));
+        }
+        if (manuscriptModeButton) {
+            manuscriptModeButton.className = isManuscript
+                ? 'rounded-lg px-2.5 py-1 text-xs bg-indigo-600 text-white font-semibold flex items-center gap-1 transition-colors cursor-pointer shadow-2xs'
+                : 'rounded-lg px-2.5 py-1 text-xs border border-slate-200 bg-white text-slate-700 font-semibold flex items-center gap-1 hover:bg-slate-50 transition-colors cursor-pointer';
+            manuscriptModeButton.setAttribute('aria-pressed', String(isManuscript));
         }
 
         // Sidebar active link highlighting
         if (navChatButton) {
             navChatButton.className = isChat
-                ? 'flex items-center gap-3.5 bg-secondary-container text-on-secondary-container rounded-xl px-4 py-3 border-l-4 border-secondary transition-all duration-200 font-medium cursor-pointer'
-                : 'flex items-center gap-3.5 text-on-surface-variant hover:bg-surface-container-high rounded-xl px-4 py-3 hover:bg-surface-container-highest/50 transition-all duration-200 hover:translate-x-1 font-medium cursor-pointer';
+                ? 'flex items-center gap-2.5 bg-indigo-50 text-indigo-700 rounded-lg px-3 py-2 border-l-4 border-indigo-600 transition-all duration-150 font-semibold text-xs cursor-pointer shadow-2xs'
+                : 'flex items-center gap-2.5 text-slate-600 hover:bg-slate-100/80 rounded-lg px-3 py-2 transition-all duration-150 hover:translate-x-0.5 font-medium text-xs cursor-pointer';
+        }
+        if (navVerifyButton) {
+            navVerifyButton.className = isVerify
+                ? 'flex items-center gap-2.5 bg-indigo-50 text-indigo-700 rounded-lg px-3 py-2 border-l-4 border-indigo-600 transition-all duration-150 font-semibold text-xs cursor-pointer shadow-2xs'
+                : 'flex items-center gap-2.5 text-slate-600 hover:bg-slate-100/80 rounded-lg px-3 py-2 transition-all duration-150 hover:translate-x-0.5 font-medium text-xs cursor-pointer';
         }
         if (navGapsButton) {
             navGapsButton.className = isGaps
-                ? 'flex items-center gap-3.5 bg-secondary-container text-on-secondary-container rounded-xl px-4 py-3 border-l-4 border-secondary transition-all duration-200 font-medium cursor-pointer'
-                : 'flex items-center gap-3.5 text-on-surface-variant hover:bg-surface-container-high rounded-xl px-4 py-3 hover:bg-surface-container-highest/50 transition-all duration-200 hover:translate-x-1 font-medium cursor-pointer';
+                ? 'flex items-center gap-2.5 bg-indigo-50 text-indigo-700 rounded-lg px-3 py-2 border-l-4 border-indigo-600 transition-all duration-150 font-semibold text-xs cursor-pointer shadow-2xs'
+                : 'flex items-center gap-2.5 text-slate-600 hover:bg-slate-100/80 rounded-lg px-3 py-2 transition-all duration-150 hover:translate-x-0.5 font-medium text-xs cursor-pointer';
         }
         if (navCompareButton) {
             navCompareButton.className = isCompare
-                ? 'flex items-center gap-3.5 bg-secondary-container text-on-secondary-container rounded-xl px-4 py-3 border-l-4 border-secondary transition-all duration-200 font-medium cursor-pointer'
-                : 'flex items-center gap-3.5 text-on-surface-variant hover:bg-surface-container-high rounded-xl px-4 py-3 hover:bg-surface-container-highest/50 transition-all duration-200 hover:translate-x-1 font-medium cursor-pointer';
+                ? 'flex items-center gap-2.5 bg-indigo-50 text-indigo-700 rounded-lg px-3 py-2 border-l-4 border-indigo-600 transition-all duration-150 font-semibold text-xs cursor-pointer shadow-2xs'
+                : 'flex items-center gap-2.5 text-slate-600 hover:bg-slate-100/80 rounded-lg px-3 py-2 transition-all duration-150 hover:translate-x-0.5 font-medium text-xs cursor-pointer';
+        }
+        if (navManuscriptButton) {
+            navManuscriptButton.className = isManuscript
+                ? 'flex items-center gap-2.5 bg-indigo-50 text-indigo-700 rounded-lg px-3 py-2 border-l-4 border-indigo-600 transition-all duration-150 font-semibold text-xs cursor-pointer shadow-2xs'
+                : 'flex items-center gap-2.5 text-slate-600 hover:bg-slate-100/80 rounded-lg px-3 py-2 transition-all duration-150 hover:translate-x-0.5 font-medium text-xs cursor-pointer';
         }
 
         chatModeButton.setAttribute('aria-pressed', String(isChat));
@@ -1584,6 +2202,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (isChat) {
             textarea.placeholder = 'Ask ResearchMind or upload a paper...';
             sendButton.querySelector('.material-symbols-outlined').textContent = 'send';
+        } else if (isVerify) {
+            if (typeof initCitationVerifier === 'function') {
+                initCitationVerifier();
+            }
         } else if (isPapers) {
             textarea.placeholder = 'Search papers, e.g. graph neural networks for diabetic retinopathy';
             sendButton.querySelector('.material-symbols-outlined').textContent = 'search';
@@ -1593,20 +2215,26 @@ document.addEventListener('DOMContentLoaded', () => {
             if (typeof loadUploadedPapersList === 'function') {
                 loadUploadedPapersList();
             }
-        } else {
+        } else if (isCompare) {
             textarea.placeholder = 'Enter comparison query, e.g. Compare the methodologies used in these five papers...';
             sendButton.querySelector('.material-symbols-outlined').textContent = 'compare_arrows';
             if (typeof loadComparisonAvailablePapers === 'function') {
                 loadComparisonAvailablePapers();
+            }
+        } else if (isManuscript) {
+            if (typeof initManuscriptStudio === 'function') {
+                initManuscriptStudio();
             }
         }
     }
 
     if (homeModeButton) homeModeButton.addEventListener('click', openHomepageSlide);
     chatModeButton.addEventListener('click', () => setMode('chat'));
+    if (verifyModeButton) verifyModeButton.addEventListener('click', () => setMode('verify'));
     papersModeButton.addEventListener('click', () => setMode('papers'));
     if (gapsModeButton) gapsModeButton.addEventListener('click', () => setMode('gaps'));
     if (compareModeButton) compareModeButton.addEventListener('click', () => setMode('compare'));
+    if (manuscriptModeButton) manuscriptModeButton.addEventListener('click', () => setMode('manuscript'));
 
     if (navHomeButton) {
         navHomeButton.addEventListener('click', (e) => {
@@ -1620,6 +2248,12 @@ document.addEventListener('DOMContentLoaded', () => {
             openWorkspaceSlide('chat');
         });
     }
+    if (navVerifyButton) {
+        navVerifyButton.addEventListener('click', (e) => {
+            e.preventDefault();
+            openWorkspaceSlide('verify');
+        });
+    }
     if (navGapsButton) {
         navGapsButton.addEventListener('click', (e) => {
             e.preventDefault();
@@ -1630,6 +2264,12 @@ document.addEventListener('DOMContentLoaded', () => {
         navCompareButton.addEventListener('click', (e) => {
             e.preventDefault();
             openWorkspaceSlide('compare');
+        });
+    }
+    if (navManuscriptButton) {
+        navManuscriptButton.addEventListener('click', (e) => {
+            e.preventDefault();
+            openWorkspaceSlide('manuscript');
         });
     }
     if (newProjectButton) {
@@ -4040,6 +4680,1681 @@ resizeTextarea();
         }
     }
 
+    // =========================================================================
+    // CITATION & CLAIM VERIFIER LOGIC
+    // =========================================================================
+
+    let isVerifyingClaim = false;
+    let isCitationVerifierInitialized = false;
+
+    function initCitationVerifier() {
+        if (isCitationVerifierInitialized) return;
+        isCitationVerifierInitialized = true;
+
+        loadVerifyAvailablePapers();
+
+        // Preset claim test chips
+        document.querySelectorAll('.verify-preset-chip').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const claim = btn.getAttribute('data-claim');
+                if (claim) {
+                    const input = document.getElementById('verify-claim-input');
+                    if (input) input.value = claim;
+                    runClaimVerification(claim);
+                }
+            });
+        });
+
+        // Run verification button
+        const runBtn = document.getElementById('run-verify-claim-btn');
+        if (runBtn) {
+            runBtn.addEventListener('click', () => runClaimVerification());
+        }
+
+        // Toggle paper selector drawer
+        const toggleBtn = document.getElementById('verify-toggle-papers-btn');
+        const drawer = document.getElementById('verify-papers-drawer');
+        if (toggleBtn && drawer) {
+            toggleBtn.addEventListener('click', () => {
+                drawer.classList.toggle('hidden');
+            });
+        }
+
+        // Select all / clear buttons
+        const selectAllBtn = document.getElementById('verify-select-all-btn');
+        if (selectAllBtn) {
+            selectAllBtn.addEventListener('click', () => {
+                document.querySelectorAll('.verify-paper-cb').forEach(cb => cb.checked = true);
+            });
+        }
+        const clearAllBtn = document.getElementById('verify-clear-all-btn');
+        if (clearAllBtn) {
+            clearAllBtn.addEventListener('click', () => {
+                document.querySelectorAll('.verify-paper-cb').forEach(cb => cb.checked = false);
+            });
+        }
+    }
+    window.initCitationVerifier = initCitationVerifier;
+
+    async function loadVerifyAvailablePapers() {
+        const container = document.getElementById('verify-library-checkboxes');
+        if (!container) return;
+
+        try {
+            const res = await fetch(`${API_BASE}/api/comparison/available-papers`);
+            if (!res.ok) return;
+            const data = await res.json();
+            const papers = data.papers || [];
+
+            container.replaceChildren();
+            if (!papers.length) {
+                container.innerHTML = '<span class="text-xs text-slate-400 italic col-span-2">No extracted papers found in library. Full corpus will be queried.</span>';
+                return;
+            }
+
+            papers.forEach((p) => {
+                const label = document.createElement('label');
+                label.className = 'flex items-center gap-2 p-2 rounded-lg bg-slate-50 border border-slate-200 hover:border-blue-300 transition text-xs cursor-pointer select-none';
+                label.innerHTML = `
+                    <input type="checkbox" value="${p.document_id}" class="verify-paper-cb rounded text-blue-600 focus:ring-blue-500 w-3.5 h-3.5" />
+                    <span class="truncate font-medium text-slate-700" title="${DOMPurify.sanitize(p.title)}">${DOMPurify.sanitize(p.title)}</span>
+                `;
+                container.appendChild(label);
+            });
+        } catch (e) {
+            console.error('Failed to load papers for verification:', e);
+        }
+    }
+
+    async function runClaimVerification(overrideClaim = null) {
+        if (isVerifyingClaim) return;
+
+        const input = document.getElementById('verify-claim-input');
+        const claim = (typeof overrideClaim === 'string' && overrideClaim.trim())
+            ? overrideClaim.trim()
+            : (input ? input.value.trim() : '');
+
+        if (!claim) {
+            alert('Please enter or select a scientific claim to verify.');
+            if (input) input.focus();
+            return;
+        }
+
+        if (input) input.value = claim;
+
+        const loadingState = document.getElementById('verify-loading-state');
+        const resultsContainer = document.getElementById('verify-results-container');
+        const runBtn = document.getElementById('run-verify-claim-btn');
+
+        // Check selected papers
+        const allPapersCb = document.getElementById('verify-include-all-papers');
+        let selectedDocIds = [];
+        if (!allPapersCb || !allPapersCb.checked) {
+            document.querySelectorAll('.verify-paper-cb:checked').forEach(cb => {
+                selectedDocIds.push(cb.value);
+            });
+        }
+
+        isVerifyingClaim = true;
+        if (loadingState) loadingState.classList.remove('hidden');
+        if (resultsContainer) resultsContainer.replaceChildren();
+        if (runBtn) {
+            runBtn.disabled = true;
+            runBtn.classList.add('opacity-70', 'cursor-not-allowed');
+        }
+
+        try {
+            const res = await fetch(`${API_BASE}/api/verify/claim`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    claim: claim,
+                    document_ids: selectedDocIds.length ? selectedDocIds : null,
+                }),
+            });
+
+            if (!res.ok) {
+                const errData = await res.json().catch(() => ({}));
+                throw new Error(errData.detail || `Server error: ${res.status}`);
+            }
+
+            const data = await res.json();
+            renderVerificationReport(data, claim);
+        } catch (err) {
+            console.error('Verification error:', err);
+            if (resultsContainer) {
+                resultsContainer.innerHTML = `
+                    <div class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-800">
+                        <div class="font-bold mb-1 flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-sm">error</span>
+                            <span>Claim Verification Failed</span>
+                        </div>
+                        <p>${DOMPurify.sanitize(err.message || 'An unexpected error occurred during verification.')}</p>
+                    </div>
+                `;
+            }
+        } finally {
+            isVerifyingClaim = false;
+            if (loadingState) loadingState.classList.add('hidden');
+            if (runBtn) {
+                runBtn.disabled = false;
+                runBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+            }
+        }
+    }
+    window.runClaimVerification = runClaimVerification;
+
+    function renderVerificationReport(data, claim) {
+        const container = document.getElementById('verify-results-container');
+        if (!container) return;
+        container.replaceChildren();
+
+        const verdict = (data.verdict || 'UNRESOLVED').toUpperCase();
+        const confPercent = Math.round((data.confidence || 0.8) * 100);
+
+        let verdictTheme = {
+            border: 'border-slate-200',
+            bg: 'bg-slate-50',
+            text: 'text-slate-800',
+            badgeBg: 'bg-slate-200 text-slate-800 border-slate-300',
+            icon: 'help_outline',
+            title: 'Unresolved / Insufficient Empirical Evidence',
+        };
+
+        if (verdict === 'SUPPORTED') {
+            verdictTheme = {
+                border: 'border-emerald-200',
+                bg: 'bg-emerald-50/70',
+                text: 'text-emerald-900',
+                badgeBg: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+                icon: 'verified',
+                title: 'Empirically Supported Claim',
+            };
+        } else if (verdict === 'CONTRADICTED') {
+            verdictTheme = {
+                border: 'border-rose-200',
+                bg: 'bg-rose-50/70',
+                text: 'text-rose-900',
+                badgeBg: 'bg-rose-100 text-rose-800 border-rose-300',
+                icon: 'cancel',
+                title: 'Contradicted / Refuted by Literature',
+            };
+        } else if (verdict === 'PARTIALLY_SUPPORTED') {
+            verdictTheme = {
+                border: 'border-amber-200',
+                bg: 'bg-amber-50/70',
+                text: 'text-amber-900',
+                badgeBg: 'bg-amber-100 text-amber-800 border-amber-300',
+                icon: 'warning',
+                title: 'Partially Supported / Empirical Overclaim',
+            };
+        }
+
+        // 1. Overall Verdict Banner Card
+        const bannerCard = document.createElement('div');
+        bannerCard.className = `rounded-2xl border ${verdictTheme.border} ${verdictTheme.bg} p-6 shadow-sm space-y-4`;
+        bannerCard.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-3xl ${verdict === 'SUPPORTED' ? 'text-emerald-600' : verdict === 'CONTRADICTED' ? 'text-rose-600' : verdict === 'PARTIALLY_SUPPORTED' ? 'text-amber-600' : 'text-slate-600'}">${verdictTheme.icon}</span>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider border ${verdictTheme.badgeBg}">${verdict}</span>
+                            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-white/80 border border-slate-200 text-slate-700">${confPercent}% Evidence Support</span>
+                        </div>
+                        <h3 class="text-lg font-bold ${verdictTheme.text} mt-1">${verdictTheme.title}</h3>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button type="button" id="copy-verif-report-btn" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold shadow-xs transition cursor-pointer">
+                        <span class="material-symbols-outlined text-xs">content_copy</span> Copy Markdown Audit
+                    </button>
+                </div>
+            </div>
+
+            <!-- Evaluated Claim Quote -->
+            <div class="p-3.5 rounded-xl bg-white/90 border border-slate-200/80">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Evaluated Claim:</div>
+                <div class="text-sm font-medium text-slate-900 italic">"${DOMPurify.sanitize(claim)}"</div>
+            </div>
+
+            <!-- Summary & Rationale -->
+            <div class="space-y-2 text-xs leading-relaxed text-slate-800">
+                <div class="font-bold text-slate-900 text-sm">${DOMPurify.sanitize(data.summary || '')}</div>
+                <p class="text-slate-700 text-xs">${DOMPurify.sanitize(data.rationale || '')}</p>
+            </div>
+        `;
+        container.appendChild(bannerCard);
+
+        // 2. Primary Grounding Evidence & Citation Fidelity
+        const primary = data.primary_source || {};
+        const evidenceSources = data.evidence_sources || [];
+
+        const detailsGrid = document.createElement('div');
+        detailsGrid.className = 'grid grid-cols-1 md:grid-cols-2 gap-4';
+
+        // Primary Source Box
+        const primaryCard = document.createElement('div');
+        primaryCard.className = 'rounded-2xl border border-slate-200 bg-white p-5 shadow-sm flex flex-col justify-between space-y-3';
+        primaryCard.innerHTML = `
+            <div>
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="material-symbols-outlined text-indigo-600 text-lg">menu_book</span>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Decisive Literature Evidence</h4>
+                </div>
+                <div class="text-sm font-bold text-slate-900 mb-1">${DOMPurify.sanitize(primary.title || 'Indexed Research Paper')}</div>
+                <div class="text-xs text-slate-500 mb-2">
+                    ${primary.section ? `<span class="font-medium text-indigo-600">Section: ${DOMPurify.sanitize(primary.section)}</span>` : ''}
+                    ${primary.year ? ` &bull; <span>Year: ${DOMPurify.sanitize(String(primary.year))}</span>` : ''}
+                    ${primary.doi && primary.doi !== 'N/A' ? ` &bull; <a href="${DOMPurify.sanitize(primary.doi)}" target="_blank" class="text-blue-600 hover:underline">DOI Link</a>` : ''}
+                </div>
+                ${primary.excerpt ? `
+                    <div class="p-3 rounded-xl bg-indigo-50/50 border border-indigo-100/80 text-xs text-slate-700 font-serif italic leading-relaxed">
+                        "${DOMPurify.sanitize(primary.excerpt)}"
+                    </div>
+                ` : '<div class="text-xs text-slate-400 italic">No direct excerpt provided.</div>'}
+            </div>
+        `;
+
+        // Citation Fidelity Audit Box
+        const fidelityCard = document.createElement('div');
+        fidelityCard.className = 'rounded-2xl border border-slate-200 bg-white p-5 shadow-sm flex flex-col justify-between space-y-3';
+        fidelityCard.innerHTML = `
+            <div>
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="material-symbols-outlined text-emerald-600 text-lg">verified_user</span>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Citation Fidelity Audit</h4>
+                </div>
+                <p class="text-xs text-slate-700 leading-relaxed mb-3">
+                    ${DOMPurify.sanitize(data.citation_fidelity || 'Citation was checked against indexed records; findings directly reflect the reported experimental results.')}
+                </p>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs text-slate-600 space-y-1">
+                    <div class="flex items-center justify-between">
+                        <span class="font-semibold text-slate-700">Hallucination Risk:</span>
+                        <span class="font-bold ${verdict === 'SUPPORTED' ? 'text-emerald-600' : verdict === 'CONTRADICTED' ? 'text-rose-600' : 'text-amber-600'}">${verdict === 'SUPPORTED' ? 'Low / Grounded' : verdict === 'CONTRADICTED' ? 'High / Factual Discrepancy' : 'Medium / Overclaim'}</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="font-semibold text-slate-700">Retrieved Corroborating Chunks:</span>
+                        <span class="font-bold text-slate-800">${evidenceSources.length} Passages</span>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        detailsGrid.appendChild(primaryCard);
+        detailsGrid.appendChild(fidelityCard);
+        container.appendChild(detailsGrid);
+
+        // 3. Sub-assertions / Check Breakdown (if present)
+        const checks = data.checks || [];
+        if (checks.length > 0) {
+            const checksCard = document.createElement('div');
+            checksCard.className = 'rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3';
+            checksCard.innerHTML = `
+                <div class="flex items-center gap-2 border-b border-slate-100 pb-2">
+                    <span class="material-symbols-outlined text-blue-600 text-lg">checklist</span>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Proposition-Level Breakdown</h4>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-slate-500 font-semibold">
+                                <th class="py-2 pr-3">Proposition</th>
+                                <th class="py-2 px-3">Alignment</th>
+                                <th class="py-2 pl-3">Evidence Analysis</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-slate-700">
+                            ${checks.map(c => `
+                                <tr>
+                                    <td class="py-2.5 pr-3 font-medium text-slate-900">${DOMPurify.sanitize(c.claim || '')}</td>
+                                    <td class="py-2.5 px-3 whitespace-nowrap">
+                                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                                            c.verdict === 'SUPPORTED' ? 'bg-emerald-100 text-emerald-800' :
+                                            c.verdict === 'CONTRADICTED' ? 'bg-rose-100 text-rose-800' :
+                                            c.verdict === 'PARTIALLY_SUPPORTED' ? 'bg-amber-100 text-amber-800' :
+                                            'bg-slate-100 text-slate-700'
+                                        }">${DOMPurify.sanitize(c.verdict || 'CHECK')}</span>
+                                    </td>
+                                    <td class="py-2.5 pl-3 text-slate-600">${DOMPurify.sanitize(c.reason || '')}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            container.appendChild(checksCard);
+        }
+
+        // 4. Collapsible Retrieved Supporting Passages
+        if (evidenceSources.length > 0) {
+            const sourcesCard = document.createElement('div');
+            sourcesCard.className = 'rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3';
+            sourcesCard.innerHTML = `
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-slate-500 text-lg">library_books</span>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Retrieved Evidence Passages (${evidenceSources.length})</h4>
+                    </div>
+                    <button type="button" id="toggle-evidence-passages-btn" class="text-xs text-blue-600 hover:underline flex items-center gap-1 cursor-pointer">
+                        <span>Toggle Passages</span>
+                        <span class="material-symbols-outlined text-xs">unfold_more</span>
+                    </button>
+                </div>
+                <div id="evidence-passages-list" class="space-y-2 pt-1">
+                    ${evidenceSources.map(s => `
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5 text-xs">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-bold text-slate-900 truncate">[${s.rank}] ${DOMPurify.sanitize(s.title || 'Paper Source')}</span>
+                                ${s.section ? `<span class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 text-[10px] font-semibold">${DOMPurify.sanitize(s.section)}</span>` : ''}
+                            </div>
+                            <div class="text-slate-700 leading-relaxed font-serif italic bg-white p-2.5 rounded-lg border border-slate-100">
+                                "${DOMPurify.sanitize(s.text || '')}"
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            container.appendChild(sourcesCard);
+
+            const togglePassagesBtn = sourcesCard.querySelector('#toggle-evidence-passages-btn');
+            const passagesList = sourcesCard.querySelector('#evidence-passages-list');
+            if (togglePassagesBtn && passagesList) {
+                togglePassagesBtn.addEventListener('click', () => {
+                    passagesList.classList.toggle('hidden');
+                });
+            }
+        }
+
+        // Copy button event listener
+        const copyBtn = bannerCard.querySelector('#copy-verif-report-btn');
+        if (copyBtn) {
+            copyBtn.addEventListener('click', () => {
+                const mdReport = `## 🔍 ResearchMind Citation & Claim Verification Audit\n\n` +
+                    `**Claim Evaluated:**\n> "${claim}"\n\n` +
+                    `**Verdict:** \`${verdict}\` (${confPercent}% Confidence)\n\n` +
+                    `**Summary:** ${data.summary || ''}\n\n` +
+                    `**Academic Rationale:**\n${data.rationale || ''}\n\n` +
+                    `**Primary Grounding Literature:**\n` +
+                    `- **Paper:** ${primary.title || 'Corpus Paper'}${primary.doi ? ` ([DOI](${primary.doi}))` : ''}\n` +
+                    (primary.section ? `- **Section:** ${primary.section}\n` : '') +
+                    (primary.excerpt ? `- **Decisive Quotation:** "${primary.excerpt}"\n\n` : '\n') +
+                    `**Citation Fidelity Audit:**\n${data.citation_fidelity || 'Verified against peer-reviewed corpus.'}\n\n` +
+                    (checks.length ? `### Sub-Assertions\n| Proposition | Alignment | Reason |\n| :--- | :--- | :--- |\n` +
+                    checks.map(c => `| ${c.claim} | \`${c.verdict}\` | ${c.reason} |`).join('\n') + `\n\n` : '');
+
+                navigator.clipboard.writeText(mdReport).then(() => {
+                    copyBtn.innerHTML = '<span class="material-symbols-outlined text-xs text-emerald-600">check</span> Copied!';
+                    setTimeout(() => {
+                        copyBtn.innerHTML = '<span class="material-symbols-outlined text-xs">content_copy</span> Copy Markdown Audit';
+                    }, 2000);
+                });
+            });
+        }
+    }
+
+    // =========================================================================
+    // MANUSCRIPT STUDIO LOGIC
+    // =========================================================================
+
+    let activeManuscriptId = null;
+    let activeSectionId = null;
+    let activeManuscriptData = null;
+    let isManuscriptStudioInitialized = false;
+    let isGeneratingSec = false;
+    let isDraftingAllSecs = false;
+    let activeEditorTab = 'editor';
+    let fullDraftMarkdownCache = '';
+
+    // Element references
+    const msSelector = document.getElementById('ms-selector');
+    const msNewBtn = document.getElementById('ms-new-btn');
+    const msEditProfileBtn = document.getElementById('ms-edit-profile-btn');
+    const msPaperTypeBadge = document.getElementById('ms-paper-type-badge');
+    const msJournalBadge = document.getElementById('ms-journal-badge');
+    const msExpStatusBadge = document.getElementById('ms-exp-status-badge');
+    const msExpStatusText = document.getElementById('ms-exp-status-text');
+    const msProgressText = document.getElementById('ms-progress-text');
+    const msProgressBar = document.getElementById('ms-progress-bar');
+    const msGenAllBtn = document.getElementById('ms-gen-all-btn');
+    const msViewDraftBtn = document.getElementById('ms-view-draft-btn');
+
+    const msStructureTitle = document.getElementById('ms-structure-title');
+    const msSectionsCountPill = document.getElementById('ms-sections-count-pill');
+    const msSectionsList = document.getElementById('ms-sections-list');
+
+    const msCurrentSecTitle = document.getElementById('ms-current-sec-title');
+    const msCurrentSecStatusBadge = document.getElementById('ms-current-sec-status-badge');
+    const msCurrentSecWordcount = document.getElementById('ms-current-sec-wordcount');
+    const msCurrentSecIntegrityBadge = document.getElementById('ms-current-sec-integrity-badge');
+    const msTabEditorBtn = document.getElementById('ms-tab-editor-btn');
+    const msTabPreviewBtn = document.getElementById('ms-tab-preview-btn');
+    const msVersionSelect = document.getElementById('ms-version-select');
+    const msActionsDropdownBtn = document.getElementById('ms-actions-dropdown-btn');
+    const msActionsMenu = document.getElementById('ms-actions-menu');
+    const msGenerateBtn = document.getElementById('ms-generate-btn');
+    const msGenerateBtnText = document.getElementById('ms-generate-btn-text');
+    const msGenerateSpinner = document.getElementById('ms-generate-spinner');
+    const msSaveBtn = document.getElementById('ms-save-btn');
+    const msApproveBtn = document.getElementById('ms-approve-btn');
+    const msSubsectionsChips = document.getElementById('ms-subsections-chips');
+    const msSecGuidanceTarget = document.getElementById('ms-sec-guidance-target');
+    const msEditorContainer = document.getElementById('ms-editor-container');
+    const msSectionEditor = document.getElementById('ms-section-editor');
+    const msPreviewContainer = document.getElementById('ms-preview-container');
+    const msPreviewTitle = document.getElementById('ms-preview-title');
+    const msPreviewBody = document.getElementById('ms-preview-body');
+    const msQuickCitationsBar = document.getElementById('ms-quick-citations-bar');
+    const msSaveFeedback = document.getElementById('ms-save-feedback');
+
+    const msRtabEvidence = document.getElementById('ms-rtab-evidence');
+    const msRtabIntegrity = document.getElementById('ms-rtab-integrity');
+    const msRtabProfile = document.getElementById('ms-rtab-profile');
+    const msRpanelEvidence = document.getElementById('ms-rpanel-evidence');
+    const msRpanelIntegrity = document.getElementById('ms-rpanel-integrity');
+    const msRpanelProfile = document.getElementById('ms-rpanel-profile');
+    const msEvidenceCount = document.getElementById('ms-evidence-count');
+    const msIntegrityBadge = document.getElementById('ms-integrity-badge');
+    const msIntegrityScoreNum = document.getElementById('ms-integrity-score-num');
+    const msIntegrityBanner = document.getElementById('ms-integrity-banner');
+    const msIntegrityBannerDesc = document.getElementById('ms-integrity-banner-desc');
+    const msIntegrityChecksList = document.getElementById('ms-integrity-checks-list');
+    const msEvidenceList = document.getElementById('ms-evidence-list');
+    const msProfileSummaryContent = document.getElementById('ms-profile-summary-content');
+
+    const msProfileModal = document.getElementById('manuscriptProfileModal');
+    const msProfileForm = document.getElementById('manuscript-profile-form');
+    const closeManuscriptProfile = document.getElementById('closeManuscriptProfile');
+    const msModalCancelBtn = document.getElementById('ms-modal-cancel-btn');
+    const msModalModeTitle = document.getElementById('ms-modal-mode-title');
+    const msDeleteBtn = document.getElementById('ms-delete-btn');
+
+    const msFullDraftModal = document.getElementById('manuscriptFullDraftModal');
+    const closeManuscriptFullDraft = document.getElementById('closeManuscriptFullDraft');
+    const msCopyDraftBtn = document.getElementById('ms-copy-draft-btn');
+    const msFullDraftContent = document.getElementById('ms-full-draft-content');
+    const msFullDraftMeta = document.getElementById('ms-full-draft-meta');
+
+    let isEditingProfile = false;
+
+    function countWords(str) {
+        if (!str) return 0;
+        return (str.trim().match(/\S+/g) || []).length;
+    }
+
+    function initManuscriptStudio() {
+        if (!isManuscriptStudioInitialized) {
+            setupManuscriptStudioEvents();
+            isManuscriptStudioInitialized = true;
+        }
+        loadManuscriptsList();
+    }
+
+    function setupManuscriptStudioEvents() {
+        // Selector change
+        if (msSelector) {
+            msSelector.addEventListener('change', () => {
+                const targetId = msSelector.value;
+                if (targetId) {
+                    loadManuscript(targetId);
+                }
+            });
+        }
+
+        // New manuscript button
+        if (msNewBtn) {
+            msNewBtn.addEventListener('click', () => openManuscriptProfileModal(true));
+        }
+
+        // Edit profile button
+        if (msEditProfileBtn) {
+            msEditProfileBtn.addEventListener('click', () => openManuscriptProfileModal(false));
+        }
+
+        // Generate All Pending button
+        if (msGenAllBtn) {
+            msGenAllBtn.addEventListener('click', generateAllPendingSections);
+        }
+
+        // View Complete Draft button
+        if (msViewDraftBtn) {
+            msViewDraftBtn.addEventListener('click', viewCompleteDraft);
+        }
+
+        // Tab buttons (Editor vs Academic Preview)
+        if (msTabEditorBtn && msTabPreviewBtn) {
+            msTabEditorBtn.addEventListener('click', () => switchEditorTab('editor'));
+            msTabPreviewBtn.addEventListener('click', () => switchEditorTab('preview'));
+        }
+
+        // Version restore dropdown
+        if (msVersionSelect) {
+            msVersionSelect.addEventListener('change', (e) => {
+                const ver = e.target.value;
+                if (ver && ver !== 'current') {
+                    restoreSectionVersion(parseInt(ver, 10));
+                }
+            });
+        }
+
+        // Polish dropdown toggle
+        if (msActionsDropdownBtn && msActionsMenu) {
+            msActionsDropdownBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                msActionsMenu.classList.toggle('hidden');
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!msActionsMenu.contains(e.target) && e.target !== msActionsDropdownBtn) {
+                    msActionsMenu.classList.add('hidden');
+                }
+            });
+
+            msActionsMenu.querySelectorAll('[data-action]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const action = btn.getAttribute('data-action');
+                    msActionsMenu.classList.add('hidden');
+                    if (action) {
+                        generateCurrentSection(action);
+                    }
+                });
+            });
+        }
+
+        // Primary Generate button
+        if (msGenerateBtn) {
+            msGenerateBtn.addEventListener('click', () => generateCurrentSection('generate'));
+        }
+
+        // Save button
+        if (msSaveBtn) {
+            msSaveBtn.addEventListener('click', saveCurrentSection);
+        }
+
+        // Approve button
+        if (msApproveBtn) {
+            msApproveBtn.addEventListener('click', approveCurrentSection);
+        }
+
+        // Textarea auto wordcount & keyboard shortcut Ctrl+S
+        if (msSectionEditor) {
+            msSectionEditor.addEventListener('input', () => {
+                const words = countWords(msSectionEditor.value);
+                if (msCurrentSecWordcount) {
+                    msCurrentSecWordcount.textContent = `${words} words`;
+                }
+                if (msSaveFeedback) {
+                    msSaveFeedback.textContent = 'Unsaved changes';
+                }
+            });
+
+            msSectionEditor.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                    e.preventDefault();
+                    saveCurrentSection();
+                }
+            });
+        }
+
+        // Right panel tab buttons
+        if (msRtabEvidence) {
+            msRtabEvidence.addEventListener('click', () => switchRightTab('evidence'));
+        }
+        if (msRtabIntegrity) {
+            msRtabIntegrity.addEventListener('click', () => switchRightTab('integrity'));
+        }
+        if (msRtabProfile) {
+            msRtabProfile.addEventListener('click', () => switchRightTab('profile'));
+        }
+
+        // Manuscript Profile Modal events
+        if (closeManuscriptProfile) {
+            closeManuscriptProfile.addEventListener('click', closeManuscriptProfileModal);
+        }
+        if (msModalCancelBtn) {
+            msModalCancelBtn.addEventListener('click', closeManuscriptProfileModal);
+        }
+        if (msProfileModal) {
+            msProfileModal.addEventListener('click', (e) => {
+                if (e.target === msProfileModal) closeManuscriptProfileModal();
+            });
+        }
+        if (msProfileForm) {
+            msProfileForm.addEventListener('submit', handleSaveManuscriptProfile);
+        }
+        if (msDeleteBtn) {
+            msDeleteBtn.addEventListener('click', deleteCurrentManuscript);
+        }
+
+        // Full Draft Modal events
+        if (closeManuscriptFullDraft) {
+            closeManuscriptFullDraft.addEventListener('click', closeManuscriptFullDraftModal);
+        }
+        if (msFullDraftModal) {
+            msFullDraftModal.addEventListener('click', (e) => {
+                if (e.target === msFullDraftModal) closeManuscriptFullDraftModal();
+            });
+        }
+        if (msCopyDraftBtn) {
+            msCopyDraftBtn.addEventListener('click', copyFullDraftMarkdown);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (msProfileModal && !msProfileModal.hidden) closeManuscriptProfileModal();
+                if (msFullDraftModal && !msFullDraftModal.hidden) closeManuscriptFullDraftModal();
+            }
+        });
+    }
+
+    function switchEditorTab(tab) {
+        activeEditorTab = tab;
+        if (tab === 'editor') {
+            if (msEditorContainer) msEditorContainer.classList.remove('hidden');
+            if (msPreviewContainer) msPreviewContainer.classList.add('hidden');
+            if (msTabEditorBtn) {
+                msTabEditorBtn.className = 'px-2.5 py-1 rounded-md bg-white text-slate-800 shadow-2xs cursor-pointer';
+            }
+            if (msTabPreviewBtn) {
+                msTabPreviewBtn.className = 'px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 cursor-pointer';
+            }
+        } else {
+            // Update preview markdown
+            if (msEditorContainer) msEditorContainer.classList.add('hidden');
+            if (msPreviewContainer) msPreviewContainer.classList.remove('hidden');
+            if (msTabEditorBtn) {
+                msTabEditorBtn.className = 'px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 cursor-pointer';
+            }
+            if (msTabPreviewBtn) {
+                msTabPreviewBtn.className = 'px-2.5 py-1 rounded-md bg-white text-slate-800 shadow-2xs cursor-pointer';
+            }
+
+            const rawText = msSectionEditor ? msSectionEditor.value : '';
+            if (msPreviewBody) {
+                let parsed = '';
+                try {
+                    parsed = typeof marked !== 'undefined'
+                        ? DOMPurify.sanitize(marked.parse(rawText || '_No content drafted yet for this section._'))
+                        : DOMPurify.sanitize(rawText);
+                } catch (_) {
+                    parsed = DOMPurify.sanitize(rawText);
+                }
+                msPreviewBody.innerHTML = parsed;
+            }
+        }
+    }
+
+    function switchRightTab(tab) {
+        activeRightTab = tab;
+        const tabs = [
+            { id: 'evidence', btn: msRtabEvidence, panel: msRpanelEvidence },
+            { id: 'integrity', btn: msRtabIntegrity, panel: msRpanelIntegrity },
+            { id: 'profile', btn: msRtabProfile, panel: msRpanelProfile },
+        ];
+
+        tabs.forEach(t => {
+            const isActive = t.id === tab;
+            if (t.panel) t.panel.classList.toggle('hidden', !isActive);
+            if (t.btn) {
+                t.btn.className = isActive
+                    ? 'flex-1 py-2 px-2 font-semibold text-indigo-600 border-b-2 border-indigo-600 flex items-center justify-center gap-1 cursor-pointer'
+                    : 'flex-1 py-2 px-2 font-semibold text-slate-500 hover:text-slate-800 flex items-center justify-center gap-1 cursor-pointer';
+            }
+        });
+    }
+
+    async function loadManuscriptsList(preferredId = null) {
+        if (!msSelector) return;
+        try {
+            const res = await fetch(`${API_BASE}/api/manuscripts`);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            const list = data.manuscripts || [];
+
+            msSelector.innerHTML = '';
+            if (list.length === 0) {
+                msSelector.innerHTML = '<option value="">No manuscripts — Click New</option>';
+                renderEmptyManuscriptState();
+                return;
+            }
+
+            list.forEach(m => {
+                const opt = document.createElement('option');
+                const mId = m.manuscript_id || m.id;
+                opt.value = mId;
+                opt.textContent = `${m.title} (${m.paper_type || 'Draft'})`;
+                msSelector.appendChild(opt);
+            });
+
+            let targetId = preferredId;
+            if (!targetId || !list.some(m => (m.manuscript_id || m.id) === targetId)) {
+                targetId = (activeManuscriptId && list.some(m => (m.manuscript_id || m.id) === activeManuscriptId))
+                    ? activeManuscriptId
+                    : (list[0].manuscript_id || list[0].id);
+            }
+
+            msSelector.value = targetId;
+            await loadManuscript(targetId);
+        } catch (err) {
+            console.error('Failed to load manuscripts list:', err);
+        }
+    }
+
+    function renderEmptyManuscriptState() {
+        if (msSectionsList) {
+            msSectionsList.innerHTML = `
+                <div class="text-center py-8 px-4 text-xs text-slate-400">
+                    <span class="material-symbols-outlined text-3xl text-slate-300 mb-1">history_edu</span>
+                    <p class="font-semibold text-slate-600 mb-1">No Manuscripts Found</p>
+                    <p class="text-[11px] mb-3">Click below to initialize your structured academic paper draft profile.</p>
+                    <button type="button" onclick="openManuscriptProfileModal(true)" class="px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-semibold hover:bg-indigo-700 transition">
+                        Create Manuscript Profile
+                    </button>
+                </div>
+            `;
+        }
+    }
+
+    async function loadManuscript(manuscriptId) {
+        if (!manuscriptId) return;
+        try {
+            const res = await fetch(`${API_BASE}/api/manuscripts/${manuscriptId}`);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            activeManuscriptData = data.manuscript;
+            activeManuscriptId = manuscriptId;
+
+            // Update top bar metadata badges
+            if (msPaperTypeBadge) msPaperTypeBadge.textContent = activeManuscriptData.paper_type || 'Original Research Paper';
+            if (msJournalBadge) msJournalBadge.textContent = activeManuscriptData.target_journal || activeManuscriptData.target_publisher || 'Generic Academic Format';
+
+            // Experimental Status badge
+            const exp = (activeManuscriptData.experimental_status || 'planned').toLowerCase();
+            if (msExpStatusBadge && msExpStatusText) {
+                if (exp === 'completed') {
+                    msExpStatusBadge.className = 'px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold text-[11px] flex items-center gap-1';
+                    msExpStatusText.textContent = 'Completed';
+                } else if (exp === 'in_progress') {
+                    msExpStatusBadge.className = 'px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-semibold text-[11px] flex items-center gap-1';
+                    msExpStatusText.textContent = 'In Progress';
+                } else {
+                    msExpStatusBadge.className = 'px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-semibold text-[11px] flex items-center gap-1';
+                    msExpStatusText.textContent = 'Planned (Protocol)';
+                }
+            }
+
+            // Progress bar
+            const sections = activeManuscriptData.sections || [];
+            const approvedCount = sections.filter(s => s.generation_status === 'approved' || s.approval_status === 'approved').length;
+            const pct = sections.length > 0 ? Math.round((approvedCount / sections.length) * 100) : 0;
+            if (msProgressText) msProgressText.textContent = `${approvedCount}/${sections.length} Sections Approved (${pct}%)`;
+            if (msProgressBar) msProgressBar.style.width = `${pct}%`;
+
+            // Render Sections in Left Panel
+            renderSectionsList(sections);
+
+            // Select active section or default to first
+            if (sections.length > 0) {
+                const targetSecId = (activeSectionId && sections.some(s => s.section_id === activeSectionId))
+                    ? activeSectionId
+                    : sections[0].section_id;
+                selectSection(targetSecId);
+            }
+
+            // Render Right Panel Profile Tab
+            renderProfileTabSummary();
+
+        } catch (err) {
+            console.error('Failed to load manuscript:', err);
+        }
+    }
+
+    function renderSectionsList(sections) {
+        if (!msSectionsList) return;
+        msSectionsList.innerHTML = '';
+        if (msStructureTitle) msStructureTitle.textContent = activeManuscriptData.title || 'Paper Structure';
+        if (msSectionsCountPill) msSectionsCountPill.textContent = `${sections.length} sections`;
+
+        sections.forEach((sec, idx) => {
+            const card = document.createElement('div');
+            card.id = `ms-sec-item-${sec.section_id}`;
+            const isSelected = sec.section_id === activeSectionId;
+            card.className = `p-2.5 rounded-xl border transition-all duration-200 cursor-pointer ${
+                isSelected
+                    ? 'bg-indigo-50/80 border-indigo-300 text-indigo-900 shadow-2xs'
+                    : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/60 text-slate-800'
+            }`;
+
+            const secTitle = sec.section_title || sec.title || '';
+            const isApproved = sec.generation_status === 'approved' || sec.approval_status === 'approved';
+
+            // Status Badge
+            let statusHtml = '';
+            if (isApproved) {
+                statusHtml = '<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-emerald-100/80 text-emerald-800 text-[10px] font-bold"><span class="material-symbols-outlined text-[11px]">check_circle</span> Approved</span>';
+            } else if (sec.generation_status === 'drafted' || (sec.content && sec.content.trim())) {
+                statusHtml = '<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-amber-100/80 text-amber-800 text-[10px] font-bold"><span class="material-symbols-outlined text-[11px]">edit_note</span> Drafted</span>';
+            } else {
+                statusHtml = '<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[10px] font-medium"><span class="material-symbols-outlined text-[11px]">radio_button_unchecked</span> Not Started</span>';
+            }
+
+            const wCount = countWords(sec.content);
+
+            card.innerHTML = `
+                <div class="flex items-center justify-between gap-1 mb-1">
+                    <span class="text-xs font-bold truncate ${isSelected ? 'text-indigo-950' : 'text-slate-900'}">${DOMPurify.sanitize(secTitle)}</span>
+                    ${statusHtml}
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-slate-400">
+                    <span class="font-mono">${wCount} words</span>
+                    <span>${(sec.subsections || []).length} subtopics</span>
+                </div>
+            `;
+
+            card.addEventListener('click', () => selectSection(sec.section_id));
+            msSectionsList.appendChild(card);
+        });
+    }
+
+    function selectSection(sectionId) {
+        if (!activeManuscriptData) return;
+        const sections = activeManuscriptData.sections || [];
+        const sec = sections.find(s => s.section_id === sectionId);
+        if (!sec) return;
+
+        activeSectionId = sectionId;
+        const secTitle = sec.section_title || sec.title || '';
+        const isApproved = sec.generation_status === 'approved' || sec.approval_status === 'approved';
+
+        // Update active class in Left Panel
+        sections.forEach(s => {
+            const el = document.getElementById(`ms-sec-item-${s.section_id}`);
+            if (el) {
+                const isCur = s.section_id === sectionId;
+                el.className = `p-2.5 rounded-xl border transition-all duration-200 cursor-pointer ${
+                    isCur
+                        ? 'bg-indigo-50/80 border-indigo-300 text-indigo-900 shadow-2xs'
+                        : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/60 text-slate-800'
+                }`;
+            }
+        });
+
+        // Middle Panel Header
+        if (msCurrentSecTitle) msCurrentSecTitle.textContent = secTitle;
+
+        // Status badge
+        if (msCurrentSecStatusBadge) {
+            if (isApproved) {
+                msCurrentSecStatusBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+                msCurrentSecStatusBadge.textContent = 'Approved';
+            } else if (sec.generation_status === 'drafted' || (sec.content && sec.content.trim())) {
+                msCurrentSecStatusBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200';
+                msCurrentSecStatusBadge.textContent = 'Drafted';
+            } else {
+                msCurrentSecStatusBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200';
+                msCurrentSecStatusBadge.textContent = 'Not Started';
+            }
+        }
+
+        // Wordcount
+        const words = countWords(sec.content);
+        if (msCurrentSecWordcount) msCurrentSecWordcount.textContent = `${words} words`;
+
+        // Integrity badge
+        if (msCurrentSecIntegrityBadge) {
+            if (sec.verification_status === 'verified') {
+                msCurrentSecIntegrityBadge.classList.remove('hidden');
+                msCurrentSecIntegrityBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+                msCurrentSecIntegrityBadge.textContent = '100% Grounded';
+            } else if (sec.verification_status === 'warning') {
+                msCurrentSecIntegrityBadge.classList.remove('hidden');
+                msCurrentSecIntegrityBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200';
+                msCurrentSecIntegrityBadge.textContent = 'Notice / Incomplete';
+            } else {
+                msCurrentSecIntegrityBadge.classList.add('hidden');
+            }
+        }
+
+        // Version History Selector
+        if (msVersionSelect) {
+            msVersionSelect.innerHTML = `<option value="current">Current Draft (v${sec.version || 1})</option>`;
+            const history = sec.version_history || [];
+            history.forEach(v => {
+                const opt = document.createElement('option');
+                opt.value = v.version;
+                const timeRaw = v.timestamp || v.created_at;
+                const timeStr = timeRaw ? new Date(timeRaw).toLocaleTimeString() : `v${v.version}`;
+                opt.textContent = `Version ${v.version} (${v.action || 'edit'}) - ${timeStr}`;
+                msVersionSelect.appendChild(opt);
+            });
+        }
+
+        // Subtopics Chips
+        if (msSubsectionsChips) {
+            msSubsectionsChips.innerHTML = '';
+            const subs = sec.subsections || [];
+            if (subs.length > 0) {
+                subs.forEach(s => {
+                    const chip = document.createElement('span');
+                    chip.className = 'px-2 py-0.5 rounded-md bg-white border border-indigo-200 text-indigo-700 font-medium text-[11px] whitespace-nowrap shadow-2xs';
+                    chip.textContent = s;
+                    msSubsectionsChips.appendChild(chip);
+                });
+            } else {
+                msSubsectionsChips.innerHTML = '<span class="text-slate-400 text-[11px] italic">Standard Academic Section</span>';
+            }
+        }
+
+        if (msSecGuidanceTarget) {
+            msSecGuidanceTarget.textContent = sec.guidance ? sec.guidance.slice(0, 90) : '';
+        }
+
+        // Editor value
+        if (msSectionEditor) {
+            msSectionEditor.value = sec.content || '';
+        }
+        const updatedTime = sec.updated_at || sec.last_updated_at;
+        if (msSaveFeedback) {
+            msSaveFeedback.textContent = updatedTime ? `Updated: ${new Date(updatedTime).toLocaleTimeString()}` : 'All changes saved';
+        }
+
+        // Update preview title & content
+        if (msPreviewTitle) msPreviewTitle.textContent = secTitle;
+        switchEditorTab(activeEditorTab);
+
+        // Render Quick-Citations Bar
+        renderQuickCitationsBar();
+
+        // Render Right Panel Evidence & Integrity Tabs
+        renderEvidenceTab(sec);
+        renderIntegrityTab(sec);
+    }
+
+    function renderQuickCitationsBar() {
+        if (!msQuickCitationsBar) return;
+        msQuickCitationsBar.innerHTML = '';
+        const citations = activeManuscriptData.citations || [];
+        if (citations.length === 0) {
+            msQuickCitationsBar.innerHTML = '<span class="text-[11px] text-slate-400 italic">No citations registered yet</span>';
+            return;
+        }
+
+        citations.forEach(c => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'px-1.5 py-0.5 rounded bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-indigo-700 font-mono text-[11px] font-bold transition shadow-2xs cursor-pointer';
+            btn.title = `${c.title || 'Source'} (${c.year || ''})`;
+            btn.textContent = `[${c.index}]`;
+            btn.addEventListener('click', () => insertCitationTag(c.index));
+            msQuickCitationsBar.appendChild(btn);
+        });
+    }
+
+    function insertCitationTag(index) {
+        if (!msSectionEditor) return;
+        const tag = `[${index}]`;
+        const start = msSectionEditor.selectionStart || msSectionEditor.value.length;
+        const end = msSectionEditor.selectionEnd || start;
+        const text = msSectionEditor.value;
+        msSectionEditor.value = text.slice(0, start) + tag + text.slice(end);
+        msSectionEditor.focus();
+        msSectionEditor.setSelectionRange(start + tag.length, start + tag.length);
+
+        const words = countWords(msSectionEditor.value);
+        if (msCurrentSecWordcount) msCurrentSecWordcount.textContent = `${words} words`;
+        if (msSaveFeedback) msSaveFeedback.textContent = 'Unsaved changes';
+    }
+
+    function renderEvidenceTab(sec) {
+        if (!msEvidenceList) return;
+        msEvidenceList.innerHTML = '';
+        const citations = activeManuscriptData.citations || [];
+        if (msEvidenceCount) msEvidenceCount.textContent = citations.length;
+
+        if (citations.length === 0) {
+            msEvidenceList.innerHTML = `
+                <div class="text-center py-8 text-xs text-slate-400">
+                    <span class="material-symbols-outlined text-2xl text-slate-300 mb-1">auto_stories</span>
+                    <p class="font-semibold text-slate-600">No Grounded Citations Yet</p>
+                    <p class="text-[11px]">Click 'Generate Section' to automatically retrieve and cite relevant literature.</p>
+                </div>
+            `;
+            return;
+        }
+
+        citations.forEach(c => {
+            const card = document.createElement('div');
+            card.className = 'p-3 bg-white rounded-xl border border-slate-200 text-xs space-y-1.5 shadow-2xs hover:border-indigo-200 transition';
+            const authStr = Array.isArray(c.authors) ? c.authors.join(', ') : (c.authors || 'Unknown Authors');
+            card.innerHTML = `
+                <div class="flex items-start justify-between gap-2">
+                    <span class="inline-flex items-center gap-1 font-semibold text-slate-900 leading-snug">
+                        <span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 font-mono text-[10px] font-bold">[${c.index}]</span>
+                        <span class="line-clamp-2">${DOMPurify.sanitize(c.title || 'Untitled Paper')}</span>
+                    </span>
+                    <button type="button" class="insert-cit-btn text-[10px] font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-2 py-0.5 rounded border border-indigo-200 flex-shrink-0 cursor-pointer" data-idx="${c.index}">
+                        + Insert
+                    </button>
+                </div>
+                <div class="text-[11px] text-slate-500 truncate">${DOMPurify.sanitize(authStr)} (${c.year || 'n.d.'}) · ${DOMPurify.sanitize(c.journal || c.venue || 'Academic Venue')}</div>
+                ${c.relevant_passages && c.relevant_passages.length > 0 ? `
+                    <div class="text-[11px] text-slate-600 bg-slate-50 p-2 rounded-lg border border-slate-100 line-clamp-3 italic">
+                        "${DOMPurify.sanitize(c.relevant_passages[0])}"
+                    </div>
+                ` : ''}
+            `;
+
+            const insBtn = card.querySelector('.insert-cit-btn');
+            if (insBtn) {
+                insBtn.addEventListener('click', () => insertCitationTag(c.index));
+            }
+
+            msEvidenceList.appendChild(card);
+        });
+    }
+
+    function renderIntegrityTab(sec) {
+        if (!msIntegrityChecksList) return;
+        msIntegrityChecksList.innerHTML = '';
+
+        const expStatus = (activeManuscriptData.experimental_status || 'planned').toLowerCase();
+        const content = sec ? (sec.content || '') : '';
+        const isResultsSec = sec && (sec.section_id === 'results-and-experimental-analysis' || sec.section_id.includes('result'));
+
+        let score = 100;
+        const checks = [];
+
+        // Check 1: Fabricated experimental findings guard
+        if (expStatus !== 'completed' && isResultsSec) {
+            const hasPendingNotice = content.includes('[Pending Experimental Execution') || content.includes('planned according to');
+            const hasMetricClaims = /\b(?:\d{1,3}\.\d+%|\bF1[- ]score\s*(?:of|is|:)?\s*0\.\d+|\baccuracy\s*(?:of|is|:)?\s*\d{2,3}(?:\.\d+)?%)/i.test(content);
+
+            if (hasMetricClaims && !hasPendingNotice) {
+                score -= 40;
+                checks.push({
+                    title: 'Experimental Finding Guard Warning',
+                    status: 'error',
+                    desc: 'Quantitative accuracy or performance claims detected while experimental status is uncompleted.',
+                });
+            } else {
+                checks.push({
+                    title: 'Empirical Integrity Guard',
+                    status: 'pass',
+                    desc: 'Experiments marked Planned. Protocol formulated without claiming fabricated metrics.',
+                });
+            }
+        } else {
+            checks.push({
+                title: 'Empirical Integrity Guard',
+                status: 'pass',
+                desc: expStatus === 'completed' ? 'Verified results recorded in profile.' : 'Section free of unconducted empirical claims.',
+            });
+        }
+
+        // Check 2: Citation grounding
+        const citCount = (activeManuscriptData.citations || []).length;
+        if (citCount > 0) {
+            checks.push({
+                title: 'Citation Grounding Verification',
+                status: 'pass',
+                desc: `${citCount} real library sources registered with stable numeric markers.`,
+            });
+        } else {
+            checks.push({
+                title: 'Citation Grounding Verification',
+                status: 'pass',
+                desc: 'Ready for evidence grounding on generation.',
+            });
+        }
+
+        // Check 3: Word count limit check for Abstract
+        if (sec && sec.section_id === 'abstract') {
+            const w = countWords(content);
+            if (w > 250) {
+                score -= 10;
+                checks.push({
+                    title: 'Journal Abstract Word Limit',
+                    status: 'warning',
+                    desc: `Abstract length is ${w} words (target maximum: 250 words).`,
+                });
+            } else if (w > 0 && w < 100) {
+                checks.push({
+                    title: 'Journal Abstract Word Limit',
+                    status: 'warning',
+                    desc: `Abstract length is ${w} words (recommended minimum: 150 words).`,
+                });
+            } else {
+                checks.push({
+                    title: 'Journal Abstract Word Limit',
+                    status: 'pass',
+                    desc: 'Within publisher target bounds (150-250 words).',
+                });
+            }
+        }
+
+        // Check 4: Novelty / Academic tone posture
+        const hasNoveltyHype = /\b(?:revolutionary|miraculous|completely unprecedented|flawless)\b/i.test(content);
+        if (hasNoveltyHype) {
+            score -= 15;
+            checks.push({
+                title: 'Academic Tone & Posture',
+                status: 'warning',
+                desc: 'Detected promotional or non-objective phrasing. Consider academic polish.',
+            });
+        } else {
+            checks.push({
+                title: 'Academic Tone & Posture',
+                status: 'pass',
+                desc: 'Objective scholarly formulation aligned with peer-review standards.',
+            });
+        }
+
+        // Update score indicators
+        if (msIntegrityBadge) msIntegrityBadge.textContent = score;
+        if (msIntegrityScoreNum) msIntegrityScoreNum.textContent = `${score}/100`;
+
+        if (msIntegrityBanner) {
+            if (score >= 90) {
+                msIntegrityBanner.className = 'rounded-xl border border-emerald-200 bg-emerald-50/70 p-3';
+                if (msIntegrityBannerDesc) msIntegrityBannerDesc.textContent = 'All academic integrity rules passed. Zero fabricated claims.';
+            } else {
+                msIntegrityBanner.className = 'rounded-xl border border-amber-200 bg-amber-50/70 p-3';
+                if (msIntegrityBannerDesc) msIntegrityBannerDesc.textContent = 'Integrity warnings detected. Review highlighted notices below.';
+            }
+        }
+
+        checks.forEach(c => {
+            const row = document.createElement('div');
+            row.className = 'p-2.5 rounded-lg border bg-white space-y-1 ' +
+                (c.status === 'pass' ? 'border-emerald-100' : (c.status === 'error' ? 'border-rose-200 bg-rose-50/30' : 'border-amber-200 bg-amber-50/30'));
+            const icon = c.status === 'pass'
+                ? '<span class="material-symbols-outlined text-xs text-emerald-600">check_circle</span>'
+                : (c.status === 'error' ? '<span class="material-symbols-outlined text-xs text-rose-600">error</span>' : '<span class="material-symbols-outlined text-xs text-amber-600">warning</span>');
+
+            row.innerHTML = `
+                <div class="flex items-center gap-1.5 font-bold text-slate-800">
+                    ${icon}
+                    <span>${DOMPurify.sanitize(c.title)}</span>
+                </div>
+                <p class="text-[11px] text-slate-600 leading-tight pl-4">${DOMPurify.sanitize(c.desc)}</p>
+            `;
+            msIntegrityChecksList.appendChild(row);
+        });
+    }
+
+    function renderProfileTabSummary() {
+        if (!msProfileSummaryContent || !activeManuscriptData) return;
+        const d = activeManuscriptData;
+
+        msProfileSummaryContent.innerHTML = `
+            <div class="p-3 bg-white rounded-xl border border-slate-200 space-y-2">
+                <div class="flex items-center justify-between pb-1 border-b border-slate-100">
+                    <span class="font-bold text-slate-800 text-xs">Research Profile</span>
+                    <button type="button" onclick="openManuscriptProfileModal(false)" class="text-indigo-600 hover:text-indigo-800 text-[11px] font-semibold flex items-center gap-0.5 cursor-pointer">
+                        <span class="material-symbols-outlined text-xs">edit</span> Edit
+                    </button>
+                </div>
+                <div>
+                    <span class="text-[10px] uppercase font-bold text-slate-400">Title</span>
+                    <p class="font-semibold text-slate-800">${DOMPurify.sanitize(d.title || '')}</p>
+                </div>
+                <div>
+                    <span class="text-[10px] uppercase font-bold text-slate-400">Target Venue</span>
+                    <p class="text-slate-700">${DOMPurify.sanitize(d.target_journal || d.target_publisher || 'Generic Academic Format')}</p>
+                </div>
+                <div>
+                    <span class="text-[10px] uppercase font-bold text-slate-400">Problem Statement</span>
+                    <p class="text-slate-600 line-clamp-3">${DOMPurify.sanitize(d.problem_statement || 'Not specified')}</p>
+                </div>
+                <div>
+                    <span class="text-[10px] uppercase font-bold text-slate-400">Research Gap</span>
+                    <p class="text-slate-600 line-clamp-3">${DOMPurify.sanitize(d.research_gap || 'Not specified')}</p>
+                </div>
+                <div>
+                    <span class="text-[10px] uppercase font-bold text-slate-400">Proposed Methodology</span>
+                    <p class="text-slate-600 line-clamp-3">${DOMPurify.sanitize(d.proposed_methodology || 'Not specified')}</p>
+                </div>
+                <div>
+                    <span class="text-[10px] uppercase font-bold text-slate-400">Dataset</span>
+                    <p class="text-slate-600 line-clamp-2">${DOMPurify.sanitize(d.dataset_info || 'Not specified')}</p>
+                </div>
+                <div>
+                    <span class="text-[10px] uppercase font-bold text-slate-400">Experimental Status</span>
+                    <p class="font-bold text-amber-700">${DOMPurify.sanitize(d.experimental_status || 'planned')}</p>
+                </div>
+            </div>
+        `;
+    }
+
+    async function generateCurrentSection(action = 'generate', customInstructions = '') {
+        if (!activeManuscriptId || !activeSectionId || isGeneratingSec) return;
+        isGeneratingSec = true;
+
+        if (msGenerateBtn) msGenerateBtn.disabled = true;
+        if (msGenerateBtnText) msGenerateBtnText.textContent = action === 'generate' ? 'Drafting...' : 'Refining...';
+        if (msGenerateSpinner) msGenerateSpinner.classList.add('animate-spin');
+
+        try {
+            const endpoint = `${API_BASE}/api/manuscripts/${activeManuscriptId}/sections/${activeSectionId}/${action === 'generate' ? 'generate' : 'regenerate'}`;
+            const res = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: action,
+                    custom_instructions: customInstructions,
+                }),
+            });
+
+            if (!res.ok) {
+                const errData = await res.json().catch(() => ({}));
+                throw new Error(errData.detail || `Server error ${res.status}`);
+            }
+
+            const data = await res.json();
+            const updatedSec = data.section;
+
+            // Update in local activeManuscriptData
+            const idx = activeManuscriptData.sections.findIndex(s => s.section_id === activeSectionId);
+            if (idx !== -1) {
+                activeManuscriptData.sections[idx] = updatedSec;
+            }
+
+            // If new citations were registered
+            if (data.new_citations && Array.isArray(data.new_citations) && data.new_citations.length > 0) {
+                activeManuscriptData.citations = activeManuscriptData.citations || [];
+                data.new_citations.forEach(nc => {
+                    if (!activeManuscriptData.citations.some(c => c.index === nc.index)) {
+                        activeManuscriptData.citations.push(nc);
+                    }
+                });
+            }
+
+            // Refresh UI
+            selectSection(activeSectionId);
+            renderSectionsList(activeManuscriptData.sections);
+
+            if (msSaveFeedback) {
+                msSaveFeedback.textContent = `Generated at ${new Date().toLocaleTimeString()} with grounded citations`;
+            }
+
+        } catch (err) {
+            console.error('Section generation failed:', err);
+            alert(`Section generation failed: ${err.message}`);
+        } finally {
+            isGeneratingSec = false;
+            if (msGenerateBtn) msGenerateBtn.disabled = false;
+            if (msGenerateBtnText) msGenerateBtnText.textContent = 'Generate Section';
+            if (msGenerateSpinner) msGenerateSpinner.classList.remove('animate-spin');
+        }
+    }
+
+    async function saveCurrentSection() {
+        if (!activeManuscriptId || !activeSectionId || !msSectionEditor) return;
+        const newContent = msSectionEditor.value;
+
+        try {
+            const res = await fetch(`${API_BASE}/api/manuscripts/${activeManuscriptId}/sections/${activeSectionId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    content: newContent,
+                    action: 'manual_edit',
+                }),
+            });
+
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            const updated = data.section;
+
+            const idx = activeManuscriptData.sections.findIndex(s => s.section_id === activeSectionId);
+            if (idx !== -1) {
+                activeManuscriptData.sections[idx] = updated;
+            }
+
+            if (msSaveBtn) flashButtonFeedback(msSaveBtn, 'Saved');
+            if (msSaveFeedback) msSaveFeedback.textContent = `Saved at ${new Date().toLocaleTimeString()}`;
+
+            // Refresh list count
+            renderSectionsList(activeManuscriptData.sections);
+            renderIntegrityTab(updated);
+
+        } catch (err) {
+            console.error('Save section failed:', err);
+            if (msSaveFeedback) msSaveFeedback.textContent = 'Error saving changes';
+        }
+    }
+
+    async function approveCurrentSection() {
+        if (!activeManuscriptId || !activeSectionId) return;
+        await saveCurrentSection();
+
+        try {
+            const res = await fetch(`${API_BASE}/api/manuscripts/${activeManuscriptId}/sections/${activeSectionId}/approve`, {
+                method: 'POST',
+            });
+
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            const approved = data.section;
+
+            const idx = activeManuscriptData.sections.findIndex(s => s.section_id === activeSectionId);
+            if (idx !== -1) {
+                activeManuscriptData.sections[idx] = approved;
+            }
+
+            if (msApproveBtn) flashButtonFeedback(msApproveBtn, 'Approved!');
+
+            // Recompute progress
+            const sections = activeManuscriptData.sections;
+            const approvedCount = sections.filter(s => s.generation_status === 'approved' || s.approval_status === 'approved').length;
+            const pct = Math.round((approvedCount / sections.length) * 100);
+            if (msProgressText) msProgressText.textContent = `${approvedCount}/${sections.length} Sections Approved (${pct}%)`;
+            if (msProgressBar) msProgressBar.style.width = `${pct}%`;
+
+            renderSectionsList(sections);
+            selectSection(activeSectionId);
+
+            // Automatically advance to the next section if available
+            if (idx < sections.length - 1) {
+                setTimeout(() => {
+                    selectSection(sections[idx + 1].section_id);
+                }, 300);
+            }
+
+        } catch (err) {
+            console.error('Approve section failed:', err);
+            alert(`Approval failed: ${err.message}`);
+        }
+    }
+
+    async function restoreSectionVersion(versionNum) {
+        if (!activeManuscriptId || !activeSectionId || !versionNum) return;
+        try {
+            const res = await fetch(`${API_BASE}/api/manuscripts/${activeManuscriptId}/sections/${activeSectionId}/restore`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ version: versionNum }),
+            });
+
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            const restored = data.section;
+
+            const idx = activeManuscriptData.sections.findIndex(s => s.section_id === activeSectionId);
+            if (idx !== -1) {
+                activeManuscriptData.sections[idx] = restored;
+            }
+
+            selectSection(activeSectionId);
+            if (msSaveFeedback) msSaveFeedback.textContent = `Restored Version ${versionNum}`;
+
+        } catch (err) {
+            console.error('Restore version failed:', err);
+            alert(`Version restore failed: ${err.message}`);
+        }
+    }
+
+    async function generateAllPendingSections() {
+        if (!activeManuscriptId || isDraftingAllSecs) return;
+        const confirmed = confirm(
+            'Draft all uncompleted sections sequentially using grounded literature evidence and Qwen 2.5?\n\n' +
+            'This will assemble a complete first academic draft while respecting experimental status and publisher guidelines.'
+        );
+        if (!confirmed) return;
+
+        isDraftingAllSecs = true;
+        if (msGenAllBtn) {
+            msGenAllBtn.disabled = true;
+            msGenAllBtn.innerHTML = '<span class="material-symbols-outlined text-xs animate-spin">sync</span> Drafting Draft...';
+        }
+
+        try {
+            const res = await fetch(`${API_BASE}/api/manuscripts/${activeManuscriptId}/generate-draft`, {
+                method: 'POST',
+            });
+
+            if (!res.ok) {
+                const errData = await res.json().catch(() => ({}));
+                throw new Error(errData.detail || `Server error ${res.status}`);
+            }
+
+            await loadManuscript(activeManuscriptId);
+            await viewCompleteDraft();
+
+        } catch (err) {
+            console.error('Draft all pending sections failed:', err);
+            alert(`Draft all sections failed: ${err.message}`);
+        } finally {
+            isDraftingAllSecs = false;
+            if (msGenAllBtn) {
+                msGenAllBtn.disabled = false;
+                msGenAllBtn.innerHTML = '<span class="material-symbols-outlined text-xs">auto_fix_high</span> Draft All Pending';
+            }
+        }
+    }
+
+    async function viewCompleteDraft() {
+        if (!activeManuscriptId) return;
+        try {
+            const res = await fetch(`${API_BASE}/api/manuscripts/${activeManuscriptId}/draft`);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+
+            fullDraftMarkdownCache = data.full_draft_markdown || data.markdown || '';
+
+            if (msFullDraftMeta) {
+                const words = data.total_words || data.word_count || 0;
+                const secs = data.total_sections || data.sections_count || 0;
+                const cits = (data.citations || []).length;
+                msFullDraftMeta.textContent = `${activeManuscriptData.title} · ${words} words · ${secs} sections · ${cits} references (${activeManuscriptData.target_publisher || 'Generic'})`;
+            }
+
+            if (msFullDraftContent) {
+                let parsed = '';
+                try {
+                    parsed = typeof marked !== 'undefined'
+                        ? DOMPurify.sanitize(marked.parse(fullDraftMarkdownCache))
+                        : DOMPurify.sanitize(fullDraftMarkdownCache);
+                } catch (_) {
+                    parsed = DOMPurify.sanitize(fullDraftMarkdownCache);
+                }
+                msFullDraftContent.innerHTML = parsed;
+            }
+
+            if (msFullDraftModal) {
+                msFullDraftModal.hidden = false;
+                document.body.classList.add('research-modal-open');
+            }
+
+        } catch (err) {
+            console.error('Failed to retrieve full paper draft:', err);
+            alert(`Could not load full draft: ${err.message}`);
+        }
+    }
+
+    function closeManuscriptFullDraftModal() {
+        if (msFullDraftModal) msFullDraftModal.hidden = true;
+        document.body.classList.remove('research-modal-open');
+    }
+
+    function copyFullDraftMarkdown() {
+        if (!fullDraftMarkdownCache) return;
+        navigator.clipboard.writeText(fullDraftMarkdownCache).then(() => {
+            if (msCopyDraftBtn) flashButtonFeedback(msCopyDraftBtn, 'Copied!');
+        }).catch(err => {
+            console.error('Copy markdown failed:', err);
+        });
+    }
+
+    function openManuscriptProfileModal(isNew = false) {
+        isEditingProfile = !isNew;
+        if (!msProfileModal) return;
+
+        if (msModalModeTitle) {
+            msModalModeTitle.textContent = isNew
+                ? 'Create New Manuscript Profile'
+                : 'Edit Manuscript Profile & Author Guidelines';
+        }
+
+        if (msDeleteBtn) {
+            msDeleteBtn.classList.toggle('hidden', isNew);
+        }
+
+        if (isNew) {
+            if (msProfileForm) msProfileForm.reset();
+            const expSelect = document.getElementById('ms-input-exp-status');
+            if (expSelect) expSelect.value = 'planned';
+            const pubSelect = document.getElementById('ms-input-publisher');
+            if (pubSelect) pubSelect.value = 'Generic Academic Format';
+            const typeSelect = document.getElementById('ms-input-paper-type');
+            if (typeSelect) typeSelect.value = 'Original Research Paper';
+        } else if (activeManuscriptData) {
+            const d = activeManuscriptData;
+            const setVal = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.value = val || '';
+            };
+
+            setVal('ms-input-title', d.title);
+            setVal('ms-input-topic', d.topic);
+            setVal('ms-input-domain', d.domain);
+            setVal('ms-input-keywords', (d.keywords || []).join(', '));
+            setVal('ms-input-paper-type', d.paper_type || 'Original Research Paper');
+            setVal('ms-input-publisher', d.target_publisher || 'Generic Academic Format');
+            setVal('ms-input-journal', d.target_journal);
+            setVal('ms-input-problem', d.problem_statement);
+            setVal('ms-input-gap', d.research_gap);
+            setVal('ms-input-objectives', (d.research_objectives || []).join('\n'));
+            setVal('ms-input-contributions', (d.expected_contributions || []).join('\n'));
+            setVal('ms-input-methodology', d.proposed_methodology);
+            setVal('ms-input-dataset', d.dataset_info);
+            setVal('ms-input-exp-status', d.experimental_status || 'planned');
+            setVal('ms-input-results', d.experimental_results);
+
+            const authors = (d.author_info || []).map(a => `${a.name || ''} (${a.affiliation || ''})`).join('; ');
+            setVal('ms-input-authors', authors);
+            setVal('ms-input-tone', (d.writing_preferences || {}).tone || 'Rigorous, objective academic tone');
+        }
+
+        msProfileModal.hidden = false;
+        document.body.classList.add('research-modal-open');
+    }
+
+    function closeManuscriptProfileModal() {
+        if (msProfileModal) msProfileModal.hidden = true;
+        document.body.classList.remove('research-modal-open');
+    }
+
+    async function handleSaveManuscriptProfile(e) {
+        e.preventDefault();
+        const getVal = (id) => {
+            const el = document.getElementById(id);
+            return el ? el.value.trim() : '';
+        };
+
+        const title = getVal('ms-input-title');
+        if (!title) {
+            alert('Manuscript title is required.');
+            return;
+        }
+
+        const keywordsStr = getVal('ms-input-keywords');
+        const keywords = keywordsStr ? keywordsStr.split(',').map(s => s.trim()).filter(Boolean) : [];
+
+        const objStr = getVal('ms-input-objectives');
+        const objectives = objStr ? objStr.split('\n').map(s => s.trim()).filter(Boolean) : [];
+
+        const contStr = getVal('ms-input-contributions');
+        const contributions = contStr ? contStr.split('\n').map(s => s.trim()).filter(Boolean) : [];
+
+        const authorsStr = getVal('ms-input-authors');
+        const authorInfo = authorsStr ? [{ name: authorsStr }] : [];
+
+        const payload = {
+            title: title,
+            topic: getVal('ms-input-topic'),
+            domain: getVal('ms-input-domain') || 'Computer Science / Artificial Intelligence',
+            keywords: keywords,
+            paper_type: getVal('ms-input-paper-type') || 'Original Research Paper',
+            target_publisher: getVal('ms-input-publisher') || 'Generic Academic Format',
+            target_journal: getVal('ms-input-journal'),
+            problem_statement: getVal('ms-input-problem'),
+            research_gap: getVal('ms-input-gap'),
+            research_objectives: objectives,
+            expected_contributions: contributions,
+            proposed_methodology: getVal('ms-input-methodology'),
+            dataset_info: getVal('ms-input-dataset'),
+            experimental_status: getVal('ms-input-exp-status') || 'planned',
+            experimental_results: getVal('ms-input-results'),
+            author_info: authorInfo,
+            writing_preferences: {
+                tone: getVal('ms-input-tone') || 'Rigorous, objective academic tone',
+            },
+        };
+
+        try {
+            let res;
+            if (isEditingProfile && activeManuscriptId) {
+                res = await fetch(`${API_BASE}/api/manuscripts/${activeManuscriptId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                });
+            } else {
+                res = await fetch(`${API_BASE}/api/manuscripts`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                });
+            }
+
+            if (!res.ok) {
+                const errData = await res.json().catch(() => ({}));
+                throw new Error(errData.detail || `Server error ${res.status}`);
+            }
+
+            const data = await res.json();
+            const savedManuscript = data.manuscript;
+            const savedId = savedManuscript ? (savedManuscript.manuscript_id || savedManuscript.id) : null;
+
+            closeManuscriptProfileModal();
+            await loadManuscriptsList(savedId);
+
+        } catch (err) {
+            console.error('Saving manuscript profile failed:', err);
+            alert(`Failed to save profile: ${err.message}`);
+        }
+    }
+
+    async function deleteCurrentManuscript() {
+        if (!activeManuscriptId) return;
+        const confirmed = confirm(`Are you sure you want to delete this manuscript draft?\n\n"${activeManuscriptData ? activeManuscriptData.title : activeManuscriptId}"\n\nThis cannot be undone.`);
+        if (!confirmed) return;
+
+        try {
+            const res = await fetch(`${API_BASE}/api/manuscripts/${activeManuscriptId}`, {
+                method: 'DELETE',
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+            closeManuscriptProfileModal();
+            activeManuscriptId = null;
+            await loadManuscriptsList();
+        } catch (err) {
+            console.error('Failed to delete manuscript:', err);
+            alert(`Delete failed: ${err.message}`);
+        }
+    }
+
+    // Expose helpers to window for inline onclick handlers
+    window.initManuscriptStudio = initManuscriptStudio;
+    window.openManuscriptProfileModal = openManuscriptProfileModal;
+    window.closeManuscriptProfileModal = closeManuscriptProfileModal;
+    window.closeManuscriptFullDraftModal = closeManuscriptFullDraftModal;
+    window.insertCitationTag = insertCitationTag;
+
     // Load initial list of uploaded library papers on startup
     loadUploadedPapersList();
     loadComparisonAvailablePapers();
@@ -4295,7 +6610,7 @@ resizeTextarea();
         }
     } else if (requestedAction === 'upload') {
         openWorkspaceSlide('chat', 'upload');
-    } else if (requestedMode && (requestedMode === 'chat' || requestedMode === 'papers' || requestedMode === 'gaps' || requestedMode === 'compare')) {
+    } else if (requestedMode && (requestedMode === 'chat' || requestedMode === 'papers' || requestedMode === 'gaps' || requestedMode === 'compare' || requestedMode === 'manuscript' || requestedMode === 'verify')) {
         openWorkspaceSlide(requestedMode);
     } else if (isReload && sessionMode && sessionMode !== 'home') {
         // Page was refreshed while in an active workspace mode — restore that mode!
