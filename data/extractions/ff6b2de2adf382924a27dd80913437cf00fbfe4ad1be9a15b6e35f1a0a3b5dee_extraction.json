@@ -1,0 +1,24 @@
+{
+  "document_id": "ff6b2de2adf382924a27dd80913437cf00fbfe4ad1be9a15b6e35f1a0a3b5dee",
+  "title": "Hybrid Layer-Wise ANN-SNN With Surrogate Spike Encoding-Decoding Structure",
+  "extraction": {
+    "methods": [
+      {
+        "name": "Hybrid Layer-Wise ANN-SNN",
+        "details": "Integrates layer-wise encode-decode SNN blocks within conventional ANN pipelines using surrogate gradients for a bit-plane-based spike encoding function, enabling end-to-end differentiable training across ANN and SNN layers."
+      }
+    ],
+    "datasets": [],
+    "findings": [
+      {
+        "claim": "Achieves competitive accuracy with state-of-the-art pure ANN and SNN models while retaining the potential efficiency and temporal representation benefits of spiking computation.",
+        "values": []
+      }
+    ],
+    "explicit_limitations": [
+      {
+        "description": "The paper does not provide specific limitations but mentions that this is the first implementation of a surrogate gradient for bit plane coding specifically and spike encoder interface in general to be utilized in the context of hybrid ANN-SNN."
+      }
+    ]
+  }
+}

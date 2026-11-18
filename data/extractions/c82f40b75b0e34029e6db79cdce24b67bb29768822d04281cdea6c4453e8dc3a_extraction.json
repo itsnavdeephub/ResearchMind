@@ -1,0 +1,34 @@
+{
+  "document_id": "c82f40b75b0e34029e6db79cdce24b67bb29768822d04281cdea6c4453e8dc3a",
+  "title": "A systematic review of attention duality in deepvisual models for performance and faithfulness tradeoffs",
+  "extraction": {
+    "methods": [
+      {
+        "name": "Systematic Literature Review (SLR)",
+        "details": "Evaluation of attention-based explanation faithfulness across Convolutional Neural Networks (CNNs) and Vision Transformers (ViTs), categorized into four paradigms based on architectural integration role and interpretability design intent."
+      }
+    ],
+    "datasets": [],
+    "findings": [
+      {
+        "claim": "Quantitative synthesis of primary studies",
+        "values": [
+          "57.14% leave the performance-faithfulness relationship unexamined",
+          "41.07% report architectural synergy",
+          "1.79% document an explicit trade-off"
+        ]
+      },
+      {
+        "claim": "Evolutionary shift in evaluation methodologies",
+        "values": [
+          "From qualitative visual inspection to objective human-grounded alignment and perturbation-based causal benchmarks"
+        ]
+      }
+    ],
+    "explicit_limitations": [
+      {
+        "description": "Significant historical publication bias highlighted by the quantitative synthesis"
+      }
+    ]
+  }
+}

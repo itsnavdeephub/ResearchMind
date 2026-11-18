@@ -1,0 +1,189 @@
+{
+  "document_id": "ec0b95de9118e58bf9974076da81217f5b89db34235fc8ea82939fc5ca739da0",
+  "title": "Computational Pathology for Brain Disorders",
+  "source_file": "data/processed/ec0b95de9118e58bf9974076da81217f5b89db34235fc8ea82939fc5ca739da0.json",
+  "extraction_model": "qwen-research",
+  "source_sections": 10,
+  "segments_processed": 7,
+  "extraction": {
+    "datasets": [
+      {
+        "name": "Annotated Datasets from Top-Tier Conference Competitions",
+        "canonical_name": "ARC (Abstraction and Reasoning Corpus)",
+        "url": "https://github.com/fchollet/ARC",
+        "size": null,
+        "sources": [
+          "Top-tier conference competitions"
+        ],
+        "subjects_or_variables": [
+          "brain tissue samples, brain tumor regions"
+        ],
+        "split_or_usage": null,
+        "details": "Most datasets used in brain disorders research are private due to hospital privacy constraints.",
+        "evidence": [
+          {
+            "section": "1.1 What are we presenting?",
+            "quote": "Most articles on brain disorders use private datasets due to hospital privacy constraints."
+          }
+        ]
+      }
+    ],
+    "methods": [
+      {
+        "name": "Deep Learning (DL) Technologies",
+        "details": "Used for feature extraction from WSI for classification or segmentation purposes.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "1.1 What are we presenting?",
+            "quote": "network architectures to extract relevant features from WSI for classification or segmentation purposes"
+          }
+        ]
+      },
+      {
+        "name": "Generative Adversarial Networks (GANs)",
+        "details": "Address issues in the preparation and acquisition of WSIs.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "1.1 What are we presenting?",
+            "quote": "generative adversarial networks (GANs) to address some of the issues present in the preparation and acquisition of WSIs"
+          }
+        ]
+      },
+      {
+        "name": "Unsupervised Learning",
+        "details": "Create labeling tools for precise annotations.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "1.1 What are we presenting?",
+            "quote": "unsupervised learning to create labeling tools for precise annotations"
+          }
+        ]
+      }
+    ],
+    "findings": [],
+    "explicit_limitations": [
+      {
+        "description": "Access to large well-annotated datasets is limited due to hospital privacy constraints.",
+        "evidence": [
+          {
+            "section": "1.1 What are we presenting?",
+            "quote": "Most articles on brain disorders use private datasets due to hospital privacy constraints."
+          }
+        ]
+      },
+      {
+        "description": "Algorithms are slow to run due to the large size of WSI images.",
+        "evidence": [
+          {
+            "section": "1.1 What are we presenting?",
+            "quote": "Algorithms are slow to run as image sizes are in gigapixels' order and require considerable computational memory."
+          }
+        ]
+      },
+      {
+        "description": "Fully automated approaches with high accuracy are difficult to develop.",
+        "evidence": [
+          {
+            "section": "1.1 What are we presenting?",
+            "quote": "Algorithms require configuration, and fully automated approaches with high accuracy are difficult to develop."
+          }
+        ]
+      },
+      {
+        "description": "Properly defined protocols are needed for training and evaluation.",
+        "evidence": [
+          {
+            "section": "1.1 What are we presenting?",
+            "quote": "Properly defined protocols are needed for training and evaluation."
+          }
+        ]
+      },
+      {
+        "description": "Algorithms are not properly validated due to a lack of open datasets.",
+        "evidence": [
+          {
+            "section": "1.1 What are we presenting?",
+            "quote": "Algorithms are not properly validated due to a lack of open datasets."
+          }
+        ]
+      },
+      {
+        "description": "The inspection of histological images is complex and tedious, which limits its systematic use in most neurological disorders.",
+        "evidence": [
+          {
+            "section": "1.2 Why AI for brain disorders?",
+            "quote": "the inspection of such images is complex and tedious, which further explains why it is performed in a minority of cases."
+          }
+        ]
+      },
+      {
+        "description": "Histological images are only acquired post-mortem in most brain diseases, and this procedure is not systematic.",
+        "evidence": [
+          {
+            "section": "1.2 Why AI for brain disorders?",
+            "quote": "In most other brain diseases, histological images are only acquired post-mortem, and this procedure is far from being systematic."
+          }
+        ]
+      },
+      {
+        "description": "Tissue degradation occurs if the cold chain breaks due to mishandling.",
+        "evidence": [
+          {
+            "section": "2.2 Frozen Histological Tissue",
+            "quote": "the tissue will degrade if the cold chain breaks due to tissue sample mishandling."
+          }
+        ]
+      },
+      {
+        "description": "Formation of ice crystals can negatively affect tissue structure and morphological characteristics.",
+        "evidence": [
+          {
+            "section": "2.2 Frozen Histological Tissue",
+            "quote": "Ice crystals form when the tissue is not frozen rapidly enough, and it may negatively affect the tissue structure and, therefore, its morphological characteristics."
+          }
+        ]
+      },
+      {
+        "description": "Frozen sections are often thicker than FFPE sections, leading to lower resolution at higher magnifications and poorer images.",
+        "evidence": [
+          {
+            "section": "2.2 Frozen Histological Tissue",
+            "quote": "frozen sections are often thicker than FFPE sections increasing the potential for lower resolution at higher magnifications and poorer images."
+          }
+        ]
+      }
+    ],
+    "observed_failure_cases": [
+      {
+        "description": "Challenges in integrating AI into the pathology workflow.",
+        "evidence": [
+          {
+            "section": "1.1 What are we presenting?",
+            "quote": "Context switching between workflows refers to a seamless integration of AI into the pathology workflow."
+          }
+        ]
+      },
+      {
+        "description": "The formation of ice crystals can negatively impact the tissue structure and morphological characteristics.",
+        "evidence": [
+          {
+            "section": "2.2 Frozen Histological Tissue",
+            "quote": "Ice crystals form when the tissue is not frozen rapidly enough, and it may negatively affect the tissue structure and, therefore, its morphological characteristics."
+          }
+        ]
+      },
+      {
+        "description": "Thicker frozen sections can lead to lower resolution at higher magnifications and poorer images.",
+        "evidence": [
+          {
+            "section": "2.2 Frozen Histological Tissue",
+            "quote": "frozen sections are often thicker than FFPE sections increasing the potential for lower resolution at higher magnifications and poorer images."
+          }
+        ]
+      }
+    ]
+  }
+}

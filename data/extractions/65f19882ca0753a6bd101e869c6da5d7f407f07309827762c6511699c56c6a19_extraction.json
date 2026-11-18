@@ -1,0 +1,692 @@
+{
+  "document_id": "65f19882ca0753a6bd101e869c6da5d7f407f07309827762c6511699c56c6a19",
+  "title": "Artificial Intelligence in Video Game Development with Accessibilities in Godot Engine",
+  "source_file": "data/processed/65f19882ca0753a6bd101e869c6da5d7f407f07309827762c6511699c56c6a19.json",
+  "extraction_model": "qwen-research",
+  "source_sections": 17,
+  "segments_processed": 12,
+  "extraction": {
+    "datasets": [],
+    "methods": [
+      {
+        "name": "SUM methodology",
+        "details": "The software was developed using the SUM methodology.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "Artificial Intelligence in Video Game Development with Accessibilities",
+            "quote": "the software was developed using the SUM methodology."
+          },
+          {
+            "section": "3. SUM Methodology",
+            "quote": "the SUM methodology was chosen"
+          }
+        ]
+      },
+      {
+        "name": "Artificial Intelligence",
+        "details": "A tool installed within the Godot Engine IDE to assist in creating simple accessibility options for players.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "Received: 05 February 2025. Revised: 09 September 2025. Accepted: 03 October 2025. Published: 27 November 2025.",
+            "quote": "An innovative solution using Artificial Intelligence to simplify the development of accessibility features in projects made with Godot Engine"
+          }
+        ]
+      },
+      {
+        "name": "Convolutional Neural Networks (CNN)",
+        "details": "Used for correcting and enhancing color perception for colorblind individuals.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "2. Related Works",
+            "quote": "CNN-based architecture distinguishes between different classes of images with an accuracy rate of 82%"
+          }
+        ]
+      },
+      {
+        "name": "Deep Learning Model",
+        "details": "Trained with multiple images of objects relevant to visually impaired individuals to recognize different objects and provide real-time auditory information.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "2. Related Works",
+            "quote": "The study population includes people with visual impairments, and a deep learning model has been trained with multiple images of objects relevant to them."
+          }
+        ]
+      },
+      {
+        "name": "TDDP (Three-Dimension-Dynamic-Programming)",
+        "details": "Proposed scheme involving multiple neural network models to reduce implementation costs in AI-based microservices.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "2. Related Works",
+            "quote": "they proposed a scheme involving multiple neural network models such as TDDP"
+          }
+        ]
+      },
+      {
+        "name": "Color Blind Filter",
+        "details": "A feature to create Deuteranopia, Protanopia, and Tritanopia filters for accessibility.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "3.1. Concept",
+            "quote": "Color Blind Filter"
+          }
+        ]
+      },
+      {
+        "name": "Color Replacement System",
+        "details": "Allows modification of any selected color in game scenes for flexibility and accessibility.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "3.2. Planning",
+            "quote": "Color Replacement"
+          }
+        ]
+      },
+      {
+        "name": "Highlight Objects",
+        "details": "Enables adding a highlight effect to any scene in the video game.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "3.1. Concept",
+            "quote": "Highlight Objects"
+          }
+        ]
+      },
+      {
+        "name": "Node Reading Algorithm",
+        "details": "Responsible for recognizing scene properties and implementing accessibility options without interference.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "3.1. Concept",
+            "quote": "Node Reading"
+          }
+        ]
+      },
+      {
+        "name": "Menu Creation",
+        "details": "Generates a simple interface for the options selected by the developer.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "3.1. Concept",
+            "quote": "Menu Creation"
+          }
+        ]
+      },
+      {
+        "name": "Color blindness filter function",
+        "details": "A function to generate autoload and activate the colorblindness filter function.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "3.3. Elaboration",
+            "quote": "Figure 1 shows the button to generate the autoload and the option to activate the colorblindness filter function."
+          }
+        ]
+      },
+      {
+        "name": "Replace color function",
+        "details": "Allows developers to select a scene and choose a color for the selected scene.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "3.3. Elaboration",
+            "quote": "In the case of 'Replace Color,' the developer can choose a color for the selected scene."
+          }
+        ]
+      },
+      {
+        "name": "Highlight object function",
+        "details": "Creates a feature allowing players to add a lighting effect and modify its properties.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "3.3. Elaboration",
+            "quote": "It is an option that creates a feature allowing the player to add a lighting effect and modify both the color and certain properties of the effect."
+          }
+        ]
+      },
+      {
+        "name": "Stopwatch",
+        "details": "Used to measure the time required to implement accessibility features before and after using the tool.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "4. Methodology",
+            "quote": "a stopwatch, surveys, and forms were used. The stopwatches measured the time required to implement accessibility features before and after using the tool"
+          }
+        ]
+      },
+      {
+        "name": "Surveys",
+        "details": "Assessed the developers' perception of the effectiveness and ease of use of the solution.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "4. Methodology",
+            "quote": "surveys assessed the developers' perception of the effectiveness and ease of use of the solution"
+          }
+        ]
+      },
+      {
+        "name": "Forms",
+        "details": "Gathered data on the impact on the development budget.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "4. Methodology",
+            "quote": "the forms were used to gather data on the impact on the development budget"
+          }
+        ]
+      },
+      {
+        "name": "Descriptive Statistical Techniques",
+        "details": "Included measures of central tendency and dispersion to describe the characteristics of the sample and the results obtained.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "4. Methodology",
+            "quote": "Descriptive techniques included measures of central tendency and dispersion to describe the characteristics of the sample and the results obtained."
+          }
+        ]
+      },
+      {
+        "name": "Shapiro-Wilk Normality Test",
+        "details": "Applied for smaller than 50 samples, due to the control and experimental groups.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "4. Methodology",
+            "quote": "The Shapiro-Wilk normality test was applied for smaller than 50 samples, due to the control and experimental groups."
+          }
+        ]
+      },
+      {
+        "name": "Mann-Whitney U Test",
+        "details": "Used to assess the significant difference between the means of both groups for the same variable.",
+        "parameters": [
+          "Significance Value"
+        ],
+        "evidence": [
+          {
+            "section": "4. Methodology",
+            "quote": "The non-parametric Mann-Whitney U test was used to assess the significant difference between the means of both groups for the same variable"
+          },
+          {
+            "section": "5.2. Inferential Analysis",
+            "quote": "By using the Mann-Whitney U test and obtaining a significance value lower than 0.05"
+          }
+        ]
+      },
+      {
+        "name": "Jamovi Software",
+        "details": "Used for conducting statistical analysis and visualizing data.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "4. Methodology",
+            "quote": "Jamovi software was used, which offers an efficient way to conduct statistical analysis and visualize data."
+          }
+        ]
+      },
+      {
+        "name": "Godot Engine Plugin",
+        "details": "A tool/plugin used to assist in implementing accessibility features in video games developed with the Godot Engine.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "5.1. Descriptive Analysis",
+            "quote": "the experimental group (EG) achieved an average of 1.9 hours with the help of the plugin."
+          },
+          {
+            "section": "7. Conclusion",
+            "quote": "The algorithm effectively implements solid, uncomplicated options that are ready for use and can be edited and adapted by the developer to suit specific aspects of their game."
+          }
+        ]
+      },
+      {
+        "name": "Normality Test",
+        "details": "Used to determine if the data follows a normal distribution.",
+        "parameters": [
+          "Statistical Value"
+        ],
+        "evidence": [
+          {
+            "section": "5.2. Inferential Analysis",
+            "quote": "the normality test was based on the null hypothesis (H0) and the alternative hypothesis (H1)"
+          }
+        ]
+      },
+      {
+        "name": "Plugin for Visual Accessibility",
+        "details": "A plugin designed to automate the process of implementing visual accessibility features in the Godot Engine.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "6. Discussion",
+            "quote": "an average of 9.1 hours was recorded to implement one of the common accessibility features without the help of the plugin, and an average of 1.9 hours with the plugin's assistance."
+          }
+        ]
+      },
+      {
+        "name": "GitHub Copilot",
+        "details": "A tool that helps autocomplete code in the context of the development environment.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "6. Discussion",
+            "quote": "the research, the tool achieved a higher percentage of time reduction, as it not only focuses on code creation but also on modifying 2D assets of the project, even generating add-ons like menus."
+          }
+        ]
+      },
+      {
+        "name": "TDDP (Three-Dimensional-Dynamic-Programming)",
+        "details": "A neural network model used to develop instance placement strategies to minimize the impact of failures in edge nodes.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "6. Discussion",
+            "quote": "TDDP reduced implementation costs by an average of 67% with simple methods, 35-41% with more complex approaches, and 73% in specific scenarios."
+          }
+        ]
+      },
+      {
+        "name": "Convolutional Neural Networks",
+        "details": "Used for image modification to improve color understanding and object recognition.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "6. Discussion",
+            "quote": "research by [14] on image modification using convolutional neural networks for better color understanding"
+          }
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "claim": "Reduction in implementation and development times",
+        "values": [
+          "79% reduction"
+        ],
+        "evidence": [
+          {
+            "section": "Artificial Intelligence in Video Game Development with Accessibilities",
+            "quote": "The results showed a 79% reduction in implementation and development times"
+          }
+        ]
+      },
+      {
+        "claim": "Elimination of extra development costs",
+        "values": [
+          "total elimination"
+        ],
+        "evidence": [
+          {
+            "section": "Artificial Intelligence in Video Game Development with Accessibilities",
+            "quote": "a total elimination of extra development costs"
+          }
+        ]
+      },
+      {
+        "claim": "Improvement in identification of elements, functions, and environment",
+        "values": [
+          "60% improvement"
+        ],
+        "evidence": [
+          {
+            "section": "Artificial Intelligence in Video Game Development with Accessibilities",
+            "quote": "a 60% improvement in the identification of elements, functions and environment after using the plugin"
+          }
+        ]
+      },
+      {
+        "claim": "CNN-based framework improves color perception for colorblind individuals.",
+        "values": [
+          "82% accuracy"
+        ],
+        "evidence": [
+          {
+            "section": "2. Related Works",
+            "quote": "CNN-based architecture distinguishes between different classes of images with an accuracy rate of 82%"
+          }
+        ]
+      },
+      {
+        "claim": "GitHub Copilot improves developer productivity.",
+        "values": [
+          "15.3% to 26.5% improvement"
+        ],
+        "evidence": [
+          {
+            "section": "2. Related Works",
+            "quote": "show an improvement of between 15.3% and 26.5% in development"
+          }
+        ]
+      },
+      {
+        "claim": "AI-assisted technology for visually impaired individuals shows high accuracy in object detection and recognition.",
+        "values": [
+          "95.19% accuracy in object detection",
+          "99.69% accuracy in object recognition"
+        ],
+        "evidence": [
+          {
+            "section": "2. Related Works",
+            "quote": "The results show an average accuracy of 95.19% and 99.69% in object detection and recognition, respectively."
+          }
+        ]
+      },
+      {
+        "claim": "TDDP reduces implementation costs in AI-based microservices.",
+        "values": [
+          "67% reduction with simple methods",
+          "35-41% reduction with complex approaches",
+          "73% reduction in specific scenarios"
+        ],
+        "evidence": [
+          {
+            "section": "2. Related Works",
+            "quote": "TDDP reduced implementation costs by an average of 67% with simple methods, 35-41% with more complex approaches, and 73% in specific scenarios."
+          }
+        ]
+      },
+      {
+        "claim": "Critical functionality errors were identified and fixed.",
+        "values": [],
+        "evidence": [
+          {
+            "section": "3.4. Beta",
+            "quote": "There were only 2 critical functionality errors."
+          }
+        ]
+      },
+      {
+        "claim": "The Godot Engine plugin significantly reduced the average development time for accessibility features.",
+        "values": [
+          "9.1 hours (CG)",
+          "1.9 hours (EG)"
+        ],
+        "evidence": [
+          {
+            "section": "5.1. Descriptive Analysis",
+            "quote": "The control group (CG) achieved an average of 9.1 hours to implement one of the common accessibility features without the help of the plugin, while the experimental group (EG) achieved an average of 1.9 hours with the help of the plugin."
+          }
+        ]
+      },
+      {
+        "claim": "The Godot Engine plugin eliminated development costs for accessibility features.",
+        "values": [
+          "\\$1.6 (CG)",
+          "\\$0 (EG)"
+        ],
+        "evidence": [
+          {
+            "section": "5.1. Descriptive Analysis",
+            "quote": "The control group (CG) had an average cost of \\$1.6 for 2D assets, while the experimental group (EG) had an average cost of \\$0."
+          }
+        ]
+      },
+      {
+        "claim": "The Godot Engine plugin improved the level of element recognition in video games.",
+        "values": [
+          "7.7 points (CG)",
+          "12.43 points (EG)"
+        ],
+        "evidence": [
+          {
+            "section": "5.1. Descriptive Analysis",
+            "quote": "The control group obtained an average score of 7.7 points, while the experimental group achieved an average of 12.43 points."
+          }
+        ]
+      },
+      {
+        "claim": "Development and implementation time for accessibility tools reduced by 79%",
+        "values": [
+          "79%"
+        ],
+        "evidence": [
+          {
+            "section": "5.2. Inferential Analysis",
+            "quote": "the results show a 79% difference in development and implementation time for accessibility tools"
+          }
+        ]
+      },
+      {
+        "claim": "Development costs for accessibility tools reduced by 100%",
+        "values": [
+          "100%"
+        ],
+        "evidence": [
+          {
+            "section": "5.2. Inferential Analysis",
+            "quote": "the results show a 100% difference in accessibility development costs"
+          }
+        ]
+      },
+      {
+        "claim": "Element recognition level improved by 60%",
+        "values": [
+          "60%"
+        ],
+        "evidence": [
+          {
+            "section": "5.2. Inferential Analysis",
+            "quote": "the results show a 60% difference in favor of the outcomes after implementing the plugin in Godot Engine"
+          }
+        ]
+      },
+      {
+        "claim": "Reduction in Average Development Time",
+        "values": [
+          "79% reduction in average development time"
+        ],
+        "evidence": [
+          {
+            "section": "6. Discussion",
+            "quote": "This resulted in a 79% reduction in the average development time for these features"
+          }
+        ]
+      },
+      {
+        "claim": "Reduction in Development Costs",
+        "values": [
+          "100% reduction in costs"
+        ],
+        "evidence": [
+          {
+            "section": "6. Discussion",
+            "quote": "showing a 100% reduction in costs"
+          }
+        ]
+      },
+      {
+        "claim": "Experimental group showed a 60% improvement over the control group.",
+        "values": [
+          "60% improvement"
+        ],
+        "evidence": [
+          {
+            "section": "6. Discussion",
+            "quote": "the experimental group had an average of 12.43 points, showing a 60% improvement in the experimental group compared to the control group."
+          }
+        ]
+      },
+      {
+        "claim": "Convolutional neural networks improved object pointing accuracy by 82%.",
+        "values": [
+          "82% improvement"
+        ],
+        "evidence": [
+          {
+            "section": "6. Discussion",
+            "quote": "a result of 82% improvement in accuracy when pointing out objects was achieved"
+          }
+        ]
+      },
+      {
+        "claim": "Achieved 95.19% accuracy in object detection and 99.69% in object recognition.",
+        "values": [
+          "95.19%",
+          "99.69%"
+        ],
+        "evidence": [
+          {
+            "section": "6. Discussion",
+            "quote": "average accuracy of 95.19% and 99.69% in object detection and recognition, respectively"
+          }
+        ]
+      },
+      {
+        "claim": "Reduction in development time for accessibility features",
+        "values": [
+          "9.1 estimated hours before the plugin",
+          "1.9 estimated hours after the plugin"
+        ],
+        "evidence": [
+          {
+            "section": "7. Conclusion",
+            "quote": "The obtained data shows 9.1 estimated hours for development and implementation of accessibility features before the plugin was implemented, and 1.9 estimated hours for development and implementation after the plugin was implemented."
+          }
+        ]
+      },
+      {
+        "claim": "Reduction in development costs for accessibility features",
+        "values": [
+          "\\$1.60 before the plugin",
+          "\\$0 after the plugin"
+        ],
+        "evidence": [
+          {
+            "section": "7. Conclusion",
+            "quote": "The obtained data shows an estimated cost of \\$1.60 for developing accessibility options before the plugin was implemented, and \\$0 in costs for developing accessibility options after the plugin was implemented."
+          }
+        ]
+      },
+      {
+        "claim": "Increase in object recognition score",
+        "values": [
+          "7.7 points before the plugin",
+          "12.4 points after the plugin"
+        ],
+        "evidence": [
+          {
+            "section": "7. Conclusion",
+            "quote": "The obtained data shows an average object recognition score of 7.7 points before the plugin implementation, indicating a medium/normal level of object identification, and a 12.4-point average score after the plugin implementation, showing a high level of object identification elements."
+          }
+        ]
+      }
+    ],
+    "explicit_limitations": [
+      {
+        "description": "Accessibility is often an option that ends up being neglected in indie, double-A, and triple-A developments due to the need for early-stage planning and feasibility issues.",
+        "evidence": [
+          {
+            "section": "Artificial Intelligence in Video Game Development with Accessibilities",
+            "quote": "accessibility is often an option that ends up being neglected"
+          }
+        ]
+      },
+      {
+        "description": "Implementing accessibility options in Godot requires prior project analysis or experience in developing customization options, which increases development time and costs.",
+        "evidence": [
+          {
+            "section": "Received: 05 February 2025. Revised: 09 September 2025. Accepted: 03 October 2025. Published: 27 November 2025.",
+            "quote": "implementing accessibility options in Godot requires prior project analysis or experience in developing customization options, which increases development time and costs."
+          }
+        ]
+      },
+      {
+        "description": "Errors were related to node compatibility and their reading, indicating areas for future improvement.",
+        "evidence": [
+          {
+            "section": "3.5. Closing",
+            "quote": "many of the errors, both major and minor, were related to node compatibility and their reading."
+          }
+        ]
+      },
+      {
+        "description": "Projects used for the research were demos and technical tests, so the cost savings might not reflect larger projects.",
+        "evidence": [
+          {
+            "section": "6. Discussion",
+            "quote": "the projects used for the research were demos and technical tests, so most of them had costs related to art, costs that disappear upon implementing the tools"
+          }
+        ]
+      },
+      {
+        "description": "The level of improvement depends on the complexity or nature of the project.",
+        "evidence": [
+          {
+            "section": "6. Discussion",
+            "quote": "this level of improvement depends on the complexity or nature of the project"
+          }
+        ]
+      },
+      {
+        "description": "Current scope focuses on specific visual solutions, leaving aside other crucial disabilities.",
+        "evidence": [
+          {
+            "section": "7. Conclusion",
+            "quote": "the main disadvantage lies in its current scope, which focuses on specific visual solution, leaving aside other crucial disabilities"
+          }
+        ]
+      },
+      {
+        "description": "Effectiveness depends on developer integration and the type of video game.",
+        "evidence": [
+          {
+            "section": "7. Conclusion",
+            "quote": "its effectiveness ultimately depends on developer integration, as well as the type of video game."
+          }
+        ]
+      }
+    ],
+    "observed_failure_cases": [
+      {
+        "description": "Plugin menu did not scroll on screens with HD resolutions due to configuration limit.",
+        "evidence": [
+          {
+            "section": "3.4. Beta",
+            "quote": "The first error affected screens with HD resolutions or 1280 x 720, and it prevented the plugin menu from scrolling when reaching a certain configuration limit."
+          }
+        ]
+      },
+      {
+        "description": "Color replacement function consumed excessive resources when the selected object was instantiated multiple times.",
+        "evidence": [
+          {
+            "section": "3.4. Beta",
+            "quote": "This function started consuming a lot of resources when the selected object was instantiated multiple times at the same time."
+          }
+        ]
+      },
+      {
+        "description": "Larger projects with thematic menus or those in line with the artistic decisions of the project will likely take some time to modify the auto-generated menus.",
+        "evidence": [
+          {
+            "section": "6. Discussion",
+            "quote": "Larger projects with thematic menus or those in line with the artistic decisions of the project will likely take some time to modify the auto-generated menus"
+          }
+        ]
+      },
+      {
+        "description": "Changing colors alone is not sufficient for consistent improvement in object recognition.",
+        "evidence": [
+          {
+            "section": "6. Discussion",
+            "quote": "simply changing colors is not enough for consistent improvement"
+          }
+        ]
+      }
+    ]
+  }
+}

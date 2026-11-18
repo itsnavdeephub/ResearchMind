@@ -30,6 +30,8 @@ class PaperWriter:
         section_id: str,
         custom_instructions: str = "",
         action: str = "generate",
+        paragraph_index: int | None = None,
+        force_overwrite: bool = False,
     ) -> dict[str, Any]:
         """Generate or regenerate an individual section and save it to the manuscript."""
         ms = self.manager.get_manuscript(manuscript_id)
@@ -45,6 +47,18 @@ class PaperWriter:
         if not target_section:
             raise ValueError(f"Section {section_id} not found in manuscript {manuscript_id}.")
 
+        # Protect researcher-approved sections from accidental/silent AI overwrite
+        if target_section.get("generation_status") == "approved" and not force_overwrite:
+            return {
+                "status": "approved_section_protected",
+                "message": (
+                    f"Section '{target_section.get('section_title')}' is researcher-approved. "
+                    "Pass force_overwrite=true to create a new revision without discarding approved history."
+                ),
+                "section": target_section,
+                "citations": ms.get("citations", []),
+            }
+
         # Initialize citation manager from stored sources
         cit_mgr = CitationManager(ms.get("citations", []))
 
@@ -57,42 +71,68 @@ class PaperWriter:
             style = ms.get("writing_preferences", {}).get("reference_style") or "ieee"
             content = cit_mgr.render_references_section(style=style)
             used_citations = [s["index"] for s in cit_mgr.get_all_sources()]
+            gen_meta = {"action": action, "retrieval_status": "local_registry", "llm_status": "not_needed"}
+            provenance: list[dict[str, Any]] = []
         else:
-            # Generate content
-            content, used_citations = self.generator.generate_section(
+            gen_res = self.generator.generate_section_structured(
                 manuscript_profile=ms,
                 section=target_section,
                 prior_context=prior_context,
                 citation_manager=cit_mgr,
                 custom_instructions=custom_instructions,
                 action=action,
+                paragraph_index=paragraph_index,
             )
+            if gen_res["status"] in ("llm_failed", "retrieval_failed"):
+                # Fail closed: preserve existing section content & version history untouched
+                return {
+                    "status": gen_res["status"],
+                    "message": gen_res["message"],
+                    "section": target_section,
+                    "generation_metadata": gen_res["generation_metadata"],
+                    "citations": ms.get("citations", []),
+                }
+            content = gen_res["content"]
+            used_citations = gen_res["used_citations"]
+            gen_meta = gen_res["generation_metadata"]
+            provenance = gen_res.get("evidence_provenance", [])
 
         # Save updated citations back to manuscript
         ms["citations"] = cit_mgr.to_dict_list()
         self.manager.save_manuscript(ms)
 
         # Update section content and record version
+        new_status = "drafted" if target_section.get("generation_status") != "approved" else "approved"
         updated_sec = self.manager.update_section(
             manuscript_id=manuscript_id,
             section_id=section_id,
             content=content,
             evidence_references=used_citations,
-            action=action,
-            status="drafted" if target_section.get("generation_status") != "approved" else "approved",
+            action=action if paragraph_index is None else f"regenerate_paragraph_{paragraph_index}",
+            status=new_status,
+            allow_approved_overwrite=force_overwrite,
+            generation_metadata=gen_meta,
+            evidence_provenance=provenance,
         )
 
-        # Run integrity verification
+        # Run integrity verification + cross-section consistency check
+        ms = self.manager.get_manuscript(manuscript_id)
+        updated_sec = next(s for s in ms["sections"] if s["section_id"] == section_id)
         verif_report = self.validator.verify_section(updated_sec, ms, cit_mgr)
+        consistency_report = self.validator.check_cross_section_consistency(ms, cit_mgr)
+        verif_report["consistency"] = consistency_report
         updated_sec["verification_status"] = verif_report["status"]
         updated_sec["verification_notes"] = "; ".join(
             [i["message"] for i in verif_report.get("issues", [])] + verif_report.get("warnings", [])
         )
+        updated_sec["verification_report"] = verif_report
         self.manager.save_manuscript(ms)
 
         return {
+            "status": "success",
             "section": updated_sec,
             "verification": verif_report,
+            "consistency": consistency_report,
             "citations": cit_mgr.to_dict_list(),
         }
 

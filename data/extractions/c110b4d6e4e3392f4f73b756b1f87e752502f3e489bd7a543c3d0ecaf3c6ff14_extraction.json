@@ -1,0 +1,31 @@
+{
+  "document_id": "c110b4d6e4e3392f4f73b756b1f87e752502f3e489bd7a543c3d0ecaf3c6ff14",
+  "title": "Is GPT-4 conscious?",
+  "extraction": {
+    "methods": [
+      {
+        "name": "Building Blocks theory",
+        "details": "Uses nine qualitative measurements to assess whether GPT-4 possesses the building blocks of consciousness."
+      }
+    ],
+    "datasets": [],
+    "findings": [
+      {
+        "claim": "GPT-4 in its native configuration is not currently conscious",
+        "values": []
+      },
+      {
+        "claim": "Current technological research and development is sufficient to modify GPT-4 to have all the building blocks of consciousness",
+        "values": []
+      }
+    ],
+    "explicit_limitations": [
+      {
+        "description": "GPT-4's perception is limited to specific moments and inputs, lacking a broader spatial or temporal context."
+      },
+      {
+        "description": "GPT-4's Working Memory relies on the RAM of GPUs, which is a common feature of computers and not unique to achieving consciousness."
+      }
+    ]
+  }
+}

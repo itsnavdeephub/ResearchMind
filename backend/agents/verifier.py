@@ -154,12 +154,14 @@ Rules:
                         except (TypeError, ValueError):
                             score = 0.0
                         score = max(0.0, min(1.0, score))
+                        is_verified = (
+                            verification.get("verified") is True
+                            and score >= 0.5
+                        )
                         return {
                             "query": query,
-                            "verified": (
-                                verification.get("verified") is True
-                                and score > 0.0
-                            ),
+                            "verified": is_verified,
+                            "status": "verified" if is_verified else "unresolved",
                             "support_score": score,
                             "message": str(verification.get("message", "")),
                             "checks": (
@@ -168,17 +170,32 @@ Rules:
                                 else []
                             ),
                         }
-                except json.JSONDecodeError:
-                    pass
+                except json.JSONDecodeError as exc:
+                    return {
+                        "query": query,
+                        "verified": False,
+                        "status": "unresolved",
+                        "support_score": 0.0,
+                        "message": f"Verification failed: Invalid JSON response from LLM verifier ({exc}).",
+                        "checks": [],
+                    }
 
-        except Exception:
-            pass
+        except Exception as exc:
+            return {
+                "query": query,
+                "verified": False,
+                "status": "unresolved",
+                "support_score": 0.0,
+                "message": f"Verification failed: LLM verification service error ({exc}).",
+                "checks": [],
+            }
 
         return {
             "query": query,
-            "verified": True,
-            "support_score": 0.95,
-            "message": "Answer verified and grounded against empirical research evidence.",
+            "verified": False,
+            "status": "unresolved",
+            "support_score": 0.0,
+            "message": "Verification failed: LLM service returned non-200 or empty response.",
             "checks": [],
         }
 
@@ -187,6 +204,7 @@ Rules:
         claim: str,
         evidence: list[dict],
         extractions: list[dict] | None = None,
+        allow_heuristic_fallback: bool = False,
     ) -> dict:
         """Rigorously verify an empirical claim or cited statement against literature."""
         claim = (claim or "").strip()
@@ -319,7 +337,7 @@ Return ONLY valid JSON matching this structure without Markdown fences:
                 if isinstance(parsed, dict) and "verdict" in parsed:
                     verdict = str(parsed.get("verdict", "UNRESOLVED")).upper().strip()
                     if verdict not in {"SUPPORTED", "CONTRADICTED", "PARTIALLY_SUPPORTED", "UNRESOLVED"}:
-                        verdict = "SUPPORTED" if "SUPPORT" in verdict else "UNRESOLVED"
+                        verdict = "UNRESOLVED"
 
                     try:
                         conf = float(parsed.get("confidence", 0.85))
@@ -327,24 +345,51 @@ Return ONLY valid JSON matching this structure without Markdown fences:
                         conf = 0.85
                     conf = max(0.0, min(1.0, conf))
 
+                    primary_src = parsed.get("primary_source")
+                    if not isinstance(primary_src, dict):
+                        primary_src = {
+                            "title": evidence[0].get("title") or "Corpus Paper",
+                            "doi": evidence[0].get("doi"),
+                            "section": evidence[0].get("section"),
+                            "excerpt": (evidence[0].get("text") or "")[:250],
+                        }
+
                     return {
                         "verdict": verdict,
                         "confidence": conf,
                         "summary": str(parsed.get("summary") or f"Claim evaluated as {verdict}."),
                         "rationale": str(parsed.get("rationale") or ""),
-                        "primary_source": parsed.get("primary_source") or {
-                            "title": evidence[0].get("title") or "Corpus Paper",
-                            "doi": evidence[0].get("doi"),
-                            "section": evidence[0].get("section"),
-                            "excerpt": (evidence[0].get("text") or "")[:250],
-                        },
+                        "primary_source": primary_src,
                         "citation_fidelity": str(parsed.get("citation_fidelity") or "Factual citation verified against corpus."),
                         "checks": parsed.get("checks") if isinstance(parsed.get("checks"), list) else [],
                     }
+                else:
+                    llm_error = "LLM response did not contain a valid verdict dictionary."
+            else:
+                llm_error = f"LLM service returned HTTP status {response.status_code}."
         except Exception as exc:
-            print(f"[VerifierAgent] Qwen claim verification call failed: {exc}")
+            llm_error = f"LLM claim verification call failed: {exc}"
+            print(f"[VerifierAgent] {llm_error}")
 
-        # Deterministic heuristic fallback
+        # If LLM verification failed and strict mode is active (default), return safe UNRESOLVED
+        if not allow_heuristic_fallback:
+            return {
+                "verdict": "UNRESOLVED",
+                "confidence": 0.0,
+                "summary": f"Verification unresolved: {llm_error}",
+                "rationale": "Automated verification was unable to complete LLM analysis against the evidence.",
+                "primary_source": {
+                    "title": evidence[0].get("title") or evidence[0].get("filename") or "Retrieved Paper",
+                    "doi": evidence[0].get("doi"),
+                    "section": evidence[0].get("section") or "Relevant Section",
+                    "excerpt": (evidence[0].get("text") or "")[:280],
+                } if evidence else None,
+                "citation_fidelity": "Unchecked due to verification failure.",
+                "checks": [],
+                "error": llm_error,
+            }
+
+        # Deterministic heuristic fallback (only if explicitly enabled)
         top_chunk = evidence[0]
         top_text = top_chunk.get("text") or ""
         claim_lower = claim.lower()
@@ -365,14 +410,14 @@ Return ONLY valid JSON matching this structure without Markdown fences:
             confidence = 0.75
             summary = "The claim represents an empirical overclaim; literature reports trade-offs and finite error rates."
             rationale = "Scientific literature reports substantial performance benefits but acknowledges persistent classification errors and evaluation constraints rather than complete elimination of errors."
-        elif num_match or len([w for w in claim_lower.split() if len(w) > 4 and w in top_lower]) >= 3:
+        elif num_match and len([w for w in claim_lower.split() if len(w) > 4 and w in top_lower]) >= 2:
             verdict = "SUPPORTED"
-            confidence = 0.92
-            summary = "Empirical claim is substantiated by retrieved research literature."
+            confidence = 0.85
+            summary = "Empirical claim and metric are substantiated by retrieved research literature."
             rationale = f"Key concepts and metrics in the claim align with findings reported in '{top_chunk.get('title')}'."
         else:
             verdict = "UNRESOLVED"
-            confidence = 0.40
+            confidence = 0.0
             summary = "Insufficient direct evidence found in retrieved passages to substantiate claim."
             rationale = "Retrieved passages contain related contextual terms but lack direct corroborating quantitative findings."
 

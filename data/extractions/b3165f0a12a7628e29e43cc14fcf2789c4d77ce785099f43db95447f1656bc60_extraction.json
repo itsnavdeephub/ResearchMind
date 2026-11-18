@@ -1,0 +1,47 @@
+{
+  "document_id": "b3165f0a12a7628e29e43cc14fcf2789c4d77ce785099f43db95447f1656bc60",
+  "title": "DashNet: A Hybrid Artificial and Spiking Neural Network for High-speed Object Tracking",
+  "extraction": {
+    "methods": [
+      {
+        "name": "DashNet",
+        "details": "A hybrid paradigm combining artificial neural networks (ANNs) and spiking neural networks (SNNs) using a temporal complementary filter (TCF) and an attention module to address challenges in joint processing."
+      }
+    ],
+    "datasets": [
+      {
+        "name": "NFS-DAVIS",
+        "size": "Not specified in detail",
+        "split_or_usage": "Test"
+      },
+      {
+        "name": "PRED18",
+        "size": "Not specified in detail",
+        "split_or_usage": "Test"
+      }
+    ],
+    "findings": [
+      {
+        "claim": "DashNet achieves record-breaking speed of 2083 FPS on neuromorphic chips.",
+        "values": [
+          "2083 FPS"
+        ]
+      },
+      {
+        "claim": "Best tracking performance on NFS-DAVIS and PRED18 datasets.",
+        "values": [
+          "37.2% mAUC (PRED18)",
+          "38.0% mAUC (NFS-DAVIS)"
+        ]
+      }
+    ],
+    "explicit_limitations": [
+      {
+        "description": "Lack of benchmark datasets including both ANN-oriented (frames) and SNN-oriented (spikes) signal resources."
+      },
+      {
+        "description": "Difficulty in jointly processing the synchronous activation from ANNs and event-driven spikes from SNNs."
+      }
+    ]
+  }
+}

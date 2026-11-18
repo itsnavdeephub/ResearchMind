@@ -41,6 +41,7 @@ from backend.config import settings
 from backend.api.routes import router as research_router
 from backend.api.upload import router as upload_router
 from backend.api.manuscript_routes import router as manuscript_router
+from backend.api.journal_routes import router as journal_router
 
 
 app = FastAPI(
@@ -73,6 +74,7 @@ app.add_middleware(
 app.include_router(research_router)
 app.include_router(upload_router)
 app.include_router(manuscript_router)
+app.include_router(journal_router)
 
 
 # --------------------------------------------------

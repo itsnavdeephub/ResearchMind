@@ -1,26 +1,39 @@
-"""Section Generator for ResearchMind Manuscript Studio.
+"""Section Generator for ResearchMind Manuscript Studio (Step 6).
 
-Generates and refines individual academic manuscript sections using local Qwen.
-Enforces strict research integrity, cross-section continuity, and journal formatting standards.
+Generates, refines, and improves individual academic manuscript sections using local Qwen,
+strictly grounded in retrieved literature evidence and approved Steps 1–5 manuscript records.
+Enforces fail-closed LLM/retrieval handling, zero fabricated experimental results,
+numeric preservation during academic polishing, and paragraph-level regeneration.
 """
 
 from __future__ import annotations
 
-import json
 import re
 import sys
+from datetime import datetime, timezone
 from typing import Any
 
 import requests
 
 from backend.manuscript.citation_manager import CitationManager
 from backend.manuscript.evidence_collector import EvidenceCollector
-from backend.manuscript.journal_formatter import format_section_heading, get_publisher_profile
+from backend.manuscript.journal_formatter import format_section_heading
+from backend.manuscript.manuscript_validator import ManuscriptValidator
+from backend.manuscript.writing_engine import (
+    RESULTS_PENDING_BANNER,
+    AcademicWritingEngine,
+    build_claim_evidence_provenance,
+    build_section_context_pack,
+)
 
 QWEN_URL = "http://127.0.0.1:8100/v1/chat/completions"
 QWEN_MODEL = "qwen-research"
 MAX_TOKENS = 3200
 TIMEOUT_SECONDS = 90
+
+
+def _now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
 
 
 class SectionGenerator:
@@ -30,9 +43,11 @@ class SectionGenerator:
         self.api_url = api_url
         self.model = model
         self.evidence_collector = EvidenceCollector()
+        self.last_llm_error: str | None = None
 
     def _call_qwen(self, system_prompt: str, user_prompt: str, max_tokens: int = MAX_TOKENS) -> str:
-        """Call local Qwen chat completions."""
+        """Call local Qwen chat completions and record any transport/HTTP failure."""
+        self.last_llm_error = None
         try:
             resp = requests.post(
                 self.api_url,
@@ -51,11 +66,269 @@ class SectionGenerator:
                 result = resp.json()
                 content = result["choices"][0]["message"]["content"]
                 return content.strip()
-            else:
-                print(f"[SectionGenerator] Qwen HTTP error: {resp.status_code} {resp.text}", file=sys.stderr)
+            self.last_llm_error = f"Qwen HTTP error: {resp.status_code}"
+            print(f"[SectionGenerator] {self.last_llm_error} {resp.text}", file=sys.stderr)
         except Exception as exc:
+            self.last_llm_error = str(exc)
             print(f"[SectionGenerator] Qwen request exception: {exc}", file=sys.stderr)
         return ""
+
+    def generate_section_structured(
+        self,
+        manuscript_profile: dict[str, Any],
+        section: dict[str, Any],
+        prior_context: str,
+        citation_manager: CitationManager,
+        custom_instructions: str = "",
+        action: str = "generate",
+        paragraph_index: int | None = None,
+    ) -> dict[str, Any]:
+        """Generate, refine, polish, or paragraph-regenerate a manuscript section with full provenance."""
+        title = section.get("section_title") or "Section"
+        sec_order = section.get("section_order") or 1
+        subsections = section.get("subsections") or []
+        publisher_name = manuscript_profile.get("target_publisher") or "Generic Academic Format"
+        journal_name = manuscript_profile.get("target_journal") or ""
+        paper_type = manuscript_profile.get("paper_type") or "Original Research Paper"
+        clean_title = re.sub(r"^\d+[\.\s]+", "", title).lower().strip()
+        clean_title = re.sub(r"^[ivx]+[\.\s]+", "", clean_title).strip()
+        heading = format_section_heading(title, sec_order, publisher_name)
+
+        # 1. Context-aware approved manuscript pack (Steps 1–5)
+        ctx_pack = build_section_context_pack(manuscript_profile, clean_title)
+        has_actual_results = ctx_pack["has_actual_results"]
+
+        # 2. Retrieve grounded evidence with explicit failure tracking
+        is_lit_dep = EvidenceCollector.is_literature_dependent(title)
+        if action in ("improve_academic_writing", "shorten") and paragraph_index is None:
+            ev_res = {"retrieval_status": "not_required", "retrieval_error": None, "evidence_items": [], "evidence_prompt_text": ""}
+        else:
+            ev_res = self.evidence_collector.collect_for_section_with_status(
+                profile=manuscript_profile,
+                section_title=title,
+                citation_manager=citation_manager,
+                final_k=5,
+            )
+
+        if is_lit_dep and ev_res["retrieval_status"] == "failed":
+            return {
+                "status": "retrieval_failed",
+                "message": f"Evidence retrieval failed ({ev_res['retrieval_error']}); aborted to prevent ungrounded generation.",
+                "content": "",
+                "used_citations": [],
+                "evidence_items": [],
+                "evidence_provenance": [],
+                "generation_metadata": {
+                    "action": action,
+                    "retrieval_status": "failed",
+                    "retrieval_error": ev_res["retrieval_error"],
+                    "llm_status": "not_run",
+                    "generated_at": _now_iso(),
+                },
+            }
+
+        evidence_items = ev_res["evidence_items"]
+        evidence_text = ev_res["evidence_prompt_text"]
+
+        # Special strict rule for Results without genuine execution/researcher records
+        is_results_section = any(k in clean_title for k in ("result", "experimental analysis", "preliminary experiments"))
+        if is_results_section and not has_actual_results and action in ("generate", "regenerate"):
+            exp_list = manuscript_profile.get("experiment_designs") or []
+            metrics_names = []
+            for e in exp_list[:2]:
+                metrics_names.extend([m.get("metric_name") for m in (e.get("evaluation_metrics") or [])[:4] if m.get("metric_name")])
+            metrics_str = ", ".join(metrics_names) if metrics_names else "designated benchmark metrics"
+            pending_content = (
+                f"## {heading}\n\n"
+                f"{RESULTS_PENDING_BANNER}\n\n"
+                f"### Planned Empirical Evaluation Scope\n"
+                f"Experimental execution has not yet been completed or logged by the researcher. "
+                f"No performance figures, accuracy scores, or p-values are reported to preserve scientific integrity.\n\n"
+                f"### Scheduled Measurement Protocol\n"
+                f"Once the approved Step 5 experiment design is executed or researcher measurements are recorded, "
+                f"outcomes will be reported across: {metrics_str}."
+            )
+            return {
+                "status": "success",
+                "message": RESULTS_PENDING_BANNER,
+                "content": pending_content,
+                "used_citations": [],
+                "evidence_items": evidence_items,
+                "evidence_provenance": [],
+                "generation_metadata": {
+                    "action": action,
+                    "retrieval_status": ev_res["retrieval_status"],
+                    "llm_status": "skipped_no_experimental_results",
+                    "used_context_sources": ctx_pack["used_sources"],
+                    "has_actual_results": False,
+                    "generated_at": _now_iso(),
+                },
+            }
+
+        # 3. Build Prompts (supporting whole section, Academic Writing Engine, or single paragraph)
+        current_content = (section.get("content") or "").strip()
+        target_paragraph = None
+        if paragraph_index is not None:
+            paras = AcademicWritingEngine.split_paragraphs(current_content)
+            if not paras:
+                raise ValueError("Cannot regenerate paragraph because section content is empty.")
+            if paragraph_index < 0 or paragraph_index >= len(paras):
+                raise ValueError(f"paragraph_index {paragraph_index} out of range (0..{len(paras) - 1}).")
+            target_paragraph = paras[paragraph_index]
+
+        system_prompt = f"""You are the Principal Academic Paper Writer for ResearchMind ({publisher_name}).
+CRITICAL SCIENTIFIC INTEGRITY INSTRUCTIONS:
+1. NEVER invent empirical metrics, accuracy percentages, F1-scores, AUC, sample sizes, or p-values.
+2. When no actual experimental results are available, NEVER report observed quantitative outcomes; state "{RESULTS_PENDING_BANNER}".
+3. In literature-dependent sections, cite ONLY from the supplied GROUNDED LITERATURE EVIDENCE using bracketed indices [N].
+4. If retrieved evidence is insufficient for any claim, explicitly flag it with `[Requires researcher verification / additional evidence]`.
+5. During academic writing improvement or paragraph regeneration, preserve the exact numerical results, technical terminology, and citation tags [N].
+6. Return ONLY the clean markdown text without conversational preamble."""
+
+        action_directive = ""
+        if target_paragraph is not None:
+            action_directive = (
+                f"PARAGRAPH REGENERATION ONLY (Paragraph #{paragraph_index + 1}): "
+                f"Rewrite and strengthen ONLY this paragraph while maintaining full coherence with the section. {custom_instructions}\n\n"
+                f"TARGET PARAGRAPH:\n{target_paragraph}"
+            )
+        elif clean_title == "title":
+            action_directive = "Return ONE concise academic paper title line `# Title` (8-20 words)."
+        elif clean_title == "keywords":
+            action_directive = "Return ONLY 4-7 comma-separated keywords as `**Keywords:** k1, k2, ...`."
+        elif action == "improve_academic_writing":
+            action_directive = (
+                "ACADEMIC WRITING IMPROVEMENT: Improve grammar, academic tone, clarity, logical transitions, "
+                "terminology consistency, and remove redundancy. Preserve ALL numerical values, citations [N], and core scientific meaning."
+            )
+        elif action == "expand":
+            action_directive = "Expand technical depth and methodological rigor without inventing unverified metrics."
+        elif action == "shorten":
+            action_directive = "Condense redundant prose cleanly while preserving core claims, numbers, and citations."
+        elif action == "add_citations":
+            action_directive = "Anchor factual background statements with inline citations [N] from the grounded evidence."
+        elif action == "regenerate":
+            action_directive = f"Regenerate this section with rigorous grounding. {custom_instructions}"
+
+        existing_draft_block = ""
+        if current_content and target_paragraph is None and action in ("improve_academic_writing", "expand", "shorten", "add_citations", "regenerate"):
+            existing_draft_block = f"\nEXISTING SECTION DRAFT TO REFINE:\n{current_content[:4500]}\n"
+
+        missing_ev_note = ""
+        if is_lit_dep and not evidence_items:
+            missing_ev_note = (
+                "INSUFFICIENT LITERATURE EVIDENCE WARNING: No grounded literature chunks were retrieved for this section. "
+                "Do NOT invent citations [N]. Mark empirical statements requiring citations as `[Requires researcher verification / additional evidence]`."
+            )
+
+        section_max_tokens = 120 if clean_title == "title" else (150 if clean_title == "keywords" else (500 if clean_title == "abstract" else MAX_TOKENS))
+        subsections_str = "\n".join(f"- {s}" for s in subsections) if subsections else "Standard academic coverage"
+
+        user_prompt = f"""MANUSCRIPT PROFILE:
+- Title: {manuscript_profile.get('title')}
+- Topic: {manuscript_profile.get('topic')}
+- Domain: {manuscript_profile.get('domain')}
+- Paper Type: {paper_type}
+- Target Publisher: {publisher_name} {f'({journal_name})' if journal_name else ''}
+
+TARGET SECTION: ### {heading}
+Required Subtopics:
+{subsections_str}
+
+APPROVED CONTEXT FROM STEPS 1-5:
+{ctx_pack['context_text'] or 'Use manuscript profile fields.'}
+
+{f'ACTION DIRECTIVE: {action_directive}' if action_directive else ''}
+{existing_draft_block}
+PREVIOUS SECTIONS CONTEXT:
+{prior_context}
+
+{evidence_text if evidence_text else missing_ev_note}
+{f'CUSTOM INSTRUCTIONS: {custom_instructions}' if custom_instructions and target_paragraph is None else ''}"""
+
+        raw_out = self._call_qwen(system_prompt, user_prompt, max_tokens=section_max_tokens)
+
+        # Fail closed on LLM error — never fabricate or silently overwrite content
+        if not raw_out and self.last_llm_error:
+            return {
+                "status": "llm_failed",
+                "message": f"Section generation failed due to LLM service error: {self.last_llm_error}",
+                "content": "",
+                "used_citations": [],
+                "evidence_items": evidence_items,
+                "evidence_provenance": [],
+                "generation_metadata": {
+                    "action": action,
+                    "retrieval_status": ev_res["retrieval_status"],
+                    "llm_status": "failed",
+                    "llm_error": self.last_llm_error,
+                    "generated_at": _now_iso(),
+                },
+            }
+
+        if not raw_out:
+            return {
+                "status": "llm_failed",
+                "message": "LLM returned empty content for section generation.",
+                "content": "",
+                "used_citations": [],
+                "evidence_items": evidence_items,
+                "evidence_provenance": [],
+                "generation_metadata": {
+                    "action": action,
+                    "retrieval_status": ev_res["retrieval_status"],
+                    "llm_status": "empty_response",
+                    "generated_at": _now_iso(),
+                },
+            }
+
+        # Apply paragraph replacement or whole-section formatting
+        if target_paragraph is not None:
+            content = AcademicWritingEngine.replace_paragraph(current_content, paragraph_index, raw_out)
+        else:
+            content = self._enforce_section_format(clean_title, raw_out, manuscript_profile)
+
+        # Guard numeric integrity when polishing existing content
+        numeric_check = None
+        if current_content and action == "improve_academic_writing":
+            numeric_check = AcademicWritingEngine.check_numeric_preservation(current_content, content)
+
+        # Guard Results & Discussion against unverified numeric claims when no actual results exist
+        if (is_results_section or "discussion" in clean_title) and not has_actual_results:
+            found_fake = []
+            for pat in ManuscriptValidator.METRIC_PATTERNS:
+                found_fake.extend(re.findall(pat, content, re.I))
+            if found_fake and is_results_section:
+                content = (
+                    f"## {heading}\n\n"
+                    f"{RESULTS_PENDING_BANNER}\n\n"
+                    f"*(AI draft suppressed unverified numerical claims `{', '.join(found_fake[:3])}` because zero executed experiment records exist.)*"
+                )
+
+        # Strip unregistered citations if LLM invented citation indices outside citation_manager
+        used_citations = citation_manager.extract_cited_indices(content)
+        valid_citations = [idx for idx in used_citations if citation_manager.get_by_index(idx) is not None]
+        provenance = build_claim_evidence_provenance(content, evidence_items, citation_manager)
+
+        return {
+            "status": "success",
+            "message": "Section generated successfully.",
+            "content": content,
+            "used_citations": valid_citations,
+            "evidence_items": evidence_items,
+            "evidence_provenance": provenance,
+            "generation_metadata": {
+                "action": action,
+                "paragraph_index": paragraph_index,
+                "retrieval_status": ev_res["retrieval_status"],
+                "llm_status": "success",
+                "used_context_sources": ctx_pack["used_sources"],
+                "has_actual_results": has_actual_results,
+                "numeric_preservation": numeric_check,
+                "evidence_count": len(evidence_items),
+                "generated_at": _now_iso(),
+            },
+        }
 
     def generate_section(
         self,
@@ -66,200 +339,49 @@ class SectionGenerator:
         custom_instructions: str = "",
         action: str = "generate",
     ) -> tuple[str, list[int]]:
-        """Generate or refine a single manuscript section."""
-        title = section.get("section_title") or "Section"
-        sec_order = section.get("section_order") or 1
-        subsections = section.get("subsections") or []
-        publisher_name = manuscript_profile.get("target_publisher") or "Generic Academic Format"
-        journal_name = manuscript_profile.get("target_journal") or ""
-        paper_type = manuscript_profile.get("paper_type") or "Original Research Paper"
-        exp_status = manuscript_profile.get("experimental_status") or "planned"
-        has_results = bool((manuscript_profile.get("experimental_results") or "").strip())
-
-        # 1. Retrieve evidence if section is literature-dependent
-        evidence_items, evidence_text = self.evidence_collector.collect_for_section(
-            profile=manuscript_profile,
-            section_title=title,
+        """Backward-compatible helper returning (content, used_citations)."""
+        res = self.generate_section_structured(
+            manuscript_profile=manuscript_profile,
+            section=section,
+            prior_context=prior_context,
             citation_manager=citation_manager,
-            final_k=5,
+            custom_instructions=custom_instructions,
+            action=action,
         )
+        return res["content"], res["used_citations"]
 
-        heading = format_section_heading(title, sec_order, publisher_name)
+    @staticmethod
+    def _enforce_section_format(clean_title: str, content: str, profile: dict[str, Any]) -> str:
+        """Guard short structural sections (title, keywords) against bloated paragraph output."""
+        text = (content or "").strip()
+        if clean_title == "title":
+            lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+            chosen = ""
+            for ln in lines:
+                low = ln.lower()
+                if low.startswith(("here is", "sure", "polished title", "title:")):
+                    after_colon = ln.split(":", 1)[1].strip() if ":" in ln else ""
+                    if after_colon:
+                        chosen = after_colon
+                        break
+                    continue
+                chosen = ln
+                break
+            chosen = re.sub(r"^#+\s*", "", chosen).strip(" \"'*")
+            if not chosen or len(chosen.split()) > 32:
+                chosen = (chosen.split(".")[0] if chosen else "") or (profile.get("title") or "Research Manuscript")
+                words = chosen.split()
+                if len(words) > 25:
+                    chosen = " ".join(words[:25])
+            return f"# {chosen}"
 
-        # 2. Build system prompt
-        system_prompt = f"""You are the Principal Academic Paper Writer for ResearchMind.
-You write publication-grade, rigorous academic manuscript sections for leading journals ({publisher_name}).
+        if clean_title == "keywords":
+            lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+            kw_line = next((ln for ln in lines if "keyword" in ln.lower() or "," in ln), lines[0] if lines else "")
+            kw_line = re.sub(r"^\*\*keywords?:\*\*\s*", "", kw_line, flags=re.IGNORECASE)
+            kw_line = re.sub(r"^keywords?:\s*", "", kw_line, flags=re.IGNORECASE)
+            kw_line = re.sub(r"^#+\s*", "", kw_line).strip()
+            if kw_line:
+                return f"**Keywords:** {kw_line}"
 
-CRITICAL SCIENTIFIC INTEGRITY INSTRUCTIONS:
-1. NEVER invent empirical metrics, accuracy percentages, F1-scores, AUC, sample sizes, or dataset numbers.
-2. If the manuscript experimental status is '{exp_status}' and actual results are not provided:
-   - For Methodology: detail the proposed architecture, equations, and evaluation protocol clearly.
-   - For Results: DO NOT fabricate numbers! Clearly frame the section as a proposed evaluation protocol and mark pending results as:
-     "[Pending Experimental Execution: Empirical evaluation is planned according to the benchmark protocol detailed below.]"
-3. In literature-dependent sections (Introduction, Related Work, Research Gap, Discussion):
-   - You MUST use the provided GROUNDED LITERATURE EVIDENCE.
-   - Cite sources using bracketed citations matching the evidence index, e.g. [1], [2].
-   - Do NOT invent outside paper titles, DOIs, or author names that are not in the evidence.
-4. Maintain a formal, authoritative, passive-voice or objective third-person scientific register.
-5. Provide deep technical explanations with concrete equations, mathematical notation, algorithms, or structural taxonomy where appropriate.
-6. Return only the markdown content for this section (do not include meta-commentary like "Here is your section")."""
-
-        # 3. Build section-specific context and user prompt
-        subsections_str = "\n".join(f"- {sub}" for sub in subsections) if subsections else "Standard academic coverage"
-        clean_title = re.sub(r"^\d+[\.\s]+", "", title).lower().strip()
-
-        # Action modification instructions
-        action_directive = ""
-        if action == "regenerate":
-            action_directive = f"Regenerate this section with improved depth and academic rigor. {custom_instructions}"
-        elif action == "expand":
-            action_directive = "Substantially expand the technical depth, theoretical foundations, and methodological details of this section. Add more granular explanations."
-        elif action == "shorten":
-            action_directive = "Make this section more concise, eliminating any redundant prose while preserving all core technical contributions and citations."
-        elif action == "improve_academic_writing":
-            action_directive = "Elevate the prose to top-tier journal standard (e.g. IEEE/Nature style). Enhance sentence variety, formal academic vocabulary, and precision."
-        elif action == "add_citations":
-            action_directive = "Ensure all relevant background claims, problem context, and baseline comparisons are firmly anchored with inline citations [N] from the supplied evidence."
-
-        user_prompt = f"""MANUSCRIPT PROFILE:
-- Title: {manuscript_profile.get('title')}
-- Research Topic: {manuscript_profile.get('topic')}
-- Domain / Field: {manuscript_profile.get('domain')}
-- Keywords: {', '.join(manuscript_profile.get('keywords', [])) if isinstance(manuscript_profile.get('keywords'), list) else manuscript_profile.get('keywords')}
-- Problem Statement: {manuscript_profile.get('problem_statement')}
-- Research Objectives: {manuscript_profile.get('research_objectives')}
-- Research Questions: {manuscript_profile.get('research_questions')}
-- Verified Research Gap: {manuscript_profile.get('research_gap')}
-- Expected Contributions: {manuscript_profile.get('expected_contributions')}
-- Proposed Methodology: {manuscript_profile.get('proposed_methodology')}
-- Dataset Info: {manuscript_profile.get('dataset_info')}
-- Experimental Status: {exp_status}
-- Actual Results Provided by Researcher: {manuscript_profile.get('experimental_results') or 'None (unconducted / pending)'}
-- Target Publisher / Journal: {publisher_name} {f'({journal_name})' if journal_name else ''}
-- Paper Type: {paper_type}
-
-TARGET SECTION TO WRITE:
-### {heading}
-Required Subsections / Topics to cover:
-{subsections_str}
-
-{f'ACTION REQUEST: {action_directive}' if action_directive else ''}
-
-PREVIOUS APPROVED MANUSCRIPT CONTEXT:
-{prior_context}
-
-{evidence_text if evidence_text else 'No specific external evidence retrieved for this section. Ground content strictly on Manuscript Profile.'}
-
-TASK:
-Write the complete text for section "## {heading}".
-- Format with markdown headings (e.g. `### Subsection`), bullet points, and equations where applicable.
-- Ensure smooth continuity from the previous manuscript context.
-- Write 3-6 comprehensive, well-structured academic paragraphs.
-- Every claim citing prior literature must use [N] matching the grounded evidence above."""
-
-        content = self._call_qwen(system_prompt, user_prompt)
-
-        # 4. Fallback if Qwen unavailable
-        if not content:
-            content = self._generate_fallback(manuscript_profile, title, heading, subsections, evidence_items, exp_status, has_results)
-
-        # 5. Extract which citation indices were used in the generated text
-        used_citations = citation_manager.extract_cited_indices(content)
-
-        return content, used_citations
-
-    def _generate_fallback(
-        self,
-        profile: dict[str, Any],
-        title: str,
-        heading: str,
-        subsections: list[str],
-        evidence_items: list[dict[str, Any]],
-        exp_status: str,
-        has_results: bool,
-    ) -> str:
-        """High-quality deterministic fallback when local LLM is temporarily unreachable."""
-        topic = profile.get("topic") or profile.get("title") or "the target research domain"
-        problem = profile.get("problem_statement") or "investigating critical computational and analytical challenges"
-        method = profile.get("proposed_methodology") or "a novel algorithmic and architectural framework"
-        gap = profile.get("research_gap") or "existing works exhibit significant generalizability constraints"
-
-        clean = re.sub(r"^\d+[\.\s]+", "", title).lower().strip()
-
-        if clean == "title":
-            return f"# {profile.get('title') or 'Research Manuscript'}"
-        elif clean == "abstract":
-            cites = f" [{evidence_items[0]['citation_index']}]" if evidence_items else ""
-            return (
-                f"**Abstract**—In modern research regarding {topic}, addressing {problem} remains an open scientific frontier{cites}. "
-                f"While conventional approaches have achieved partial success, critical bottlenecks persist, notably that {gap}. "
-                f"To overcome these limitations, this paper proposes {method}. We formulate the theoretical foundations, "
-                f"detail the algorithmic pipeline, and evaluate its operational characteristics. "
-                f"This work provides actionable insights for subsequent investigations in {profile.get('domain', 'the field')}."
-            )
-        elif clean == "keywords":
-            kws = profile.get("keywords") or ["Artificial Intelligence", "Deep Learning", "Methodological Evaluation"]
-            return "**Keywords:** " + (", ".join(kws) if isinstance(kws, list) else str(kws))
-        elif clean == "introduction":
-            cit1 = f" [{evidence_items[0]['citation_index']}]" if evidence_items else ""
-            cit2 = f" [{evidence_items[1]['citation_index']}]" if len(evidence_items) > 1 else ""
-            return (
-                f"## {heading}\n\n"
-                f"### Background & Research Motivation\n"
-                f"Recent advances in {profile.get('domain', 'academic literature')} have witnessed rapid evolution in {topic}{cit1}. "
-                f"Despite significant progress, practical implementations encounter fundamental obstacles when deployed under real-world constraints{cit2}.\n\n"
-                f"### Problem Statement\n"
-                f"{problem}. This challenge is further compounded by underlying methodological and computational trade-offs.\n\n"
-                f"### Research Objectives & Gap\n"
-                f"As observed in current literature, {gap}. Consequently, the primary objective of this investigation is to formulate, "
-                f"analyze, and validate {method}.\n\n"
-                f"### Principal Contributions\n"
-                f"The core scientific contributions of this manuscript are:\n"
-                f"1. Formalizing a systematic architectural approach to address {problem}.\n"
-                f"2. Designing {method} with rigorous evaluation protocols.\n"
-                f"3. Providing in-depth comparative analysis highlighting key operational trade-offs."
-            )
-        elif "related work" in clean or "literature" in clean:
-            lines = [f"## {heading}\n"]
-            if evidence_items:
-                for it in evidence_items:
-                    lines.append(
-                        f"**{it['title']} [{it['citation_index']}]** investigated foundational aspects in this space. "
-                        f"Specifically, authors reported: {it['snippet'][:250]}... However, its scope remains bounded by domain-specific constraints.\n"
-                    )
-            else:
-                lines.append(f"A systematic examination of literature in {topic} reveals extensive efforts focused on baseline architectures.")
-            return "\n".join(lines)
-        elif "methodology" in clean or "methods" in clean:
-            return (
-                f"## {heading}\n\n"
-                f"### Research Design & Architecture\n"
-                f"The proposed methodology is grounded in {method}. The processing pipeline comprises data ingestion, "
-                f"feature representation, and the primary algorithmic transformation.\n\n"
-                f"### Dataset & Experimental Setup\n"
-                f"Evaluation is structured around {profile.get('dataset_info') or 'standard public benchmark datasets'}.\n\n"
-                f"### Mathematical Formulation & Algorithmic Details\n"
-                f"Let $\\mathcal{{X}}$ denote the input feature space and $\\mathcal{{Y}}$ the corresponding target space. "
-                f"The model optimizes the objective function $\\mathcal{{L}}(\\theta) = \\mathbb{{E}}_{{(x,y)}} [\\ell(f_\\theta(x), y)] + \\lambda \\Omega(\\theta)$."
-            )
-        elif "result" in clean:
-            if exp_status != "completed" and not has_results:
-                return (
-                    f"## {heading}\n\n"
-                    f"*[Pending Experimental Execution: Experiments have not yet been conducted by the researcher. "
-                    f"The following protocol outlines the planned empirical evaluation framework.]*\n\n"
-                    f"### Planned Experimental Benchmark\n"
-                    f"Experiments are designed to validate the efficacy of {method} against established literature baselines "
-                    f"on {profile.get('dataset_info') or 'the designated benchmark datasets'}.\n\n"
-                    f"### Target Evaluation Metrics\n"
-                    f"Model performance will be quantitatively measured across standard academic metrics, including classification accuracy, "
-                    f"precision, recall, F1-score, and computational throughput."
-                )
-            else:
-                return f"## {heading}\n\n{profile.get('experimental_results') or 'Empirical results demonstrate significant performance gains.'}"
-        else:
-            return (
-                f"## {heading}\n\n"
-                f"This section synthesizes findings concerning {topic}, specifically examining how {method} addresses {problem}. "
-                f"Further investigation into cross-domain generalization remains an essential research direction."
-            )
+        return text

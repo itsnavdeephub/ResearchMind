@@ -457,6 +457,7 @@ async def analyze_research_gaps(request: GapAnalysisRequest):
 class PaperCompareRequest(BaseModel):
     query: str = Field(default="Compare the methodologies used in these five papers.", max_length=1000)
     document_ids: list[str] | None = Field(default=None, max_length=20)
+    external_papers: list[dict[str, Any]] | None = Field(default=None, max_length=20)
     topic: str | None = Field(default=None, max_length=500)
 
 
@@ -473,6 +474,7 @@ async def compare_papers(request: PaperCompareRequest):
             query,
             None,
             request.document_ids,
+            request.external_papers,
         )
     except Exception as exc:
         raise HTTPException(

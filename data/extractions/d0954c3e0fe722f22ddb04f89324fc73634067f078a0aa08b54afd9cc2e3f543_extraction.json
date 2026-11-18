@@ -1,0 +1,44 @@
+{
+  "document_id": "d0954c3e0fe722f22ddb04f89324fc73634067f078a0aa08b54afd9cc2e3f543",
+  "title": "DeepSciVerify: Verifying Scientific Claim--Citation Alignment via LLM-Driven Evidence Escalation",
+  "extraction": {
+    "methods": [
+      {
+        "name": "DeepSciVerify",
+        "details": "A two-stage pipeline for scientific claim-citation verification combining abstract-level reasoning with selective escalation to passage-level evidence. It first verifies claims using the abstract and defers uncertain cases, retrieving and analyzing full-text passages only when necessary."
+      }
+    ],
+    "datasets": [
+      {
+        "name": "SCITANCE",
+        "size": "656 instances",
+        "split_or_usage": "467 train, 98 dev, 91 test"
+      }
+    ],
+    "findings": [
+      {
+        "claim": "DeepSciVerify achieves 86.7 Micro-F1 on the SCITANCE benchmark",
+        "values": [
+          "86.7 Micro-F1"
+        ]
+      },
+      {
+        "claim": "Outperforms strong abstract-only baselines by +4.5 points",
+        "values": [
+          "+4.5 points"
+        ]
+      },
+      {
+        "claim": "Resolves 67% of instances without full-text retrieval",
+        "values": [
+          "67%"
+        ]
+      }
+    ],
+    "explicit_limitations": [
+      {
+        "description": "The system's performance is evaluated in a zero-shot setting, which may not reflect real-world usage scenarios where fine-tuning could be applied."
+      }
+    ]
+  }
+}

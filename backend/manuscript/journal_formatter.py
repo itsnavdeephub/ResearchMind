@@ -237,30 +237,229 @@ def format_section_heading(title: str, index: int, publisher_name: str | None = 
 
 
 def format_reference_entry(ref: dict[str, Any], index: int, style: str = "ieee") -> str:
-    """Format a bibliography reference according to citation style."""
+    """Format a bibliography reference cleanly in IEEE, APA 7, Harvard, Vancouver, or Chicago style."""
     authors = ref.get("authors") or []
     if isinstance(authors, list):
-        if len(authors) > 3:
-            authors_str = f"{authors[0]} et al."
+        clean_authors = [str(a).strip() for a in authors if str(a).strip()]
+        if len(clean_authors) > 3:
+            authors_str = f"{clean_authors[0]} et al."
         else:
-            authors_str = ", ".join(authors) if authors else "Unknown Authors"
+            authors_str = ", ".join(clean_authors) if clean_authors else "Unknown Author(s) [Metadata Missing]"
     else:
-        authors_str = str(authors)
+        authors_str = str(authors).strip() or "Unknown Author(s) [Metadata Missing]"
 
-    title = ref.get("title") or "Untitled publication"
-    year = ref.get("publication_year") or ref.get("year") or "n.d."
-    venue = ref.get("journal") or ref.get("venue") or ref.get("conference") or ""
-    doi = ref.get("doi") or ""
-    url = ref.get("source_url") or ref.get("url") or (f"https://doi.org/{doi}" if doi else "")
+    title = (ref.get("title") or "").strip() or "Untitled publication [Metadata Missing]"
+    year = str(ref.get("publication_year") or ref.get("year") or "").strip() or "n.d."
+    venue = (ref.get("journal") or ref.get("venue") or ref.get("conference") or "").strip()
+    book_title = (ref.get("book_title") or "").strip()
+    doi = (ref.get("doi") or "").strip()
+    url = (ref.get("source_url") or ref.get("url") or (f"https://doi.org/{doi}" if doi else "")).strip()
+    ref_type = (ref.get("entry_type") or ("conference" if ref.get("conference") else ("chapter" if book_title else "article"))).lower()
 
-    doi_part = f", doi: {doi}" if doi else ""
-    venue_part = f", *{venue}*" if venue else ""
+    doi_part = f" https://doi.org/{doi}" if doi else (f" {url}" if url else "")
+    venue_part = f" *{venue}*," if venue else (f" in *{book_title}*," if book_title else "")
 
-    if style in ("ieee", "springer_vancouver"):
-        return f"[{index}] {authors_str}, \"{title},\"{venue_part}, {year}{doi_part}."
-    elif style == "apa":
-        return f"{authors_str} ({year}). {title}.{venue_part}{doi_part}."
-    elif style == "harvard":
-        return f"{authors_str}, {year}. {title}.{venue_part}{doi_part}."
-    else:
-        return f"[{index}] {authors_str} ({year}). \"{title}\"{venue_part}{doi_part}."
+    st = (style or "ieee").lower()
+    if st == "ieee":
+        prefix = f"[{index}] {authors_str}, \"{title},\"{venue_part} {year}"
+        return (prefix + (f", doi: {doi}." if doi else ".")).replace(",,", ",")
+    if st in ("vancouver", "springer_vancouver"):
+        return f"{index}. {authors_str}. {title}.{venue_part.rstrip(',')} {year}.{doi_part}".strip()
+    if st in ("apa", "apa7", "apa 7"):
+        return f"{authors_str} ({year}). {title}.{venue_part.rstrip(',')}.{doi_part}".strip()
+    if st == "harvard":
+        return f"{authors_str}, ({year}). '{title}',{venue_part} {doi_part}".strip().rstrip(",") + "."
+    if st == "chicago":
+        return f"{authors_str}. {year}. \"{title}.\"{venue_part.rstrip(',')}.{doi_part}".strip()
+    return f"[{index}] {authors_str} ({year}). \"{title}\"{venue_part}{doi_part}."
+
+
+class CitationStyleEngine:
+    """Applies target journal citation & reference formatting while preserving provenance."""
+
+    SUPPORTED_STYLES = ("ieee", "apa", "harvard", "vancouver", "chicago", "springer_vancouver")
+
+    @staticmethod
+    def _short_author_year(src: dict[str, Any], index: int) -> str:
+        authors = src.get("authors") or []
+        if isinstance(authors, list) and authors:
+            first = str(authors[0]).strip().split()[-1]
+            label = f"{first} et al." if len(authors) > 1 else first
+        else:
+            label = f"Ref {index}"
+        yr = src.get("publication_year") or src.get("year") or "n.d."
+        return f"{label}, {yr}"
+
+    @classmethod
+    def format_in_text_citations(
+        cls,
+        text: str,
+        sources: list[dict[str, Any]],
+        style: str = "ieee",
+    ) -> str:
+        """Transform numeric bracket tags [N] into target citation style if author-year, preserving indices cleanly."""
+        st = (style or "ieee").lower()
+        if st in ("ieee", "springer_vancouver", "vancouver"):
+            return text  # Keep numeric bracket notation cleanly
+
+        by_idx = {s.get("index", i + 1): s for i, s in enumerate(sources)}
+
+        def _replace_single(match: re.Match) -> str:
+            idx = int(match.group(1))
+            src = by_idx.get(idx)
+            if not src:
+                return match.group(0)
+            return f"({cls._short_author_year(src, idx)})"
+
+        def _replace_multi(match: re.Match) -> str:
+            parts = [p.strip() for p in match.group(1).split(",") if p.strip().isdigit()]
+            labels = []
+            for p in parts:
+                idx = int(p)
+                src = by_idx.get(idx)
+                labels.append(cls._short_author_year(src, idx) if src else f"[{idx}]")
+            return f"({'; '.join(labels)})"
+
+        out = re.sub(r"\[(\d+(?:\s*,\s*\d+)+)\]", _replace_multi, text)
+        out = re.sub(r"\[(\d+)\]", _replace_single, out)
+        return out
+
+    @classmethod
+    def format_bibliography(
+        cls,
+        sources: list[dict[str, Any]],
+        style: str = "ieee",
+        ordering: str = "order_of_appearance",
+    ) -> dict[str, Any]:
+        """Format ordered bibliography and flag references with incomplete metadata cleanly."""
+        if not sources:
+            return {"entries": [], "formatted_text": "No references registered.", "flagged_incomplete_indices": []}
+
+        ordered = list(sources)
+        if ordering == "alphabetical" or (style or "").lower() in ("apa", "harvard", "chicago"):
+            ordered = sorted(
+                ordered,
+                key=lambda s: (
+                    str((s.get("authors") or ["ZZZ"])[0]).lower() if isinstance(s.get("authors"), list) and s.get("authors") else "zzz",
+                    str(s.get("publication_year") or "9999"),
+                ),
+            )
+
+        entries: list[str] = []
+        flagged: list[int] = []
+        for pos, src in enumerate(ordered, start=1):
+            orig_idx = src.get("index", pos)
+            if not src.get("authors") or not src.get("title") or (not src.get("doi") and not src.get("journal")):
+                flagged.append(orig_idx)
+            entries.append(format_reference_entry(src, orig_idx if ordering != "alphabetical" else pos, style=style))
+
+        return {
+            "style": style,
+            "ordering": ordering,
+            "entries": entries,
+            "formatted_text": "\n\n".join(entries),
+            "flagged_incomplete_indices": flagged,
+        }
+
+
+class JournalFormattingEngine:
+    """Applies selected JournalProfile layout & typography cleanly without altering scientific content."""
+
+    @staticmethod
+    def format_manuscript(
+        manuscript: dict[str, Any],
+        journal_profile: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Construct structured formatted manuscript layout preserving every word, metric, equation, and citation."""
+        rules = journal_profile.get("formatting_requirements") or {}
+        fmt_rules = rules.get("formatting_requirements") or {}
+        cit_rules = rules.get("citation_and_references") or {}
+        decl_rules = rules.get("declarations") or {}
+
+        citation_style = cit_rules.get("citation_style") or journal_profile.get("citation_style") or "ieee"
+        ref_ordering = cit_rules.get("reference_ordering") or (
+            "alphabetical" if citation_style in ("apa", "harvard", "chicago") else "order_of_appearance"
+        )
+        numbering_mode = fmt_rules.get("section_numbering") or (
+            "roman" if journal_profile.get("publisher_id") == "ieee" else "arabic"
+        )
+        sources = manuscript.get("citations") or []
+
+        formatted_sections: list[dict[str, Any]] = []
+        body_num = 1
+        for sec in manuscript.get("sections") or []:
+            sid = sec.get("section_id") or ""
+            raw_title = sec.get("section_title") or "Section"
+            clean_t = re.sub(r"^\d+[\.\s]+", "", raw_title).strip()
+            clean_t = re.sub(r"^[IVX]+\.\s*", "", clean_t).strip()
+            raw_content = sec.get("content") or ""
+
+            if sid in ("title", "abstract", "keywords", "references"):
+                display_heading = clean_t
+            elif numbering_mode == "roman":
+                romans = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV"]
+                prefix = romans[body_num - 1] if body_num <= len(romans) else str(body_num)
+                display_heading = f"{prefix}. {clean_t.upper()}"
+                body_num += 1
+            elif numbering_mode == "arabic_no_dot":
+                display_heading = f"{body_num} {clean_t}"
+                body_num += 1
+            else:
+                display_heading = f"{body_num}. {clean_t}"
+                body_num += 1
+
+            # Render references dynamically via CitationStyleEngine, otherwise transform ONLY citation syntax if style requires
+            if sid == "references":
+                bib = CitationStyleEngine.format_bibliography(sources, style=citation_style, ordering=ref_ordering)
+                display_content = bib["formatted_text"]
+            else:
+                display_content = CitationStyleEngine.format_in_text_citations(raw_content, sources, style=citation_style)
+
+            formatted_sections.append({
+                "section_id": sid,
+                "original_title": raw_title,
+                "formatted_heading": display_heading,
+                "original_content": raw_content,
+                "formatted_content": display_content,
+                "word_count": len(raw_content.split()),
+                "approval_status": sec.get("generation_status", "not_started"),
+            })
+
+        # Add placeholder declarations only when required by journal and not already present
+        existing_titles_low = " ".join((s.get("section_title") or "").lower() for s in (manuscript.get("sections") or []))
+        declarations_block: list[dict[str, str]] = []
+        decl_labels = {
+            "conflict_of_interest": "Competing Interests / Conflict of Interest Statement",
+            "data_availability": "Data Availability Statement",
+            "funding_statement": "Funding Statement",
+            "ethics_approval": "Ethics Approval Statement",
+            "author_contributions": "Author Contributions",
+            "code_availability": "Code Availability Statement",
+            "ai_use_disclosure": "Declaration of AI Tool Usage",
+        }
+        for key, label in decl_labels.items():
+            if decl_rules.get(key) is True and key.split("_")[0] not in existing_titles_low:
+                declarations_block.append({
+                    "declaration_key": key,
+                    "heading": label,
+                    "text": f"[Researcher Input Required: Provide official {label} for target journal submission.]",
+                })
+
+        bib_summary = CitationStyleEngine.format_bibliography(sources, style=citation_style, ordering=ref_ordering)
+
+        return {
+            "manuscript_id": manuscript.get("manuscript_id"),
+            "title": manuscript.get("title"),
+            "authors": manuscript.get("author_info") or [],
+            "paper_type": manuscript.get("paper_type"),
+            "journal_profile_id": journal_profile.get("journal_id"),
+            "journal_name": journal_profile.get("journal_name"),
+            "publisher_id": journal_profile.get("publisher_id"),
+            "citation_style": citation_style,
+            "layout_config": fmt_rules,
+            "figures_and_tables_config": rules.get("figures_and_tables") or {},
+            "formatted_sections": formatted_sections,
+            "declarations_to_include": declarations_block,
+            "bibliography": bib_summary,
+            "scientific_content_preserved": True,
+        }

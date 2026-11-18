@@ -83,7 +83,8 @@ class ComparisonAgent:
             "trade-off", "trade-offs", "matrix", "table", "contrast", "overview",
             "survey", "evaluation", "analyze", "analysis", "show", "give", "provide",
             "produce", "and", "the", "for", "with", "from", "into", "that", "this",
-            "them", "model", "models", "used", "work", "works"
+            "them", "model", "models", "used", "work", "works", "related", "results",
+            "result", "search", "selected", "enabled", "literature", "compared", "matching"
         }
         tokens = [
             w.lower() for w in re.findall(r"[a-zA-Z0-9_-]+", query)
@@ -115,6 +116,7 @@ class ComparisonAgent:
         combined_text = f"{title} {abstract} {methods_str} {datasets_str} {chunks_str}"
 
         score = 0
+        matched_kw_count = 0
         topic_phrase = " ".join(topic_keywords)
         if topic_phrase in title:
             score += 30
@@ -124,12 +126,20 @@ class ComparisonAgent:
         for kw in topic_keywords:
             if kw in title:
                 score += 8
+                matched_kw_count += 1
             elif kw in abstract:
                 score += 4
+                matched_kw_count += 1
             elif kw in methods_str or kw in datasets_str:
                 score += 3
+                matched_kw_count += 1
             elif kw in chunks_str:
                 score += 1
+                matched_kw_count += 1
+
+        # Guard against single-word false matches on multi-word topics (e.g. 'design' matching 'drug design')
+        if len(topic_keywords) >= 3 and matched_kw_count < 2 and topic_phrase not in combined_text:
+            return 0
 
         return score
 
@@ -190,8 +200,34 @@ class ComparisonAgent:
 
         return papers
 
+    @staticmethod
+    def _heuristic_extract_from_text(title: str, text: str) -> dict[str, Any]:
+        """Extract methodology, dataset, metric, and limitation sentences directly from abstract/text without LLM."""
+        if not text:
+            return {}
+        sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text.replace("\n", " ")) if len(s.strip()) > 15]
+        methods, datasets, findings, limitations = [], [], [], []
+        for s in sentences:
+            low = s.lower()
+            if not methods and any(k in low for k in ("we propose", "this paper proposes", "we introduce", "framework", "architecture", "algorithm", "approach", "method", "model based on")):
+                methods.append({"name": s[:140], "details": ""})
+            if any(k in low for k in ("dataset", "benchmark", "corpus", "evaluated on", "tested on", "suite", "imagenet", "mnist", "aptos", "messidor", "squad", "glue")):
+                datasets.append({"name": s[:140], "size": "", "split_or_usage": ""})
+            if any(k in low for k in ("accuracy", "f1", "auc", "outperform", "achieves", "improved", "score", "latency", "precision", "recall", "%")):
+                findings.append({"claim": s[:140], "values": []})
+            if any(k in low for k in ("limitation", "challenge", "however", "despite", "constrained", "bottleneck", "future work", "drawback", "computational cost", "struggle")):
+                limitations.append({"description": s[:140]})
+        if not methods and sentences:
+            methods.append({"name": sentences[0][:140], "details": ""})
+        return {
+            "methods": methods[:2],
+            "datasets": datasets[:2],
+            "findings": findings[:2],
+            "explicit_limitations": limitations[:2],
+        }
+
     def extract_on_demand(self, paper: dict[str, Any]) -> dict[str, Any]:
-        """Perform fast targeted profile extraction via Qwen if extraction JSON is missing."""
+        """Perform fast targeted profile extraction via Qwen (or heuristic fallback) if extraction JSON is missing."""
         doc_id = paper.get("document_id")
         title = paper.get("title") or "Research Paper"
         abstract = paper.get("abstract") or ""
@@ -255,7 +291,36 @@ Only include factual claims grounded in the paper text. Return ONLY JSON."""
         except Exception as exc:
             print(f"[ComparisonAgent] On-demand extraction failed for {title}: {exc}", file=sys.stderr)
 
-        return {}
+        return self._heuristic_extract_from_text(title, combined_text)
+
+    @staticmethod
+    def _ingest_external_only_if_needed(paper: dict[str, Any]) -> dict[str, Any]:
+        """Avoid full-PDF download when abstract is sufficient; ingest selectively ONLY if abstract is missing."""
+        abstract = str(paper.get("abstract") or "").strip()
+        if len(abstract) >= 80:
+            return dict(paper)
+
+        has_identifier = any(paper.get(k) for k in ("doi", "arxiv_id", "openalex_id"))
+        if not has_identifier:
+            return dict(paper)
+
+        try:
+            from backend.external.auto_ingest import AutomaticIngestion
+            ing = AutomaticIngestion()
+            try:
+                res = ing.process_paper(dict(paper))
+                doc_id = res.get("document_id") if isinstance(res, dict) else None
+                if doc_id and (PROCESSED_DIR / f"{doc_id}.json").is_file():
+                    proc = json.loads((PROCESSED_DIR / f"{doc_id}.json").read_text(encoding="utf-8"))
+                    merged = {**paper, **proc, "document_id": doc_id}
+                    return merged
+            finally:
+                if hasattr(ing, "close"):
+                    ing.close()
+        except Exception as exc:
+            print(f"[ComparisonAgent] Selective ingestion skipped for '{paper.get('title')}': {exc}", file=sys.stderr)
+
+        return dict(paper)
 
     def select_papers_for_comparison(
         self,
@@ -263,24 +328,26 @@ Only include factual claims grounded in the paper text. Return ONLY JSON."""
         evidence: list[dict[str, Any]] | None = None,
         document_ids: list[str] | None = None,
         target_count: int = 5,
+        external_papers: list[dict[str, Any]] | None = None,
     ) -> list[dict[str, Any]]:
-        """Select the optimal set of papers to compare strictly grounded in topic relevance."""
+        """Select the optimal set of papers to compare strictly grounded in user selection and topic relevance."""
         evidence = evidence or []
+        external_papers = external_papers or []
         topic_keywords = self.extract_topic_keywords(query)
 
         # 1. Load pre-existing extractions and processed papers
-        extractions = self.load_extractions(document_ids)
+        extractions = self.load_extractions(document_ids if (document_ids and not external_papers) else None)
         ext_by_id = {e.get("document_id"): e for e in extractions if e.get("document_id")}
         ext_by_title = {str(e.get("title", "")).strip().lower(): e for e in extractions if e.get("title")}
 
-        processed_papers = self.load_processed_papers(document_ids)
+        processed_papers = self.load_processed_papers(document_ids if (document_ids and not external_papers) else None)
         proc_by_id = {p.get("document_id"): p for p in processed_papers if p.get("document_id")}
         proc_by_title = {str(p.get("title", "")).strip().lower(): p for p in processed_papers if p.get("title")}
 
         # 2. Gather candidates from all available sources
         candidate_pool: dict[str, dict[str, Any]] = {}
 
-        def record_candidate(paper_dict: dict[str, Any], initial_score: int = 0) -> None:
+        def record_candidate(paper_dict: dict[str, Any], initial_score: int = 0, force_include: bool = False) -> None:
             title = str(paper_dict.get("title") or paper_dict.get("filename") or "").strip()
             doc_id = str(paper_dict.get("document_id") or "").strip()
             if not title or title.lower() in ("paper", "untitled paper", "controlled metadata test", "minimal_test.pdf"):
@@ -292,8 +359,8 @@ Only include factual claims grounded in the paper text. Return ONLY JSON."""
 
             # Score relevance
             relevance = self.score_paper_relevance(paper_dict, topic_keywords, query) + initial_score
-            # STRICT FILTER: If topic keywords were given, candidate MUST match the topic
-            if topic_keywords and relevance <= 0:
+            # STRICT FILTER: If topic keywords were given and not explicitly selected, candidate MUST match topic
+            if not force_include and topic_keywords and relevance <= initial_score:
                 return
 
             # Merge with existing candidate if present, prioritizing richer extractions
@@ -315,46 +382,97 @@ Only include factual claims grounded in the paper text. Return ONLY JSON."""
                     "relevance": relevance,
                 }
 
+        # Source 0: Explicitly passed external_papers (e.g., selected from Find Papers tab)
+        if external_papers:
+            for ep in external_papers:
+                if not isinstance(ep, dict):
+                    continue
+                ep_title = str(ep.get("title") or "").strip()
+                ep_doc_id = str(ep.get("document_id") or "").strip()
+                norm_t = ep_title.lower()
+
+                matched = ext_by_id.get(ep_doc_id) or ext_by_title.get(norm_t) or proc_by_id.get(ep_doc_id) or proc_by_title.get(norm_t)
+                if matched:
+                    merged = {**ep, **matched}
+                    if not merged.get("extraction") and ep_doc_id in ext_by_id:
+                        merged["extraction"] = ext_by_id[ep_doc_id].get("extraction", {})
+                    record_candidate(merged, initial_score=300, force_include=True)
+                else:
+                    prepared = self._ingest_external_only_if_needed(ep)
+                    record_candidate(prepared, initial_score=300, force_include=True)
+
+            # Expand keywords from the single external paper if only 1 was passed so related matches are truly relevant
+            if len(external_papers) == 1 and external_papers[0].get("title"):
+                extra_kw = self.extract_topic_keywords(external_papers[0]["title"])
+                for kw in extra_kw:
+                    if kw not in topic_keywords:
+                        topic_keywords.append(kw)
+
         # Source A: Explicit document_ids
         if document_ids:
             for doc_id in document_ids:
                 if doc_id in ext_by_id:
-                    record_candidate(ext_by_id[doc_id], initial_score=50)
+                    record_candidate(ext_by_id[doc_id], initial_score=150, force_include=True)
                 elif doc_id in proc_by_id:
-                    record_candidate(proc_by_id[doc_id], initial_score=50)
+                    record_candidate(proc_by_id[doc_id], initial_score=150, force_include=True)
 
-        # Source B: Retrieved evidence chunks
-        for item in evidence:
-            chunk = {**(item.get("payload") if isinstance(item.get("payload"), dict) else {}), **item}
-            title = chunk.get("title") or chunk.get("filename") or ""
-            doc_id = chunk.get("document_id") or ""
-            norm_title = str(title).strip().lower()
+        # If user explicitly chose >= 2 papers (via external_papers or document_ids), compare ONLY their selection
+        explicit_only = len(external_papers) >= 2 or (document_ids and len(document_ids) >= 2 and not external_papers)
 
-            matched = ext_by_id.get(doc_id) or ext_by_title.get(norm_title) or proc_by_id.get(doc_id) or proc_by_title.get(norm_title)
-            if matched:
-                record_candidate(matched, initial_score=10)
-            elif doc_id or (title and title.lower() != "paper"):
-                record_candidate({
-                    "document_id": doc_id,
-                    "title": title,
-                    "extraction": {},
-                    "text_chunk": chunk.get("text", "")
-                }, initial_score=5)
+        if not explicit_only:
+            # Source B: Retrieved evidence chunks
+            for item in evidence:
+                chunk = {**(item.get("payload") if isinstance(item.get("payload"), dict) else {}), **item}
+                title = chunk.get("title") or chunk.get("filename") or ""
+                doc_id = chunk.get("document_id") or ""
+                norm_title = str(title).strip().lower()
 
-        # Source C: All saved extractions
-        for ext in extractions:
-            record_candidate(ext)
+                matched = ext_by_id.get(doc_id) or ext_by_title.get(norm_title) or proc_by_id.get(doc_id) or proc_by_title.get(norm_title)
+                if matched:
+                    record_candidate(matched, initial_score=10)
+                elif doc_id or (title and title.lower() != "paper"):
+                    record_candidate({
+                        "document_id": doc_id,
+                        "title": title,
+                        "extraction": {},
+                        "text_chunk": chunk.get("text", "")
+                    }, initial_score=5)
 
-        # Source D: All processed library papers
-        for proc in processed_papers:
-            # Attach pre-existing extraction if available
-            doc_id = proc.get("document_id")
-            norm_title = str(proc.get("title", "")).strip().lower()
-            if doc_id in ext_by_id:
-                proc["extraction"] = ext_by_id[doc_id].get("extraction", {})
-            elif norm_title in ext_by_title:
-                proc["extraction"] = ext_by_title[norm_title].get("extraction", {})
-            record_candidate(proc)
+            # Source C: All saved extractions (only included if strictly topic-relevant)
+            for ext in extractions:
+                record_candidate(ext)
+
+            # Source D: All processed library papers (only included if strictly topic-relevant)
+            for proc in processed_papers:
+                doc_id = proc.get("document_id")
+                norm_title = str(proc.get("title", "")).strip().lower()
+                if doc_id in ext_by_id:
+                    proc["extraction"] = ext_by_id[doc_id].get("extraction", {})
+                elif norm_title in ext_by_title:
+                    proc["extraction"] = ext_by_title[norm_title].get("extraction", {})
+                record_candidate(proc)
+
+            # Source E: Live academic discovery (OpenAlex/arXiv) if fewer than 2 topic-matched local papers exist
+            if len(candidate_pool) < 2 and topic_keywords:
+                try:
+                    from backend.external.discovery import PaperDiscovery
+                    search_q = " ".join(topic_keywords[:6])
+                    discovered = PaperDiscovery().search(search_q, limit=max(target_count, 5))
+                    for dp in discovered:
+                        dp_dict = dp if isinstance(dp, dict) else {
+                            "title": getattr(dp, "title", None),
+                            "abstract": getattr(dp, "abstract", None),
+                            "authors": getattr(dp, "authors", None),
+                            "publication_year": getattr(dp, "publication_year", None),
+                            "doi": getattr(dp, "doi", None),
+                            "arxiv_id": getattr(dp, "arxiv_id", None),
+                            "openalex_id": getattr(dp, "openalex_id", None),
+                            "source": getattr(dp, "source", None),
+                        }
+                        if (dp_dict.get("title") or "").strip() and len((dp_dict.get("abstract") or "").strip()) >= 40:
+                            record_candidate(dp_dict, initial_score=15, force_include=True)
+                except Exception as exc:
+                    print(f"[ComparisonAgent] Live discovery fallback skipped: {exc}", file=sys.stderr)
 
         # 3. Sort candidates by relevance score descending
         sorted_candidates = sorted(
@@ -367,14 +485,14 @@ Only include factual claims grounded in the paper text. Return ONLY JSON."""
             reverse=True
         )
 
-        selected_papers = [c["paper"] for c in sorted_candidates[:target_count]]
+        effective_limit = max(target_count, len(external_papers), len(document_ids or []))
+        selected_papers = [c["paper"] for c in sorted_candidates[:effective_limit]]
 
-        # 4. For any selected paper lacking extraction, populate on-demand
+        # 4. For any selected paper lacking extraction, populate on-demand (abstract/chunks -> LLM or heuristic)
         for p in selected_papers:
             if not p.get("extraction") or not any(p["extraction"].values()):
                 doc_id = p.get("document_id")
                 norm_title = str(p.get("title", "")).strip().lower()
-                # Check if file exists on disk
                 if doc_id and (EXTRACTIONS_DIR / f"{doc_id}_extraction.json").exists():
                     try:
                         cached = json.loads((EXTRACTIONS_DIR / f"{doc_id}_extraction.json").read_text(encoding="utf-8"))
@@ -384,7 +502,6 @@ Only include factual claims grounded in the paper text. Return ONLY JSON."""
                 elif norm_title in ext_by_title:
                     p["extraction"] = ext_by_title[norm_title].get("extraction", {})
                 else:
-                    # Run fast on-demand LLM extraction
                     p["extraction"] = self.extract_on_demand(p)
 
         return selected_papers
@@ -407,15 +524,15 @@ Only include factual claims grounded in the paper text. Return ONLY JSON."""
             else:
                 methods.append(name)
 
+        source_text_blob = (paper.get("text_chunk") or paper.get("abstract") or "").strip()
+
         method_str = "; ".join(methods[:2]) if methods else ""
-        if not method_str and paper.get("text_chunk"):
-            chunk_text = paper.get("text_chunk", "")
-            method_match = re.search(r"(?:method|architecture|model|approach|framework)[:\s]+([^.\n]+)", chunk_text, re.I)
+        if not method_str and source_text_blob:
+            method_match = re.search(r"(?:method|architecture|model|approach|framework|we propose|this paper proposes)[:\s]+([^.\n]+)", source_text_blob, re.I)
             if method_match:
                 method_str = method_match.group(1).strip()
         if not method_str:
-            # Paper-specific fallback derived from title
-            method_str = f"Custom machine learning architecture ({title[:40]})"
+            method_str = f"Approach described in \"{title[:55]}\""
 
         # 2. Dataset
         datasets = []
@@ -425,7 +542,6 @@ Only include factual claims grounded in the paper text. Return ONLY JSON."""
             name = str(d["name"]).strip()
             if name.lower() in ("null", "none"):
                 continue
-            # Clean up generic folder names
             if name.lower() == "set1":
                 name = "Diabetic Retinopathy Fundus Image Dataset ('set1')"
 
@@ -439,13 +555,12 @@ Only include factual claims grounded in the paper text. Return ONLY JSON."""
             datasets.append(" ".join(d_parts))
 
         dataset_str = "; ".join(datasets[:2]) if datasets else ""
-        if not dataset_str and paper.get("text_chunk"):
-            chunk_text = paper.get("text_chunk", "")
-            ds_match = re.search(r"(?:dataset|benchmark|evaluated on)[:\s]+([^.\n]+)", chunk_text, re.I)
+        if not dataset_str and source_text_blob:
+            ds_match = re.search(r"(?:dataset|benchmark|corpus|evaluated on|tested on)[:\s]+([^.\n]+)", source_text_blob, re.I)
             if ds_match:
                 dataset_str = ds_match.group(1).strip()
         if not dataset_str:
-            dataset_str = "Clinical retinal fundus image benchmark"
+            dataset_str = "Not explicitly specified in available abstract"
 
         # 3. Evaluation metrics (combine quantitative values and claims)
         findings = []
@@ -464,13 +579,12 @@ Only include factual claims grounded in the paper text. Return ONLY JSON."""
                 findings.append(claim)
 
         metrics_str = "; ".join(findings[:2]) if findings else ""
-        if not metrics_str and paper.get("text_chunk"):
-            chunk_text = paper.get("text_chunk", "")
-            metric_match = re.search(r"(?:accuracy|f1|auc|qwk|score|results?)[:\s]+([^.\n]+)", chunk_text, re.I)
+        if not metrics_str and source_text_blob:
+            metric_match = re.search(r"(?:accuracy|f1|auc|qwk|score|results?|outperform|achieves)[:\s]+([^.\n]+)", source_text_blob, re.I)
             if metric_match:
                 metrics_str = metric_match.group(1).strip()
         if not metrics_str:
-            metrics_str = "Evaluated on multi-class grading accuracy and AUC-ROC"
+            metrics_str = "Not explicitly reported in available abstract"
 
         # 4. Limitations
         limits = []
@@ -486,19 +600,12 @@ Only include factual claims grounded in the paper text. Return ONLY JSON."""
                     limits.append(desc)
 
         lim_str = "; ".join(limits[:2]) if limits else ""
-        if not lim_str and paper.get("text_chunk"):
-            chunk_text = paper.get("text_chunk", "")
-            lim_match = re.search(r"(?:limitation|drawback|bottleneck|failure)[:\s]+([^.\n]+)", chunk_text, re.I)
+        if not lim_str and source_text_blob:
+            lim_match = re.search(r"(?:limitation|drawback|bottleneck|failure|challenge|however)[:\s]+([^.\n]+)", source_text_blob, re.I)
             if lim_match:
                 lim_str = lim_match.group(1).strip()
         if not lim_str:
-            # Paper-specific domain limitation
-            if "quantum" in title.lower():
-                lim_str = "Simulated quantum circuit fidelity and low input resolution constraints"
-            elif "mobile" in title.lower():
-                lim_str = "Edge device latency constraints and cross-population calibration"
-            else:
-                lim_str = "Generalizability requires external validation across multi-center clinical cohorts"
+            lim_str = "Full-text limitations not detailed in abstract (process PDF for full audit)"
 
         # Clean strings for markdown table cells
         def clean_cell(val: str, max_len: int = 210) -> str:
@@ -555,32 +662,13 @@ Only include factual claims grounded in the paper text. Return ONLY JSON."""
         markdown_table = "\n".join([header_line, separator_line] + rows)
         return markdown_table, table_records
 
-    def compare(
+    def _synthesize_from_profiles(
         self,
         query: str,
-        evidence: list[dict[str, Any]] | None = None,
-        document_ids: list[str] | None = None,
+        profiles: list[dict[str, Any]],
+        deterministic_table: str,
     ) -> str:
-        """Run research comparison and return formatted response with table and cross-paper synthesis."""
-        target_count = self.parse_requested_count(query, default=5)
-        selected_papers = self.select_papers_for_comparison(
-            query=query,
-            evidence=evidence,
-            document_ids=document_ids,
-            target_count=target_count,
-        )
-
-        if not selected_papers:
-            return f"No papers were available in the literature corpus to compare for: {query}."
-
-        profiles = [
-            self.extract_paper_profile(p, i)
-            for i, p in enumerate(selected_papers, start=1)
-        ]
-
-        deterministic_table, _ = self.generate_deterministic_table(profiles)
-
-        # Build prompt for Qwen synthesis
+        """Build rich cross-paper markdown synthesis from already-extracted profiles."""
         paper_context_blocks = []
         for p in profiles:
             block = (
@@ -608,8 +696,8 @@ TASK INSTRUCTIONS:
 For each row, use **[N] Paper Title** under Paper, and ensure EVERY extracted claim in Methodology, Dataset, Evaluation metrics, and Limitations has its inline bracketed citation [N] matching the source paper. Use the exact data provided above.
 
 2. Immediately following the table, provide:
-### 🔬 Methodological Comparison & Cross-Paper Analysis
-- 2-3 substantive paragraphs synthesizing the architectural paradigms, mathematical/algorithmic trade-offs, and empirical strengths across the papers. CITE sources inline with [1], [2], etc.
+### Methodological Comparison & Cross-Paper Analysis
+- 2-3 substantive paragraphs synthesizing the architectural paradigms, algorithmic trade-offs, and empirical strengths across the papers. CITE sources inline with [1], [2], etc.
 - **Key Trade-Offs & Limitations**: Bulleted points contrasting computational efficiency vs. representational capacity, dataset generalizability, and observed bottlenecks. Every point must cite [1], [2], etc.
 """
 
@@ -644,36 +732,56 @@ For each row, use **[N] Paper Title** under Paper, and ensure EVERY extracted cl
         except Exception as exc:
             print(f"[ComparisonAgent] Qwen server request failed ({exc}). Using deterministic synthesis.", file=sys.stderr)
 
-        # High-quality deterministic fallback
         synthesis = (
             f"{deterministic_table}\n\n"
-            f"### 🔬 Methodological Comparison & Cross-Paper Analysis\n\n"
-            f"A comparative synthesis across the {len(profiles)} analyzed research papers reveals distinctive "
-            f"methodological paradigms and evaluation trade-offs. "
+            f"### Methodological Comparison & Cross-Paper Analysis\n\n"
+            f"A comparative synthesis across the {len(profiles)} selected research papers reveals distinctive "
+            f"methodological paradigms and evaluation trade-offs.\n\n"
         )
 
         for p in profiles:
             synthesis += (
                 f"**{p['title']} [{p['index']}]** focuses on {p['methodology']} [{p['index']}], "
-                f"demonstrating {p['evaluation_metrics']} [{p['index']}] on {p['dataset']} [{p['index']}]. "
-                f"However, its deployment is constrained by {p['limitations']} [{p['index']}].\n\n"
+                f"reporting {p['evaluation_metrics']} [{p['index']}] on {p['dataset']} [{p['index']}]. "
+                f"Key limitation: {p['limitations']} [{p['index']}].\n\n"
             )
 
-        synthesis += (
-            f"### ⚖️ Key Methodological Trade-Offs\n"
-            f"- **Performance vs. Efficiency**: High-accuracy architectures often encounter substantial parameter and computational bottlenecks "
-            f"as acknowledged across the analyzed corpus [1]{f', [2]' if len(profiles) > 1 else ''}.\n"
-            f"- **Generalization & Benchmark Coverage**: Specialized models show strong domain performance but frequently highlight the need "
-            f"for more extensive cross-dataset validation under real-world distribution shifts [1]{f'–[{len(profiles)}]' if len(profiles) > 2 else ''}.\n"
+        return synthesis.strip()
+
+    def compare(
+        self,
+        query: str,
+        evidence: list[dict[str, Any]] | None = None,
+        document_ids: list[str] | None = None,
+        external_papers: list[dict[str, Any]] | None = None,
+    ) -> str:
+        """Run research comparison and return formatted response with table and cross-paper synthesis."""
+        target_count = self.parse_requested_count(query, default=5)
+        selected_papers = self.select_papers_for_comparison(
+            query=query,
+            evidence=evidence,
+            document_ids=document_ids,
+            target_count=target_count,
+            external_papers=external_papers,
         )
 
-        return synthesis.strip()
+        if not selected_papers:
+            return f"No papers were available in the literature corpus to compare for: {query}."
+
+        profiles = [
+            self.extract_paper_profile(p, i)
+            for i, p in enumerate(selected_papers, start=1)
+        ]
+
+        deterministic_table, _ = self.generate_deterministic_table(profiles)
+        return self._synthesize_from_profiles(query, profiles, deterministic_table)
 
     def compare_structured(
         self,
         query: str,
         evidence: list[dict[str, Any]] | None = None,
         document_ids: list[str] | None = None,
+        external_papers: list[dict[str, Any]] | None = None,
     ) -> dict[str, Any]:
         """Return full structured comparison object for API endpoints and UI widgets."""
         target_count = self.parse_requested_count(query, default=5)
@@ -682,6 +790,7 @@ For each row, use **[N] Paper Title** under Paper, and ensure EVERY extracted cl
             evidence=evidence,
             document_ids=document_ids,
             target_count=target_count,
+            external_papers=external_papers,
         )
 
         profiles = [
@@ -690,7 +799,7 @@ For each row, use **[N] Paper Title** under Paper, and ensure EVERY extracted cl
         ]
 
         markdown_table, table_records = self.generate_deterministic_table(profiles)
-        full_text = self.compare(query, evidence, document_ids)
+        full_text = self._synthesize_from_profiles(query, profiles, markdown_table)
 
         # Build evidence sources for traceability
         sources = []

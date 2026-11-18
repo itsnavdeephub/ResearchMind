@@ -104,6 +104,51 @@ PAPER_STRUCTURES: dict[str, list[dict[str, Any]]] = {
         {"title": "Conclusion", "subsections": ["Concluding Note"]},
         {"title": "References", "subsections": ["Key references"]},
     ],
+    "Survey Paper": [
+        {"title": "Title", "subsections": ["Comprehensive survey title"]},
+        {"title": "Abstract", "subsections": ["Survey Motivation, Scope, Taxonomy & Open Challenges"]},
+        {"title": "Keywords", "subsections": ["4-7 survey domain terms"]},
+        {"title": "Introduction", "subsections": ["Field Overview", "Survey Scope", "Research Questions"]},
+        {"title": "Literature Review & Taxonomy", "subsections": ["Systematic Categorization & Comparative Synthesis"]},
+        {"title": "Research Gap", "subsections": ["Open Bottlenecks & Methodological Limitations"]},
+        {"title": "Future Work", "subsections": ["Emerging Research Directions"]},
+        {"title": "Conclusion", "subsections": ["Survey Summary"]},
+        {"title": "References", "subsections": ["Comprehensive bibliography"]},
+    ],
+    "Conference Paper": [
+        {"title": "Title", "subsections": ["Concise conference title"]},
+        {"title": "Abstract", "subsections": ["Problem, Method, Findings/Protocol & Impact"]},
+        {"title": "Keywords", "subsections": ["4-6 index terms"]},
+        {"title": "Introduction", "subsections": ["Problem Statement", "Research Objectives", "Contributions"]},
+        {"title": "Literature Review", "subsections": ["Closest Baselines & Related Studies"]},
+        {"title": "Hypotheses & Methodology", "subsections": ["Approved Hypotheses", "Architecture & Experimental Setup"]},
+        {"title": "Results", "subsections": ["Verified Experimental Observations or Pending Notice"]},
+        {"title": "Discussion & Limitations", "subsections": ["Interpretation & Threats to Validity"]},
+        {"title": "Conclusion", "subsections": ["Key Takeaways & Future Work"]},
+        {"title": "References", "subsections": ["Peer-reviewed references"]},
+    ],
+    "Short Communication": [
+        {"title": "Title", "subsections": ["Focused communication title"]},
+        {"title": "Abstract", "subsections": ["Concise problem, setup & key insight"]},
+        {"title": "Keywords", "subsections": ["3-5 index terms"]},
+        {"title": "Introduction & Problem Statement", "subsections": ["Motivation & Research Question"]},
+        {"title": "Methodology & Hypotheses", "subsections": ["Focused Protocol"]},
+        {"title": "Results & Discussion", "subsections": ["Verified Observations & Limitations"]},
+        {"title": "Conclusion", "subsections": ["Concluding Note"]},
+        {"title": "References", "subsections": ["Core references"]},
+    ],
+}
+
+PAPER_TYPE_ALIASES: dict[str, str] = {
+    "original research": "Original Research Paper",
+    "original research paper": "Original Research Paper",
+    "review paper": "Review Paper",
+    "systematic literature review": "Systematic Literature Review",
+    "methodology paper": "Methodology Paper",
+    "short paper / technical note": "Short Paper / Technical Note",
+    "survey paper": "Survey Paper",
+    "conference paper": "Conference Paper",
+    "short communication": "Short Communication",
 }
 
 
@@ -199,6 +244,29 @@ class ManuscriptManager:
             },
             "citations": payload.get("citations") or [],
             "sections": [],
+            "research_gaps": payload.get("research_gaps") or [],
+            "accepted_research_gaps": payload.get("accepted_research_gaps") or [],
+            "gap_analysis_report": payload.get("gap_analysis_report") or None,
+            "novelty_report": payload.get("novelty_report") or None,
+            "candidate_contributions": payload.get("candidate_contributions") or [],
+            "accepted_contributions": payload.get("accepted_contributions") or [],
+            "refined_rq_objectives": payload.get("refined_rq_objectives") or None,
+            "hypotheses": payload.get("hypotheses") or [],
+            "accepted_hypotheses": payload.get("accepted_hypotheses") or [],
+            "manuscript_hypotheses_added": payload.get("manuscript_hypotheses_added") or [],
+            "hypothesis_generation_report": payload.get("hypothesis_generation_report") or None,
+            "experiment_designs": payload.get("experiment_designs") or [],
+            "experiment_executions": payload.get("experiment_executions") or [],
+            "experiment_results": payload.get("experiment_results") or [],
+            "experiment_design_report": payload.get("experiment_design_report") or None,
+            "validation_report": payload.get("validation_report") or None,
+            "validation_history": payload.get("validation_history") or [],
+            "journal_profile": payload.get("journal_profile") or None,
+            "formatting_config": payload.get("formatting_config") or None,
+            "formatted_preview": payload.get("formatted_preview") or None,
+            "approved_journal_requirements": bool(payload.get("approved_journal_requirements", False)),
+            "submission_readiness_report": payload.get("submission_readiness_report") or None,
+            "exports": payload.get("exports") or [],
             "created_at": now,
             "updated_at": now,
         }
@@ -212,7 +280,8 @@ class ManuscriptManager:
 
     def build_structure_sections(self, paper_type: str, profile: dict[str, Any]) -> list[dict[str, Any]]:
         """Construct empty section records based on paper type template."""
-        template = PAPER_STRUCTURES.get(paper_type) or PAPER_STRUCTURES["Original Research Paper"]
+        canonical = PAPER_TYPE_ALIASES.get((paper_type or "").strip().lower(), paper_type)
+        template = PAPER_STRUCTURES.get(canonical) or PAPER_STRUCTURES["Original Research Paper"]
         now = _now_iso()
         sections = []
 
@@ -325,8 +394,11 @@ class ManuscriptManager:
         evidence_references: list[int] | None = None,
         action: str = "manual_edit",
         status: str | None = None,
+        allow_approved_overwrite: bool = True,
+        generation_metadata: dict[str, Any] | None = None,
+        evidence_provenance: list[dict[str, Any]] | None = None,
     ) -> dict[str, Any]:
-        """Update section content and append a snapshot to version history."""
+        """Update section content and append a snapshot to version history without silent approved overwrite."""
         ms = self.get_manuscript(manuscript_id)
         if not ms:
             raise ValueError(f"Manuscript {manuscript_id} not found.")
@@ -341,6 +413,11 @@ class ManuscriptManager:
         if not target:
             raise ValueError(f"Section {section_id} not found in manuscript {manuscript_id}.")
 
+        if target.get("generation_status") == "approved" and not allow_approved_overwrite:
+            raise ValueError(
+                f"Section '{section_id}' is researcher-approved and cannot be silently overwritten by AI generation."
+            )
+
         # Version history
         v_hist = target.get("version_history", [])
         new_v = len(v_hist) + 1
@@ -349,6 +426,7 @@ class ManuscriptManager:
             "content": content,
             "action": action,
             "timestamp": now,
+            "generation_metadata": generation_metadata or {},
         })
 
         target["content"] = content
@@ -357,6 +435,10 @@ class ManuscriptManager:
         target["updated_at"] = now
         target["version_history"] = v_hist
 
+        if generation_metadata is not None:
+            target["generation_metadata"] = generation_metadata
+        if evidence_provenance is not None:
+            target["evidence_provenance"] = evidence_provenance
         if evidence_references is not None:
             target["evidence_references"] = sorted(list(set(evidence_references)))
 
@@ -368,20 +450,77 @@ class ManuscriptManager:
         self.save_manuscript(ms)
         return target
 
-    def approve_section(self, manuscript_id: str, section_id: str) -> dict[str, Any]:
-        """Mark section as approved by the researcher."""
+    def approve_section(
+        self,
+        manuscript_id: str,
+        section_id: str,
+        decision: str = "approved",
+        note: str = "",
+        decided_by: str = "researcher",
+    ) -> dict[str, Any]:
+        """Mark section as approved or rejected by the researcher."""
+        dec = (decision or "approved").strip().lower()
+        if dec not in ("approved", "rejected", "drafted"):
+            raise ValueError("decision must be 'approved', 'rejected', or 'drafted'.")
+
         ms = self.get_manuscript(manuscript_id)
         if not ms:
             raise ValueError(f"Manuscript {manuscript_id} not found.")
 
         for s in ms.get("sections", []):
             if s["section_id"] == section_id:
-                s["generation_status"] = "approved"
+                s["generation_status"] = "approved" if dec == "approved" else ("rejected" if dec == "rejected" else "drafted")
+                s["approval_status"] = dec
+                s["approval_note"] = note
+                s["approved_by"] = decided_by
                 s["updated_at"] = _now_iso()
                 self.save_manuscript(ms)
                 return s
 
         raise ValueError(f"Section {section_id} not found in manuscript {manuscript_id}.")
+
+    def get_section_versions(
+        self,
+        manuscript_id: str,
+        section_id: str,
+        compare_v1: int | None = None,
+        compare_v2: int | None = None,
+    ) -> dict[str, Any]:
+        """Retrieve section version history and optional line-level comparison between two versions."""
+        sec = self.get_section(manuscript_id, section_id)
+        if not sec:
+            raise ValueError(f"Section {section_id} not found in manuscript {manuscript_id}.")
+
+        history = sec.get("version_history", [])
+        diff_summary = None
+        if compare_v1 is not None and compare_v2 is not None:
+            import difflib
+            v1_entry = next((v for v in history if v.get("version") == compare_v1), None)
+            v2_entry = next((v for v in history if v.get("version") == compare_v2), None)
+            if not v1_entry or not v2_entry:
+                raise ValueError(f"Requested version(s) {compare_v1}, {compare_v2} not found.")
+            diff_lines = list(
+                difflib.unified_diff(
+                    (v1_entry.get("content") or "").splitlines(),
+                    (v2_entry.get("content") or "").splitlines(),
+                    fromfile=f"v{compare_v1}",
+                    tofile=f"v{compare_v2}",
+                    lineterm="",
+                )
+            )
+            diff_summary = {
+                "from_version": compare_v1,
+                "to_version": compare_v2,
+                "unified_diff": "\n".join(diff_lines),
+                "has_changes": len(diff_lines) > 0,
+            }
+
+        return {
+            "section_id": section_id,
+            "current_version": sec.get("version", 0),
+            "version_history": history,
+            "comparison": diff_summary,
+        }
 
     def restore_section_version(self, manuscript_id: str, section_id: str, version: int) -> dict[str, Any]:
         """Restore a previous revision from version history."""
