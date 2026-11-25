@@ -126,7 +126,7 @@
         "supporting_passage": "Abstract 150-250 words",
         "extraction_confidence": 0.9,
         "verification_status": "extracted_unconfirmed",
-        "last_checked": "2026-11-12T16:32:57.284785+00:00"
+        "last_checked": "2026-11-19T09:37:47.154271+00:00"
       },
       {
         "requirement_key": "formatting_requirements.page_dimensions",
@@ -136,7 +136,7 @@
         "supporting_passage": "Measured DOCX section page size 8.5x11.0 in and margins.",
         "extraction_confidence": 0.95,
         "verification_status": "extracted_unconfirmed",
-        "last_checked": "2026-11-12T16:32:56.795074+00:00"
+        "last_checked": "2026-11-19T09:37:46.683625+00:00"
       },
       {
         "requirement_key": "manuscript_requirements.abstract_word_limit",
@@ -149,7 +149,7 @@
         "supporting_passage": "Abstract 150-250 words",
         "extraction_confidence": 0.9,
         "verification_status": "extracted_unconfirmed",
-        "last_checked": "2026-11-12T16:32:56.795797+00:00"
+        "last_checked": "2026-11-19T09:37:46.685910+00:00"
       },
       {
         "requirement_key": "formatting_requirements.column_layout",
@@ -159,15 +159,17 @@
         "supporting_passage": "Detected double-column layout requirement.",
         "extraction_confidence": 0.9,
         "verification_status": "extracted_unconfirmed",
-        "last_checked": "2026-11-12T16:32:56.795819+00:00"
+        "last_checked": "2026-11-19T09:37:46.685933+00:00"
       }
     ],
     "template_ids": [
-      "tpl_b0204b56"
+      "tpl_b0204b56",
+      "tpl_7e3d6f11",
+      "tpl_d7a55bd8"
     ],
     "template_version": "",
     "verification_status": "Official Source Verified",
-    "last_verified_at": "2026-11-12T16:32:57.534751+00:00",
+    "last_verified_at": "2026-11-19T09:37:47.425966+00:00",
     "available_repositories": []
   },
   {
@@ -288,8 +290,9 @@
     "extracted_rule_provenance": [],
     "template_ids": [],
     "template_version": "",
-    "verification_status": "Official Source Verified",
-    "last_verified_at": "2026-11-12T16:31:12.516383+00:00"
+    "verification_status": "No Official Template Found",
+    "last_verified_at": "2026-11-19T04:25:13.865459+00:00",
+    "available_repositories": []
   },
   {
     "journal_id": "springer-nature-scientific-reports",
@@ -605,6 +608,7 @@
         "column_layout": 1,
         "heading_hierarchy": "Numbered sections with distinct bold hierarchy",
         "section_numbering": "roman",
+        "text_alignment": "justify",
         "page_numbering": true,
         "header_footer_requirements": "Running title / page number in footer"
       },
@@ -648,10 +652,12 @@
     },
     "extracted_rule_provenance": [],
     "template_ids": [
-      "tpl_02d1e2a5"
+      "tpl_02d1e2a5",
+      "tpl_42ea4831",
+      "tpl_2e3995d4"
     ],
     "template_version": "",
     "verification_status": "No Official Template Found",
-    "last_verified_at": "2026-11-12T16:32:57.605917+00:00"
+    "last_verified_at": "2026-11-19T09:37:47.513599+00:00"
   }
 ]

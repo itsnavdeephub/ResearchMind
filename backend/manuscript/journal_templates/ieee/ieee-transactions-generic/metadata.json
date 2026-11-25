@@ -1,5 +1,5 @@
 {
-  "template_id": "tpl_b0204b56",
+  "template_id": "tpl_d7a55bd8",
   "publisher_id": "ieee",
   "journal_id": "ieee-transactions-generic",
   "original_filename": "IEEEtran_api.docx",
@@ -7,7 +7,7 @@
   "template_format": "docx",
   "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   "size_bytes": 36615,
-  "checksum_sha256": "55461e74f130cd7d19f6e4b8dc806b287b1fd1506acb5ff1d1cc05adc1147015",
+  "checksum_sha256": "362b768f0811470487042771462d2c4c720963125b41e5b458b1f48dfbf9eb72",
   "source_type": "official_retrieved",
   "is_official": true,
   "verification_status": "Official Source Verified",
@@ -20,9 +20,9 @@
     {
       "version_number": 1,
       "version_tag": "v1",
-      "checksum_sha256": "55461e74f130cd7d19f6e4b8dc806b287b1fd1506acb5ff1d1cc05adc1147015",
+      "checksum_sha256": "362b768f0811470487042771462d2c4c720963125b41e5b458b1f48dfbf9eb72",
       "file_path": "/home/navdeep_2302618/ResearchMind/ResearchMind/backend/manuscript/journal_templates/ieee/ieee-transactions-generic/versions/v1_IEEEtran_api.docx",
-      "stored_at": "2026-11-12T16:32:56.784750+00:00",
+      "stored_at": "2026-11-19T09:37:46.664880+00:00",
       "source_url": "https://journals.ieeeauthorcenter.ieee.org/files/IEEEtran_api.docx",
       "source_type": "official_retrieved"
     }
@@ -79,6 +79,7 @@
         "column_layout": 2,
         "heading_hierarchy": "Numbered sections with distinct bold hierarchy",
         "section_numbering": "roman",
+        "text_alignment": "justify",
         "page_numbering": true,
         "header_footer_requirements": "Running title / page number in footer"
       },
@@ -129,7 +130,7 @@
         "supporting_passage": "Measured DOCX section page size 8.5x11.0 in and margins.",
         "extraction_confidence": 0.95,
         "verification_status": "extracted_unconfirmed",
-        "last_checked": "2026-11-12T16:32:56.795074+00:00"
+        "last_checked": "2026-11-19T09:37:46.683625+00:00"
       },
       {
         "requirement_key": "manuscript_requirements.abstract_word_limit",
@@ -142,7 +143,7 @@
         "supporting_passage": "Abstract 150-250 words",
         "extraction_confidence": 0.9,
         "verification_status": "extracted_unconfirmed",
-        "last_checked": "2026-11-12T16:32:56.795797+00:00"
+        "last_checked": "2026-11-19T09:37:46.685910+00:00"
       },
       {
         "requirement_key": "formatting_requirements.column_layout",
@@ -152,11 +153,11 @@
         "supporting_passage": "Detected double-column layout requirement.",
         "extraction_confidence": 0.9,
         "verification_status": "extracted_unconfirmed",
-        "last_checked": "2026-11-12T16:32:56.795819+00:00"
+        "last_checked": "2026-11-19T09:37:46.685933+00:00"
       }
     ],
     "extracted_text_length": 51
   },
-  "created_at": "2026-11-12T16:32:56.795851+00:00",
-  "last_checked": "2026-11-12T16:32:56.795854+00:00"
+  "created_at": "2026-11-19T09:37:46.685972+00:00",
+  "last_checked": "2026-11-19T09:37:46.685976+00:00"
 }

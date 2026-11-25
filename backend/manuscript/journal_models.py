@@ -50,6 +50,7 @@ def default_formatting_rules(citation_style: str = "ieee", columns: int = 1) -> 
             "column_layout": columns,
             "heading_hierarchy": "Numbered sections with distinct bold hierarchy",
             "section_numbering": "roman" if citation_style == "ieee" else "arabic",
+            "text_alignment": "justify",
             "page_numbering": True,
             "header_footer_requirements": "Running title / page number in footer",
         },

@@ -222,7 +222,10 @@ CRITICAL SCIENTIFIC INTEGRITY INSTRUCTIONS:
             )
 
         section_max_tokens = 120 if clean_title == "title" else (150 if clean_title == "keywords" else (500 if clean_title == "abstract" else MAX_TOKENS))
-        subsections_str = "\n".join(f"- {s}" for s in subsections) if subsections else "Standard academic coverage"
+        subtopics_block = ""
+        if subsections:
+            subsections_str = "\n".join(f"- {s}" for s in subsections)
+            subtopics_block = f"THEMATIC GUIDELINES (integrate organically without forcing rigid headings or artificial boundaries):\n{subsections_str}\n\n"
 
         user_prompt = f"""MANUSCRIPT PROFILE:
 - Title: {manuscript_profile.get('title')}
@@ -232,10 +235,7 @@ CRITICAL SCIENTIFIC INTEGRITY INSTRUCTIONS:
 - Target Publisher: {publisher_name} {f'({journal_name})' if journal_name else ''}
 
 TARGET SECTION: ### {heading}
-Required Subtopics:
-{subsections_str}
-
-APPROVED CONTEXT FROM STEPS 1-5:
+{subtopics_block}APPROVED CONTEXT FROM STEPS 1-5:
 {ctx_pack['context_text'] or 'Use manuscript profile fields.'}
 
 {f'ACTION DIRECTIVE: {action_directive}' if action_directive else ''}

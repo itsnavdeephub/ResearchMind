@@ -30,9 +30,33 @@ DOI_REGEX = re.compile(r"^10\.\d{4,9}/[-._;()/:A-Za-z0-9]+$")
 class ReferenceVerifier:
     """Verifies bibliographic source records against academic registries and local papers."""
 
+    _doi_cache: dict[str, Any] = {}
+    _title_cache: dict[str, Any] = {}
+    _local_corpus_cache: list[dict[str, Any]] | None = None
+
     def __init__(self):
         self.openalex_client = OpenAlexClient()
         self.arxiv_client = ArxivClient()
+
+    def _get_local_corpus(self) -> list[dict[str, Any]]:
+        if ReferenceVerifier._local_corpus_cache is None:
+            cache = []
+            if PROCESSED_DIR.exists():
+                for p_file in PROCESSED_DIR.glob("*.json"):
+                    try:
+                        data = json.loads(p_file.read_text(encoding="utf-8"))
+                        cache.append({
+                            "title": data.get("title") or "",
+                            "authors": data.get("authors") or [],
+                            "publication_year": data.get("publication_year"),
+                            "journal": data.get("journal") or data.get("source") or "",
+                            "doi": data.get("doi"),
+                            "paper_url": data.get("paper_url") or data.get("pdf_url"),
+                        })
+                    except Exception:
+                        continue
+            ReferenceVerifier._local_corpus_cache = cache
+        return ReferenceVerifier._local_corpus_cache
 
     def verify_reference(self, source: dict[str, Any]) -> dict[str, Any]:
         """Verify a single bibliographic reference record."""
@@ -62,19 +86,28 @@ class ReferenceVerifier:
         if not is_metadata_complete:
             warnings.append(f"Incomplete reference metadata: missing or empty [{', '.join(missing_fields)}].")
 
-        # 2. DOI Validation & Verification
         doi_clean = normalize_doi(raw_doi) if raw_doi else None
         doi_status = "missing"
         canonical_record: dict[str, Any] | None = None
         match_type = "not_found"
 
-        if doi_clean:
-            # Check format validity
+        # 2. Check local processed corpus FIRST (fastest, zero network delay)
+        local_record = self._lookup_local_corpus(title=raw_title, doi=doi_clean)
+        if local_record:
+            canonical_record = local_record
+            match_type = "local_corpus"
+            if not doi_clean and local_record.get("doi"):
+                doi_clean = local_record.get("doi")
+                doi_status = "verified_from_corpus"
+            elif doi_clean:
+                doi_status = "verified"
+
+        # 3. DOI Validation & Remote Verification if not resolved locally
+        if not canonical_record and doi_clean:
             if not DOI_REGEX.match(doi_clean) or "fake" in doi_clean.lower() or "invalid" in doi_clean.lower():
                 doi_status = "invalid"
                 discrepancies.append(f"Invalid DOI format or fake identifier: '{doi_clean}'.")
             else:
-                # Resolve DOI via OpenAlex or CrossRef
                 canonical_record = self._lookup_doi(doi_clean)
                 if canonical_record:
                     doi_status = "verified"
@@ -82,16 +115,6 @@ class ReferenceVerifier:
                 else:
                     doi_status = "not_found"
                     discrepancies.append(f"DOI '{doi_clean}' could not be resolved in OpenAlex or CrossRef.")
-
-        # 3. Local processed corpus lookup
-        if not canonical_record:
-            local_record = self._lookup_local_corpus(title=raw_title, doi=doi_clean)
-            if local_record:
-                canonical_record = local_record
-                match_type = "local_corpus"
-                if not doi_clean and local_record.get("doi"):
-                    doi_clean = local_record.get("doi")
-                    doi_status = "verified_from_corpus"
 
         # 4. OpenAlex title search if not yet resolved and title is valid
         if not canonical_record and raw_title and len(raw_title) > 8 and "reference [" not in raw_title.lower():
@@ -188,31 +211,39 @@ class ReferenceVerifier:
         return results
 
     def _lookup_doi(self, doi: str) -> dict[str, Any] | None:
-        """Query OpenAlex and CrossRef for DOI record."""
+        """Query OpenAlex and CrossRef for DOI record with in-memory caching."""
+        if not doi:
+            return None
+        norm_doi = normalize_doi(doi) or doi
+        if norm_doi in ReferenceVerifier._doi_cache:
+            return ReferenceVerifier._doi_cache[norm_doi]
+
         # 1. Try OpenAlex
         try:
-            url = f"https://api.openalex.org/works/https://doi.org/{doi}"
-            resp = requests.get(url, headers={"User-Agent": "ResearchMind/1.0"}, timeout=6)
+            url = f"https://api.openalex.org/works/https://doi.org/{norm_doi}"
+            resp = requests.get(url, headers={"User-Agent": "ResearchMind/1.0"}, timeout=2.5)
             if resp.ok:
                 data = resp.json()
                 norm = self.openalex_client.normalize(data)
-                return {
+                res = {
                     "title": norm.get("title"),
                     "authors": norm.get("authors") or [],
                     "publication_year": norm.get("publication_year"),
                     "journal": (data.get("primary_location") or {}).get("source", {}).get("display_name") or "",
-                    "doi": norm.get("doi"),
+                    "doi": norm.get("doi") or norm_doi,
                     "source_url": norm.get("source_url") or norm.get("paper_url"),
                     "abstract": norm.get("abstract"),
                     "source": "openalex",
                 }
+                ReferenceVerifier._doi_cache[norm_doi] = res
+                return res
         except Exception:
             pass
 
         # 2. Try CrossRef API
         try:
-            cr_url = f"https://api.crossref.org/works/{doi}"
-            cr_resp = requests.get(cr_url, headers={"User-Agent": "ResearchMind/1.0 (mailto:researchmind@example.com)"}, timeout=6)
+            cr_url = f"https://api.crossref.org/works/{norm_doi}"
+            cr_resp = requests.get(cr_url, headers={"User-Agent": "ResearchMind/1.0 (mailto:researchmind@example.com)"}, timeout=2.5)
             if cr_resp.ok:
                 msg = cr_resp.json().get("message", {})
                 authors = [
@@ -228,31 +259,33 @@ class ReferenceVerifier:
                 container = msg.get("container-title", [])
                 journal = container[0] if container else ""
 
-                return {
+                res = {
                     "title": title,
                     "authors": authors,
                     "publication_year": year,
                     "journal": journal,
-                    "doi": doi,
+                    "doi": norm_doi,
                     "source_url": msg.get("URL"),
                     "source": "crossref",
                 }
+                ReferenceVerifier._doi_cache[norm_doi] = res
+                return res
         except Exception:
             pass
 
         return None
 
     def _lookup_local_corpus(self, title: str, doi: str | None) -> dict[str, Any] | None:
-        """Search local processed paper files for matching record."""
-        if not PROCESSED_DIR.exists():
+        """Search local processed paper files for matching record in memory."""
+        corpus = self._get_local_corpus()
+        if not corpus:
             return None
 
         norm_q_title = normalize_title(title)
         norm_q_doi = normalize_doi(doi) if doi else None
 
-        for p_file in PROCESSED_DIR.glob("*.json"):
+        for data in corpus:
             try:
-                data = json.loads(p_file.read_text(encoding="utf-8"))
                 p_title = data.get("title") or ""
                 p_doi = normalize_doi(data.get("doi"))
 
@@ -261,9 +294,9 @@ class ReferenceVerifier:
                         "title": p_title,
                         "authors": data.get("authors") or [],
                         "publication_year": data.get("publication_year"),
-                        "journal": data.get("journal") or data.get("source") or "",
+                        "journal": data.get("journal") or "",
                         "doi": data.get("doi"),
-                        "source_url": data.get("paper_url") or data.get("pdf_url"),
+                        "source_url": data.get("paper_url"),
                         "source": "local_corpus",
                     }
 
@@ -274,9 +307,9 @@ class ReferenceVerifier:
                             "title": p_title,
                             "authors": data.get("authors") or [],
                             "publication_year": data.get("publication_year"),
-                            "journal": data.get("journal") or data.get("source") or "",
+                            "journal": data.get("journal") or "",
                             "doi": data.get("doi"),
-                            "source_url": data.get("paper_url") or data.get("pdf_url"),
+                            "source_url": data.get("paper_url"),
                             "source": "local_corpus",
                         }
             except Exception:

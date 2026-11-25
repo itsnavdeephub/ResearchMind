@@ -50,6 +50,7 @@
       "column_layout": 2,
       "heading_hierarchy": "Numbered sections with distinct bold hierarchy",
       "section_numbering": "roman",
+      "text_alignment": "justify",
       "page_numbering": true,
       "header_footer_requirements": "Running title / page number in footer"
     },
@@ -100,7 +101,7 @@
       "supporting_passage": "Measured DOCX section page size 8.5x11.0 in and margins.",
       "extraction_confidence": 0.95,
       "verification_status": "extracted_unconfirmed",
-      "last_checked": "2026-11-12T16:32:56.795074+00:00"
+      "last_checked": "2026-11-19T09:37:46.683625+00:00"
     },
     {
       "requirement_key": "manuscript_requirements.abstract_word_limit",
@@ -113,7 +114,7 @@
       "supporting_passage": "Abstract 150-250 words",
       "extraction_confidence": 0.9,
       "verification_status": "extracted_unconfirmed",
-      "last_checked": "2026-11-12T16:32:56.795797+00:00"
+      "last_checked": "2026-11-19T09:37:46.685910+00:00"
     },
     {
       "requirement_key": "formatting_requirements.column_layout",
@@ -123,7 +124,7 @@
       "supporting_passage": "Detected double-column layout requirement.",
       "extraction_confidence": 0.9,
       "verification_status": "extracted_unconfirmed",
-      "last_checked": "2026-11-12T16:32:56.795819+00:00"
+      "last_checked": "2026-11-19T09:37:46.685933+00:00"
     }
   ],
   "extracted_text_length": 51

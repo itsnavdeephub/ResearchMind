@@ -14,6 +14,7 @@ from backend.manuscript.journal_retrieval.guideline_extractor import GuidelineEx
 from backend.manuscript.journal_retrieval.source_validator import (
     MAX_TEMPLATE_DOWNLOAD_BYTES,
     compute_sha256_bytes,
+    normalize_docx_bytes,
     sanitize_filename,
     validate_mime_and_extension,
     validate_zip_archive,
@@ -82,6 +83,8 @@ class TemplateLibrary:
 
         clean_name = sanitize_filename(filename, fallback="template.bin")
         ext = Path(clean_name).suffix.lower()
+        if ext == ".docx":
+            raw_bytes = normalize_docx_bytes(raw_bytes)
         fmt = template_format or ext.lstrip(".") or "unknown"
         checksum = compute_sha256_bytes(raw_bytes)
 
@@ -225,6 +228,13 @@ class TemplateLibrary:
             if ext == ".pdf":
                 return GuidelineExtractor.extract_from_pdf(file_path, source_url=source_url)
             if ext == ".docx":
+                try:
+                    raw_b = file_path.read_bytes()
+                    norm_b = normalize_docx_bytes(raw_b)
+                    if norm_b != raw_b:
+                        file_path.write_bytes(norm_b)
+                except Exception:
+                    pass
                 return GuidelineExtractor.extract_from_docx(file_path, source_url=source_url)
             if ext in (".tex", ".cls", ".sty"):
                 return GuidelineExtractor.extract_from_latex(file_path, source_url=source_url)

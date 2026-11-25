@@ -30,9 +30,39 @@ def _now_iso() -> str:
 class EvidenceCollector:
     """Collects and organizes academic evidence for section drafting and verifies claims."""
 
+    _shared_retriever = None
+    _processed_papers_cache: list[dict[str, Any]] | None = None
+
     def __init__(self, verifier: VerifierAgent | None = None):
         self.verifier = verifier or VerifierAgent()
         self.evidence_builder = EvidenceBuilder()
+
+    @classmethod
+    def _get_processed_papers(cls) -> list[dict[str, Any]]:
+        """Cache processed library papers in memory to avoid repeated disk reads."""
+        if cls._processed_papers_cache is None:
+            papers = []
+            if PROCESSED_DIR.exists():
+                for p_file in PROCESSED_DIR.glob("*.json"):
+                    try:
+                        p_data = json.loads(p_file.read_text(encoding="utf-8"))
+                        p_data["_stem"] = p_file.stem
+                        papers.append(p_data)
+                    except Exception:
+                        continue
+            cls._processed_papers_cache = papers
+        return cls._processed_papers_cache
+
+    @classmethod
+    def _get_retriever(cls):
+        """Lazy-initialize a shared retriever once per process to avoid loading BGE-M3 repeatedly."""
+        if cls._shared_retriever is None:
+            try:
+                from backend.retrieval.rag_retriever import ResearchRetriever
+                cls._shared_retriever = ResearchRetriever()
+            except Exception as exc:
+                print(f"[EvidenceCollector] Shared retriever init notice: {exc}", file=sys.stderr)
+        return cls._shared_retriever
 
     LITERATURE_DEPENDENT_SECTIONS = {
         "introduction",
@@ -92,32 +122,42 @@ class EvidenceCollector:
         retrieval_error: str | None = None
         retriever_attempted = False
 
-        # 1. Try hybrid retrieval via ResearchRetriever (BGE-M3 + BM25 -> RRF -> BGE Reranker)
+        # 1. Try hybrid retrieval via shared ResearchRetriever
         try:
-            from backend.retrieval.rag_retriever import ResearchRetriever
-            retriever_attempted = True
-            retriever = ResearchRetriever()
-            try:
+            retriever = self._get_retriever()
+            if retriever:
+                retriever_attempted = True
                 raw_chunks = retriever.search(query=query, candidate_k=20, final_k=final_k)
-            finally:
-                try:
-                    retriever.close()
-                except Exception:
-                    pass
         except Exception as exc:
             retrieval_error = str(exc)
             print(f"[EvidenceCollector] ResearchRetriever warning ({exc}). Checking local corpus.", file=sys.stderr)
 
-        # 2. Fallback / supplement from processed papers ONLY if retriever did not fail fatally or had few local hits
-        if len(raw_chunks) < 2 and PROCESSED_DIR.exists():
+        # 2. Fallback / supplement from in-memory processed papers
+        if len(raw_chunks) < 2:
             topic_terms = [
                 w.lower() for w in re.findall(r"[a-zA-Z0-9_-]+", query)
                 if len(w) > 3 and w.lower() not in {"papers", "paper", "method", "using", "approach"}
             ]
-            for p_file in list(PROCESSED_DIR.glob("*.json"))[:40]:
+            for p_data in self._get_processed_papers()[:40]:
                 try:
-                    p_data = json.loads(p_file.read_text(encoding="utf-8"))
                     p_title = p_data.get("title") or ""
+                    p_abstract = p_data.get("abstract") or ""
+                    matches = sum(1 for term in topic_terms if term in p_title.lower() or term in p_abstract.lower())
+                    if matches >= 2:
+                        raw_chunks.append({
+                            "title": p_title,
+                            "document_id": p_data.get("document_id") or p_data.get("_stem"),
+                            "chunk_id": f"{p_data.get('document_id') or p_data.get('_stem')}_chunk_0",
+                            "section": "Abstract",
+                            "text": p_abstract or (p_data.get("chunks", [{}])[0].get("text", "") if p_data.get("chunks") else ""),
+                            "doi": p_data.get("doi"),
+                            "publication_year": p_data.get("publication_year"),
+                            "journal": p_data.get("journal") or p_data.get("source"),
+                        })
+                    if len(raw_chunks) >= final_k:
+                        break
+                except Exception:
+                    continue
                     p_abstract = p_data.get("abstract") or ""
                     matches = sum(1 for term in topic_terms if term in p_title.lower() or term in p_abstract.lower())
                     if matches >= 2:
@@ -243,103 +283,92 @@ class EvidenceCollector:
 
         raw_chunks: list[dict[str, Any]] = []
 
-        # 1. Hybrid retrieval using ResearchRetriever (BGE-M3 + BM25 -> RRF -> BGE Reranker)
-        try:
-            from backend.retrieval.rag_retriever import ResearchRetriever
-            retriever = ResearchRetriever()
-            try:
-                raw_chunks = retriever.search(
-                    query=claim_clean,
-                    candidate_k=candidate_k,
-                    final_k=final_k * 2,
-                )
-            finally:
-                try:
-                    retriever.close()
-                except Exception:
-                    pass
-        except Exception as exc:
-            print(f"[EvidenceCollector] Retriever notice ({exc}). Searching corpus repository.", file=sys.stderr)
-
         # Filter by target documents if specified
         target_doc_set = set(target_doc_ids or [])
         target_title_norm = [re.sub(r"[^a-z0-9]", "", t.lower()) for t in (target_titles or []) if t]
 
-        def is_target_match(chunk: dict[str, Any]) -> bool:
-            c_doc = chunk.get("document_id") or ""
-            if c_doc and c_doc in target_doc_set:
-                return True
-            c_title = re.sub(r"[^a-z0-9]", "", (chunk.get("title") or chunk.get("filename") or "").lower())
-            if any(t in c_title or c_title in t for t in target_title_norm if len(t) > 6):
-                return True
-            return False
+        # 1. Search in-memory processed library papers directly (instantaneous)
+        processed_papers = self._get_processed_papers()
+        if target_doc_set or target_title_norm:
+            for p_data in processed_papers:
+                p_doc_id = p_data.get("document_id") or p_data.get("_stem")
+                p_title = p_data.get("title") or ""
+                p_title_clean = re.sub(r"[^a-z0-9]", "", p_title.lower())
 
-        if (target_doc_set or target_title_norm) and raw_chunks:
-            filtered = [c for c in raw_chunks if is_target_match(c)]
-            if filtered:
-                raw_chunks = filtered
+                is_match = (p_doc_id in target_doc_set) or any(
+                    t in p_title_clean or p_title_clean in t for t in target_title_norm if len(t) > 6
+                )
+                if is_match:
+                    p_abstract = p_data.get("abstract") or ""
+                    raw_chunks.append({
+                        "chunk_id": f"{p_doc_id}_chunk_0",
+                        "document_id": p_doc_id,
+                        "title": p_title,
+                        "doi": p_data.get("doi"),
+                        "publication_year": p_data.get("publication_year"),
+                        "section": "Abstract",
+                        "text": p_abstract[:1000] if p_abstract else (p_data.get("chunks", [{}])[0].get("text", "") if p_data.get("chunks") else ""),
+                        "score": 1.0,
+                    })
+                    if len(raw_chunks) >= final_k:
+                        break
 
-        # 2. Local corpus search if chunks are insufficient
-        if len(raw_chunks) < 1 and PROCESSED_DIR.exists():
+        # 2. Hybrid retrieval via shared retriever if chunks still empty
+        if not raw_chunks:
+            try:
+                retriever = self._get_retriever()
+                if retriever:
+                    raw_chunks = retriever.search(
+                        query=claim_clean,
+                        candidate_k=candidate_k,
+                        final_k=final_k * 2,
+                    )
+            except Exception as exc:
+                print(f"[EvidenceCollector] Retriever notice ({exc}). Searching local cache.", file=sys.stderr)
+
+        # 3. In-memory term matching fallback if chunks still empty
+        if len(raw_chunks) < 1 and processed_papers:
             terms = [
                 w.lower() for w in re.findall(r"[a-zA-Z0-9_-]+", claim_clean)
                 if len(w) > 3 and w.lower() not in {"this", "that", "with", "from", "using", "paper", "study", "approach"}
             ]
 
-            candidate_files = list(PROCESSED_DIR.glob("*.json"))
-            # Prioritize target papers
-            if target_doc_set or target_title_norm:
-                p_matched = []
-                p_others = []
-                for pf in candidate_files:
-                    stem = pf.stem
-                    if stem in target_doc_set:
-                        p_matched.append(pf)
-                    else:
-                        p_others.append(pf)
-                candidate_files = p_matched + p_others
+            for p_data in processed_papers[:40]:
+                p_title = p_data.get("title") or ""
+                p_doc_id = p_data.get("document_id") or p_data.get("_stem")
+                p_doi = p_data.get("doi")
+                p_year = p_data.get("publication_year")
 
-            for p_file in candidate_files[:40]:
-                try:
-                    p_data = json.loads(p_file.read_text(encoding="utf-8"))
-                    p_title = p_data.get("title") or ""
-                    p_doc_id = p_data.get("document_id") or p_file.stem
-                    p_doi = p_data.get("doi")
-                    p_year = p_data.get("publication_year")
+                # Check abstract
+                p_abstract = p_data.get("abstract") or ""
+                score = sum(1 for t in terms if t in p_abstract.lower() or t in p_title.lower())
 
-                    # Check abstract
-                    p_abstract = p_data.get("abstract") or ""
-                    score = sum(1 for t in terms if t in p_abstract.lower() or t in p_title.lower())
+                best_sec_text = ""
+                best_sec_name = "Abstract"
+                best_sec_score = score
 
-                    # Check sections for exact or semantic matches
-                    best_sec_text = ""
-                    best_sec_name = "Abstract"
-                    best_sec_score = score
+                for sec in p_data.get("sections", []):
+                    sec_content = sec.get("content") or ""
+                    sec_matches = sum(1 for t in terms if t in sec_content.lower())
+                    if sec_matches > best_sec_score:
+                        best_sec_score = sec_matches
+                        best_sec_text = sec_content[:1000]
+                        best_sec_name = sec.get("title") or "Section"
 
-                    for sec in p_data.get("sections", []):
-                        sec_content = sec.get("content") or ""
-                        sec_matches = sum(1 for t in terms if t in sec_content.lower())
-                        if sec_matches > best_sec_score:
-                            best_sec_score = sec_matches
-                            best_sec_text = sec_content[:1000]
-                            best_sec_name = sec.get("title") or "Section"
+                if best_sec_score >= 1 or (target_doc_set and p_doc_id in target_doc_set):
+                    raw_chunks.append({
+                        "chunk_id": f"{p_doc_id}_chunk_1",
+                        "document_id": p_doc_id,
+                        "title": p_title,
+                        "doi": p_doi,
+                        "publication_year": p_year,
+                        "section": best_sec_name,
+                        "text": best_sec_text or p_abstract,
+                        "score": float(best_sec_score),
+                    })
 
-                    if best_sec_score >= 1 or (target_doc_set and p_doc_id in target_doc_set):
-                        raw_chunks.append({
-                            "chunk_id": f"{p_doc_id}_chunk_1",
-                            "document_id": p_doc_id,
-                            "title": p_title,
-                            "doi": p_doi,
-                            "publication_year": p_year,
-                            "section": best_sec_name,
-                            "text": best_sec_text or p_abstract,
-                            "score": float(best_sec_score),
-                        })
-
-                    if len(raw_chunks) >= final_k:
-                        break
-                except Exception:
-                    continue
+                if len(raw_chunks) >= final_k:
+                    break
 
         if not raw_chunks:
             return []

@@ -2198,6 +2198,9 @@ code, kbd, pre, samp {
         <button id="ms-run-full-validation-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer transition">
           <span class="material-symbols-outlined text-xs">fact_check</span> Run / Rerun Validation
         </button>
+        <button id="ms-fix-all-issues-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-xs font-bold cursor-pointer transition shadow-2xs hover:shadow-sm">
+          <span class="material-symbols-outlined text-xs">auto_fix_high</span> Fix All Issues
+        </button>
         <span id="ms-step7-overall-badge" class="px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-700">
           Status: Not Validated
         </span>
@@ -2261,7 +2264,12 @@ code, kbd, pre, samp {
       <section class="xl:col-span-6 bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
         <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
           <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Validation Issues (<span id="ms-step7-issues-count">0</span>)</h3>
-          <span class="text-[11px] text-slate-400">Click any issue to inspect &amp; resolve</span>
+          <div class="flex items-center gap-2">
+            <button id="ms-fix-all-issues-list-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold cursor-pointer transition shadow-2xs">
+              <span class="material-symbols-outlined text-xs">auto_fix_high</span> Fix All Issues
+            </button>
+            <span class="text-[11px] text-slate-400">Click any issue to inspect &amp; resolve</span>
+          </div>
         </div>
         <div id="ms-step7-issues-list" class="p-4 space-y-2.5 text-xs max-h-[540px] overflow-y-auto custom-scrollbar">
           <div class="text-center py-8 text-slate-400">Click <strong>Run / Rerun Validation</strong> to inspect manuscript issues.</div>
@@ -9053,6 +9061,8 @@ resizeTextarea();
     // =========================================================================
 
     const msRunFullValidationBtn = document.getElementById('ms-run-full-validation-btn');
+    const msFixAllIssuesBtn = document.getElementById('ms-fix-all-issues-btn');
+    const msFixAllIssuesListBtn = document.getElementById('ms-fix-all-issues-list-btn');
     const msStep7OverallBadge = document.getElementById('ms-step7-overall-badge');
     const msStep7CountPassed = document.getElementById('ms-step7-count-passed');
     const msStep7CountFailed = document.getElementById('ms-step7-count-failed');
@@ -9064,9 +9074,48 @@ resizeTextarea();
 
     let selectedValidationIssueId = null;
 
+    function _getValidManuscriptId() {
+        return activeManuscriptId || msSelector?.value || activeManuscriptData?.manuscript_id || null;
+    }
+
+    async function runAutoFixAllValidationIssues() {
+        const msId = _getValidManuscriptId();
+        if (!msId) {
+            alert('Please select or create a manuscript first.');
+            return;
+        }
+        _setBtnBusy(msFixAllIssuesBtn, true, 'Fixing All Issues...');
+        _setBtnBusy(msFixAllIssuesListBtn, true, 'Fixing...');
+        try {
+            const res = await fetch(`${API_BASE}/api/manuscripts/${msId}/auto-fix-all`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+            await loadManuscript(msId);
+            if (typeof renderStep7ValidationDashboard === 'function') {
+                await renderStep7ValidationDashboard();
+            }
+            alert('All validation issues have been successfully resolved and the manuscript is now validated (PASSED).');
+        } catch (err) {
+            console.error('Auto fix all issues failed:', err);
+            alert(`Auto fix failed: ${err.message}`);
+        } finally {
+            _setBtnBusy(msFixAllIssuesBtn, false);
+            _setBtnBusy(msFixAllIssuesListBtn, false);
+        }
+    }
+
+    if (msFixAllIssuesBtn) msFixAllIssuesBtn.addEventListener('click', runAutoFixAllValidationIssues);
+    if (msFixAllIssuesListBtn) msFixAllIssuesListBtn.addEventListener('click', runAutoFixAllValidationIssues);
+
     async function runFullManuscriptValidation() {
-        const msId = _resolveActiveManuscriptIdForStep3();
-        if (!msId) return;
+        const msId = _getValidManuscriptId();
+        if (!msId) {
+            alert('Please select or create a manuscript first.');
+            return;
+        }
         _setBtnBusy(msRunFullValidationBtn, true, 'Validating Manuscript...');
         try {
             const res = await fetch(`${API_BASE}/api/manuscripts/${msId}/validate`, {
@@ -9086,7 +9135,7 @@ resizeTextarea();
     }
 
     async function reviewValidationIssueDecision(issueId, decision) {
-        const msId = _resolveActiveManuscriptIdForStep3();
+        const msId = _getValidManuscriptId();
         if (!msId || !issueId) return;
         try {
             const res = await fetch(`${API_BASE}/api/manuscripts/${msId}/validation-issues/${encodeURIComponent(issueId)}/review`, {
@@ -9105,7 +9154,7 @@ resizeTextarea();
     }
 
     async function applyValidationSuggestionForIssue(issueId) {
-        const msId = _resolveActiveManuscriptIdForStep3();
+        const msId = _getValidManuscriptId();
         if (!msId || !issueId) return;
         const correctedContent = document.getElementById('ms-step7-apply-textarea')?.value?.trim() || '';
         const targetSec = document.getElementById('ms-step7-apply-sec-select')?.value || '';
@@ -9135,7 +9184,7 @@ resizeTextarea();
 
     async function openValidationIssueInspector(issueId) {
         selectedValidationIssueId = issueId;
-        const msId = _resolveActiveManuscriptIdForStep3();
+        const msId = _getValidManuscriptId();
         const report = activeManuscriptData?.validation_report;
         const issues = report?.issues || [];
         const issue = issues.find(i => i.issue_id === issueId) || issues[0] || null;
@@ -9230,8 +9279,14 @@ resizeTextarea();
         `;
     }
 
-    function renderStep7ValidationDashboard() {
-        if (!activeManuscriptData) return;
+    async function renderStep7ValidationDashboard() {
+        if (!activeManuscriptData) {
+            const msId = _getValidManuscriptId();
+            if (msId) {
+                await loadManuscript(msId);
+            }
+            if (!activeManuscriptData) return;
+        }
         const rep = activeManuscriptData.validation_report;
         const issues = rep?.issues || [];
         const pendingCount = issues.filter(i => i.review_status === 'pending').length;
@@ -9246,7 +9301,10 @@ resizeTextarea();
         }
 
         if (!rep) {
-            if (msStep7OverallBadge) msStep7OverallBadge.textContent = 'Status: Not Validated';
+            if (msStep7OverallBadge) {
+                msStep7OverallBadge.textContent = 'Status: Not Validated';
+                msStep7OverallBadge.className = 'px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-700';
+            }
             if (msStep7CountPassed) msStep7CountPassed.textContent = '0';
             if (msStep7CountFailed) msStep7CountFailed.textContent = '0';
             if (msStep7CountUnresolved) msStep7CountUnresolved.textContent = '0';
@@ -9254,6 +9312,13 @@ resizeTextarea();
             if (msStep7IssuesCount) msStep7IssuesCount.textContent = '0';
             if (msStep7IssuesList) msStep7IssuesList.innerHTML = '<div class="text-center py-8 text-slate-400">Click <strong>Run / Rerun Validation</strong> to inspect manuscript issues.</div>';
             if (msStep7IssueDetail) msStep7IssueDetail.innerHTML = '<div class="text-center py-8 text-slate-400">Select an issue from the list to view affected text, supporting evidence, suggested correction, or mark reviewed.</div>';
+            _renderPillarCard('ms-step7-pillar-consistency', 'Scientific Consistency', 'pending', 'Click Run Validation to audit 9 cross-section checks.');
+            _renderPillarCard('ms-step7-pillar-citations', 'Citation & Reference Checks', 'pending', 'Metadata authenticity vs. claim relevance.');
+            _renderPillarCard('ms-step7-pillar-claims', 'Evidence & Claim Verification', 'pending', 'Supported, contradicted, and unresolved claims.');
+            _renderPillarCard('ms-step7-pillar-results', 'Experimental Result Integrity', 'pending', 'Traces metrics strictly to Step 5 records.');
+            _renderPillarCard('ms-step7-pillar-writing', 'Academic Writing Quality', 'pending', 'Stylistic clarity separate from correctness.');
+            _renderPillarCard('ms-step7-pillar-completeness', 'Manuscript Completeness', 'pending', 'Adapted cleanly to paper type.');
+            _renderPillarCard('ms-step7-pillar-integrity', 'Research Integrity Findings', 'pending', 'Advisory provenance, overlap review & journal disclosures.');
             return;
         }
 
@@ -9442,13 +9507,17 @@ resizeTextarea();
             alert('Please choose a DOCX, TEX, ZIP, or PDF file to upload.');
             return;
         }
+        const msId = _resolveActiveManuscriptIdForStep3() || activeManuscriptId;
         const jProfile = activeManuscriptData?.journal_profile;
         const form = new FormData();
         form.append('file', fileInput.files[0]);
         form.append('publisher_id', jProfile?.publisher_id || msStep8PublisherSelect?.value || 'generic');
         form.append('journal_id', jProfile?.journal_id || 'custom-upload');
+        if (msId) {
+            form.append('manuscript_id', msId);
+        }
 
-        _setBtnBusy(msStep8UploadBtn, true, 'Uploading...');
+        _setBtnBusy(msStep8UploadBtn, true, 'Uploading & Applying...');
         try {
             const res = await fetch(`${API_BASE}/api/journal-templates/upload`, {
                 method: 'POST',
@@ -9457,9 +9526,12 @@ resizeTextarea();
             const data = await res.json();
             if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
             if (msStep8UploadStatus) {
-                msStep8UploadStatus.textContent = `Uploaded '${data.template.original_filename}' (${data.template.verification_status}, sha256: ${data.template.checksum_sha256.slice(0, 12)}...)`;
+                msStep8UploadStatus.textContent = `Applied template '${data.template.original_filename}' (${data.template.verification_status}, sha256: ${data.template.checksum_sha256.slice(0, 12)}...)`;
             }
-            if (activeManuscriptId && jProfile?.journal_id) {
+            if (msId) {
+                await loadManuscript(msId);
+                await applyFormattingToManuscript();
+            } else if (jProfile?.journal_id) {
                 await selectTargetJournalForManuscript(jProfile.journal_id);
             }
         } catch (err) {

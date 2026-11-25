@@ -20,7 +20,12 @@ def extract_actual_results_records(manuscript: dict[str, Any]) -> list[dict[str,
     """Collect ONLY genuine executed/researcher-recorded experimental results from Step 5 or profile."""
     records: list[dict[str, Any]] = []
 
-    for r in manuscript.get("experiment_results") or []:
+    res_list = (manuscript.get("experiment_results") or []) + (
+        manuscript.get("experimental_results")
+        if isinstance(manuscript.get("experimental_results"), list)
+        else []
+    )
+    for r in res_list:
         if isinstance(r, dict) and r.get("metrics"):
             records.append({
                 "source": r.get("result_origin") or "researcher_recorded",

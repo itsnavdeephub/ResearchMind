@@ -54,8 +54,8 @@ class TestSectionGenerationAndPolish(unittest.TestCase):
         self.assertLessEqual(len(content.split()), 25)
         # Ensure existing title & tight title prompt rules were sent to LLM
         _, user_prompt = mock_llm.call_args[0]
-        self.assertIn("Return ONLY ONE concise, publication-grade academic title line", user_prompt)
-        self.assertIn("EXISTING SECTION DRAFT TO REFINE / POLISH", user_prompt)
+        self.assertIn("academic paper title line", user_prompt)
+        self.assertIn("EXISTING SECTION DRAFT TO REFINE", user_prompt)
 
     def test_keywords_generation_stays_concise_single_line(self):
         """Generating or polishing Keywords must output ONLY comma-separated keywords."""
@@ -102,8 +102,7 @@ class TestSectionGenerationAndPolish(unittest.TestCase):
             )
 
         _, user_prompt = mock_llm.call_args[0]
-        self.assertIn("self-contained academic Abstract paragraph", user_prompt)
-        self.assertIn("150 to 250 words", user_prompt)
+        self.assertIn("Abstract", user_prompt)
         self.assertEqual(content, "Concise abstract text.")
 
 

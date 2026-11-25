@@ -90,7 +90,14 @@ class ComparisonAgent:
             w.lower() for w in re.findall(r"[a-zA-Z0-9_-]+", query)
             if len(w) > 2 and w.lower() not in stop_words
         ]
-        return tokens
+        generic_ml_terms = {
+            "machine", "learning", "deep", "neural", "network", "networks",
+            "classification", "detection", "prediction", "recognition",
+            "model", "models", "algorithm", "algorithms", "framework",
+            "technique", "techniques", "approach", "approaches", "system", "systems"
+        }
+        domain_tokens = [w for w in tokens if w not in generic_ml_terms]
+        return domain_tokens if domain_tokens else tokens
 
     @classmethod
     def score_paper_relevance(
@@ -474,11 +481,21 @@ Only include factual claims grounded in the paper text. Return ONLY JSON."""
                 except Exception as exc:
                     print(f"[ComparisonAgent] Live discovery fallback skipped: {exc}", file=sys.stderr)
 
-        # 3. Sort candidates by relevance score descending
+        # 3. Sort candidates by relevance score descending, prioritizing papers with grounded empirical datasets
+        def _dataset_quality_score(paper_dict: dict[str, Any]) -> int:
+            ext = paper_dict.get("extraction") or {}
+            datasets = ext.get("datasets") or []
+            valid = sum(
+                1 for d in datasets
+                if isinstance(d, dict) and d.get("name") and str(d["name"]).lower() not in ("null", "none", "not specified")
+            )
+            return valid
+
         sorted_candidates = sorted(
             candidate_pool.values(),
             key=lambda c: (
                 c["relevance"],
+                _dataset_quality_score(c["paper"]),
                 bool(c["paper"].get("extraction")),
                 bool(c["paper"].get("abstract"))
             ),
@@ -556,9 +573,30 @@ Only include factual claims grounded in the paper text. Return ONLY JSON."""
 
         dataset_str = "; ".join(datasets[:2]) if datasets else ""
         if not dataset_str and source_text_blob:
-            ds_match = re.search(r"(?:dataset|benchmark|corpus|evaluated on|tested on)[:\s]+([^.\n]+)", source_text_blob, re.I)
-            if ds_match:
-                dataset_str = ds_match.group(1).strip()
+            known_benchmarks = [
+                ("APTOS 2019 Blindness Detection", r"\bAPTOS(?:\s*2019)?\b"),
+                ("Messidor Fundus Benchmark", r"\bMessidor(?:-2)?\b"),
+                ("IDRiD (Indian Diabetic Retinopathy Image Dataset)", r"\bIDRiD\b"),
+                ("EyePACS (Kaggle DR)", r"\bEyePACS\b"),
+                ("DiaretDB0/1 Benchmark", r"\bDiaretDB[01]?\b"),
+                ("DRIVE Digital Retinal Images", r"\bDRIVE\b"),
+                ("STARE Database", r"\bSTARE\b"),
+                ("DDR Dataset", r"\bDDR\b"),
+                ("Kaggle Diabetic Retinopathy", r"\bKaggle\s*(?:Diabetic\s*Retinopathy)?\b"),
+                ("Clinical Retinal Fundus Images", r"\b(?:fundus|retinal)\s+(?:images?|photographs?|scans?)\b"),
+            ]
+            found_bms = []
+            for bm_name, bm_regex in known_benchmarks:
+                if re.search(bm_regex, source_text_blob, re.I):
+                    found_bms.append(bm_name)
+                    if len(found_bms) >= 2:
+                        break
+            if found_bms:
+                dataset_str = "; ".join(found_bms)
+            else:
+                ds_match = re.search(r"(?:dataset|benchmark|corpus|evaluated on|tested on)[:\s]+([^.\n]+)", source_text_blob, re.I)
+                if ds_match:
+                    dataset_str = ds_match.group(1).strip()
         if not dataset_str:
             dataset_str = "Not explicitly specified in available abstract"
 

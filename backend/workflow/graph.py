@@ -91,7 +91,10 @@ class ResearchPipeline:
         try:
             qdrant_db.insert_chunks(embedded_chunks)
         finally:
-            qdrant_db.client.close()
+            try:
+                qdrant_db.close()
+            except Exception:
+                pass
 
         processed_path = Path("data/processed") / f"{document['document_id']}.json"
         graph_ingestor = None
@@ -341,6 +344,7 @@ class ResearchPipeline:
         # If evidence is completely empty or insufficient, discover relevant literature
         if not evidence or len(evidence) < 1:
             print("[ResearchPipeline] No local evidence for claim. Discovering papers...")
+            ingestion = None
             try:
                 ingestion = AutomaticIngestion()
                 ingestion.run(query=claim, max_results=2)
@@ -349,9 +353,18 @@ class ResearchPipeline:
                     try:
                         evidence = retriever.search(query=claim, candidate_k=candidate_k, final_k=final_k)
                     finally:
-                        retriever.close()
+                        try:
+                            retriever.close()
+                        except Exception:
+                            pass
             except Exception as e:
                 print(f"[ResearchPipeline] Live paper ingestion for claim verification failed: {e}")
+            finally:
+                if ingestion is not None:
+                    try:
+                        ingestion.close()
+                    except Exception:
+                        pass
 
         verif_result = self.agents.verifier.verify_claim(claim, evidence)
         verif_result["claim"] = claim

@@ -125,7 +125,7 @@ Rules:
                     "temperature": 0.1,
                     "max_tokens": self.max_output_tokens,
                 },
-                timeout=15,
+                timeout=6.0,
             )
 
             if response.ok:

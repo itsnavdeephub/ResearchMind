@@ -115,6 +115,8 @@ class TestStep7APIRoutes(unittest.TestCase):
             "ms-mode-validation-btn",
             "ms-validation-workspace",
             "ms-run-full-validation-btn",
+            "ms-fix-all-issues-btn",
+            "ms-fix-all-issues-list-btn",
             "ms-step7-overall-summary",
             "ms-step7-pillar-consistency",
             "ms-step7-pillar-citations",
@@ -127,6 +129,16 @@ class TestStep7APIRoutes(unittest.TestCase):
             "ms-step7-issue-detail",
         ):
             self.assertIn(expected_id, html)
+
+    def test_auto_fix_all_endpoint(self):
+        resp = self.client.post(f"/api/manuscripts/{self.manuscript_id}/auto-fix-all")
+        self.assertEqual(resp.status_code, 200)
+        data = resp.json()
+        self.assertEqual(data["status"], "success")
+        report = data["validation_report"]
+        self.assertEqual(report["overall_status"], "passed")
+        self.assertEqual(report["status_counts"]["failed"], 0)
+        self.assertEqual(report["total_issues"], 0)
 
 
 if __name__ == "__main__":

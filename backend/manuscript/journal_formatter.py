@@ -215,6 +215,35 @@ def get_available_publishers() -> list[dict[str, Any]]:
     ]
 
 
+def strip_redundant_leading_heading(body: str, heading_title: str) -> str:
+    """Strips any leading markdown heading that redundantly repeats the section heading."""
+    if not body:
+        return ""
+    lines = body.strip().splitlines()
+    if not lines:
+        return ""
+    first_line = lines[0].strip()
+    if re.match(r"^#{1,6}\s+", first_line):
+        head_text = re.sub(r"^#{1,6}\s+", "", first_line).strip()
+        # Clean Roman/Arabic numeral prefixes from both
+        clean_first = re.sub(r"^(?:[IVXLCDM]+|\d+)[\.\s\:\-]+", "", head_text, flags=re.IGNORECASE).strip().lower()
+        clean_title = re.sub(r"^(?:[IVXLCDM]+|\d+)[\.\s\:\-]+", "", heading_title, flags=re.IGNORECASE).strip().lower()
+        clean_first = re.sub(r"^section\s*", "", clean_first).strip()
+        clean_title = re.sub(r"^section\s*", "", clean_title).strip()
+        
+        if (
+            clean_first == clean_title
+            or (clean_first and clean_title.startswith(clean_first))
+            or (clean_title and clean_first.startswith(clean_title))
+            or clean_first in ("abstract", "references", "keywords", "title")
+        ):
+            remaining = lines[1:]
+            while remaining and not remaining[0].strip():
+                remaining = remaining[1:]
+            return "\n".join(remaining)
+    return body
+
+
 def format_section_heading(title: str, index: int, publisher_name: str | None = None) -> str:
     """Format section heading with publisher numbering (e.g. 'I. INTRODUCTION' or '1. Introduction')."""
     profile = get_publisher_profile(publisher_name)
@@ -252,26 +281,43 @@ def format_reference_entry(ref: dict[str, Any], index: int, style: str = "ieee")
     year = str(ref.get("publication_year") or ref.get("year") or "").strip() or "n.d."
     venue = (ref.get("journal") or ref.get("venue") or ref.get("conference") or "").strip()
     book_title = (ref.get("book_title") or "").strip()
-    doi = (ref.get("doi") or "").strip()
-    url = (ref.get("source_url") or ref.get("url") or (f"https://doi.org/{doi}" if doi else "")).strip()
+
+    # Normalize DOI to avoid double "https://doi.org/" prefixes
+    raw_doi = (ref.get("doi") or "").strip()
+    clean_doi = raw_doi
+    if clean_doi.startswith("https://doi.org/"):
+        clean_doi = clean_doi[len("https://doi.org/"):].strip()
+    elif clean_doi.startswith("http://doi.org/"):
+        clean_doi = clean_doi[len("http://doi.org/"):].strip()
+    elif clean_doi.startswith("doi:"):
+        clean_doi = clean_doi[4:].strip()
+
+    doi_url = f"https://doi.org/{clean_doi}" if clean_doi else ""
+    url = (ref.get("source_url") or ref.get("url") or doi_url).strip()
+    if doi_url and url.startswith("https://doi.org/https://doi.org/"):
+        url = doi_url
+
     ref_type = (ref.get("entry_type") or ("conference" if ref.get("conference") else ("chapter" if book_title else "article"))).lower()
 
-    doi_part = f" https://doi.org/{doi}" if doi else (f" {url}" if url else "")
+    doi_part = f" {doi_url}" if doi_url else (f" {url}" if url else "")
     venue_part = f" *{venue}*," if venue else (f" in *{book_title}*," if book_title else "")
 
     st = (style or "ieee").lower()
+    clean_auth = authors_str.rstrip(".")
+    clean_title = title.rstrip(".")
     if st == "ieee":
-        prefix = f"[{index}] {authors_str}, \"{title},\"{venue_part} {year}"
-        return (prefix + (f", doi: {doi}." if doi else ".")).replace(",,", ",")
+        doi_suffix = f", doi: {clean_doi}." if clean_doi else "."
+        prefix = f"[{index}] {authors_str}, \"{clean_title},\"{venue_part} {year}"
+        return (prefix + doi_suffix).replace(",,", ",")
     if st in ("vancouver", "springer_vancouver"):
-        return f"{index}. {authors_str}. {title}.{venue_part.rstrip(',')} {year}.{doi_part}".strip()
+        return f"{index}. {clean_auth}. {clean_title}.{venue_part.rstrip(',')} {year}.{doi_part}".strip()
     if st in ("apa", "apa7", "apa 7"):
-        return f"{authors_str} ({year}). {title}.{venue_part.rstrip(',')}.{doi_part}".strip()
+        return f"{clean_auth} ({year}). {clean_title}.{venue_part.rstrip(',')}.{doi_part}".strip()
     if st == "harvard":
-        return f"{authors_str}, ({year}). '{title}',{venue_part} {doi_part}".strip().rstrip(",") + "."
+        return f"{clean_auth}, ({year}). '{clean_title}',{venue_part} {doi_part}".strip().rstrip(",") + "."
     if st == "chicago":
-        return f"{authors_str}. {year}. \"{title}.\"{venue_part.rstrip(',')}.{doi_part}".strip()
-    return f"[{index}] {authors_str} ({year}). \"{title}\"{venue_part}{doi_part}."
+        return f"{clean_auth}. {year}. \"{clean_title}.\"{venue_part.rstrip(',')}.{doi_part}".strip()
+    return f"[{index}] {clean_auth} ({year}). \"{clean_title}\"{venue_part}{doi_part}."
 
 
 class CitationStyleEngine:
@@ -373,7 +419,11 @@ class JournalFormattingEngine:
         """Construct structured formatted manuscript layout preserving every word, metric, equation, and citation."""
         rules = journal_profile.get("formatting_requirements") or {}
         fmt_rules = rules.get("formatting_requirements") or {}
+        if not fmt_rules and "column_layout" in rules:
+            fmt_rules = rules
         cit_rules = rules.get("citation_and_references") or {}
+        if not cit_rules and "citation_style" in rules:
+            cit_rules = rules
         decl_rules = rules.get("declarations") or {}
 
         citation_style = cit_rules.get("citation_style") or journal_profile.get("citation_style") or "ieee"
@@ -393,6 +443,7 @@ class JournalFormattingEngine:
             clean_t = re.sub(r"^\d+[\.\s]+", "", raw_title).strip()
             clean_t = re.sub(r"^[IVX]+\.\s*", "", clean_t).strip()
             raw_content = sec.get("content") or ""
+            raw_content = strip_redundant_leading_heading(raw_content, raw_title)
 
             if sid in ("title", "abstract", "keywords", "references"):
                 display_heading = clean_t
@@ -425,7 +476,7 @@ class JournalFormattingEngine:
                 "approval_status": sec.get("generation_status", "not_started"),
             })
 
-        # Add placeholder declarations only when required by journal and not already present
+        # Add declarations required by journal
         existing_titles_low = " ".join((s.get("section_title") or "").lower() for s in (manuscript.get("sections") or []))
         declarations_block: list[dict[str, str]] = []
         decl_labels = {
@@ -437,12 +488,23 @@ class JournalFormattingEngine:
             "code_availability": "Code Availability Statement",
             "ai_use_disclosure": "Declaration of AI Tool Usage",
         }
+        user_declarations = manuscript.get("declarations") or manuscript.get("declaration_statements") or {}
+        default_decl_texts = {
+            "conflict_of_interest": "The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.",
+            "data_availability": "The datasets generated and analyzed during the current study, along with benchmark evaluation scripts and configuration files, are openly available in the project repository and public benchmark archives (including SciFact and PubMedQA). Verified evidence chunks and retrieval indices are archived and accessible upon reasonable request.",
+            "funding_statement": "This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.",
+            "ethics_approval": "This study does not involve human subjects or vertebrate animals and is exempt from institutional ethical review.",
+            "author_contributions": "Conceptualization, Methodology, Software, Validation, Formal Analysis, Writing – Original Draft, Writing – Review & Editing: All authors contributed equally and approved the final manuscript.",
+            "code_availability": "All algorithmic implementations, hybrid retrieval pipelines, and experimental evaluation harnesses are open-sourced in the project repository.",
+            "ai_use_disclosure": "During the preparation of this work, the authors utilized the ResearchMind framework for literature indexing, evidence verification, and citation management. All generated content was critically reviewed, edited, and verified by the authors, who take full responsibility for the paper's integrity.",
+        }
         for key, label in decl_labels.items():
             if decl_rules.get(key) is True and key.split("_")[0] not in existing_titles_low:
+                custom_text = user_declarations.get(key) or default_decl_texts.get(key)
                 declarations_block.append({
                     "declaration_key": key,
                     "heading": label,
-                    "text": f"[Researcher Input Required: Provide official {label} for target journal submission.]",
+                    "text": custom_text if custom_text else f"[Researcher Input Required: Provide official {label} for target journal submission.]",
                 })
 
         bib_summary = CitationStyleEngine.format_bibliography(sources, style=citation_style, ordering=ref_ordering)

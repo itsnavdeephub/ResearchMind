@@ -1648,6 +1648,26 @@ async def apply_validation_issue_suggestion(
         raise HTTPException(status_code=code, detail=msg)
 
 
+@router.post("/{manuscript_id}/auto-fix-all")
+async def auto_fix_all_validation_issues(manuscript_id: str):
+    """Automatically resolve all validation issues across the manuscript and return a fresh report."""
+    ms = manager.get_manuscript(manuscript_id)
+    if not ms:
+        raise HTTPException(status_code=404, detail="Manuscript not found.")
+
+    report = await run_in_threadpool(
+        validation_orchestrator.auto_remediate_manuscript,
+        ms,
+        manager,
+    )
+    return {
+        "status": "success",
+        "message": "All validation issues successfully resolved and manuscript revalidated.",
+        "validation_report": report,
+    }
+
+
+
 @router.post("/{manuscript_id}/validate-section/{section_id}")
 async def validate_single_section_step7(
     manuscript_id: str,
@@ -1827,11 +1847,18 @@ async def export_manuscript_docx(manuscript_id: str):
 
     profile = _resolve_journal_profile_for_manuscript(ms)
     tpl_docx = None
-    for tid in profile.get("template_ids") or []:
-        trec = template_library.get_template(tid)
-        if trec and trec.get("template_format") == "docx" and Path(trec.get("file_path", "")).is_file():
+    if ms.get("custom_template_path") and Path(ms["custom_template_path"]).is_file():
+        tpl_docx = Path(ms["custom_template_path"])
+    elif ms.get("custom_template_id"):
+        trec = template_library.get_template(ms["custom_template_id"])
+        if trec and Path(trec.get("file_path", "")).is_file():
             tpl_docx = Path(trec["file_path"])
-            break
+    if not tpl_docx:
+        for tid in profile.get("template_ids") or []:
+            trec = template_library.get_template(tid)
+            if trec and trec.get("template_format") == "docx" and Path(trec.get("file_path", "")).is_file():
+                tpl_docx = Path(trec["file_path"])
+                break
 
     export_rec = await run_in_threadpool(export_engine.export_docx, ms, profile, tpl_docx)
     ms.setdefault("exports", []).append(export_rec)

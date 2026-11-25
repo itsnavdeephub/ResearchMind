@@ -50,6 +50,7 @@
       "column_layout": 1,
       "heading_hierarchy": "Numbered sections with distinct bold hierarchy",
       "section_numbering": "roman",
+      "text_alignment": "justify",
       "page_numbering": true,
       "header_footer_requirements": "Running title / page number in footer"
     },
@@ -100,7 +101,7 @@
       "supporting_passage": "Measured DOCX section page size 8.5x11.0 in and margins.",
       "extraction_confidence": 0.95,
       "verification_status": "extracted_unconfirmed",
-      "last_checked": "2026-11-12T16:32:57.604959+00:00"
+      "last_checked": "2026-11-19T09:37:47.511418+00:00"
     }
   ],
   "extracted_text_length": 30

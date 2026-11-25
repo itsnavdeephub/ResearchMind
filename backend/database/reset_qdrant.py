@@ -55,4 +55,7 @@ if __name__ == "__main__":
         print("\nReset complete.")
 
     finally:
-        db.client.close()
+        try:
+            db.close()
+        except Exception:
+            pass

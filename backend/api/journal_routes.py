@@ -6,8 +6,10 @@ from pathlib import Path
 from fastapi import APIRouter, File, Form, HTTPException, Query, UploadFile
 from fastapi.concurrency import run_in_threadpool
 
+from backend.manuscript.journal_formatter import JournalFormattingEngine
 from backend.manuscript.journal_registry import JournalManager
 from backend.manuscript.journal_retrieval import JournalTemplateFetcher
+from backend.manuscript.manuscript_manager import ManuscriptManager
 from backend.manuscript.template_library import TemplateLibrary
 
 router = APIRouter(tags=["Journal Templates & Discovery"])
@@ -15,6 +17,7 @@ router = APIRouter(tags=["Journal Templates & Discovery"])
 journal_manager = JournalManager()
 template_library = TemplateLibrary()
 template_fetcher = JournalTemplateFetcher(journal_manager=journal_manager, library=template_library)
+manuscript_manager = ManuscriptManager()
 
 
 # ---------------------------------------------------------------------------
@@ -174,8 +177,9 @@ async def upload_manual_template(
     publisher_id: str = Form("generic"),
     journal_id: str = Form("custom-upload"),
     notes: str = Form(""),
+    manuscript_id: str | None = Form(None),
 ):
-    """Upload a DOCX, TEX, ZIP LaTeX project, or PDF author guideline securely."""
+    """Upload a DOCX, TEX, ZIP LaTeX project, or PDF author guideline securely and link to manuscript."""
     raw = await file.read()
     try:
         rec = template_library.upload_manual_template(
@@ -195,9 +199,47 @@ async def upload_manual_template(
             if ext_rules:
                 j["formatting_requirements"] = ext_rules
             journal_manager.upsert_journal(j)
+
+        # Directly link uploaded template to active manuscript when manuscript_id is provided
+        manuscript_updated = False
+        formatted_preview = None
+        if manuscript_id:
+            ms = manuscript_manager.get_manuscript(manuscript_id)
+            if ms:
+                ms["custom_template_id"] = rec["template_id"]
+                ms["custom_template_path"] = rec["file_path"]
+                ms["custom_template_filename"] = rec["original_filename"]
+                ms["target_template_format"] = rec["template_format"]
+
+                # If extracted guidelines contain formatting rules, apply them to manuscript profile
+                ext_rules = (rec.get("extracted_guidelines") or {}).get("formatting_requirements")
+                profile = ms.get("journal_profile") or (j if j else {})
+                if profile:
+                    profile_copy = dict(profile)
+                    if ext_rules:
+                        cur_fmt = dict(profile_copy.get("formatting_requirements") or {})
+                        cur_fmt.update(ext_rules)
+                        profile_copy["formatting_requirements"] = cur_fmt
+                    if rec["template_id"] not in profile_copy.get("template_ids", []):
+                        profile_copy.setdefault("template_ids", []).append(rec["template_id"])
+                    ms["journal_profile"] = profile_copy
+                    ms["formatting_config"] = profile_copy.get("formatting_requirements")
+
+                # Generate immediate formatted preview with the new custom template
+                target_prof = ms.get("journal_profile") or j or journal_manager.get_journal("ieee-transactions-generic")
+                if target_prof:
+                    formatted_preview = JournalFormattingEngine.format_manuscript(ms, target_prof)
+                    ms["formatted_preview"] = formatted_preview
+
+                manuscript_manager.save_manuscript(ms)
+                manuscript_updated = True
+
         return {
             "status": "success",
             "template": rec,
+            "manuscript_id": manuscript_id,
+            "manuscript_updated": manuscript_updated,
+            "formatted_preview": formatted_preview,
         }
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))

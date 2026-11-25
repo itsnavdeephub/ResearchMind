@@ -7,20 +7,40 @@ import shutil
 import subprocess
 import uuid
 import zipfile
+import io
 from pathlib import Path
 from typing import Any
 
 from docx import Document as DocxDocument
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
 from docx.shared import Inches, Pt
 from pypdf import PdfReader
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4, letter
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
+from reportlab.platypus import (
+    BaseDocTemplate,
+    Frame,
+    FrameBreak,
+    NextPageTemplate,
+    PageTemplate,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
 
-from backend.manuscript.journal_formatter import JournalFormattingEngine
+from backend.manuscript.journal_formatter import JournalFormattingEngine, strip_redundant_leading_heading
 from backend.manuscript.journal_models import now_iso
-from backend.manuscript.journal_retrieval.source_validator import validate_zip_archive
+from backend.manuscript.journal_retrieval.source_validator import (
+    normalize_docx_bytes,
+    validate_zip_archive,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 EXPORTS_DIR = PROJECT_ROOT / "data" / "manuscripts" / "exports"
@@ -43,11 +63,67 @@ class ExportEngine:
         """Strip simple markdown heading/bold markers cleanly for DOCX/PDF rendering without altering words/numbers."""
         t = re.sub(r"^#{1,6}\s+", "", (text or "").strip())
         t = t.replace("**", "")
+        t = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", t)
         return t
 
     @staticmethod
     def _html_escape(text: str) -> str:
-        return (text or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        t = (text or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        return re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", t)
+
+    @staticmethod
+    def _is_markdown_table(block: str) -> bool:
+        lines = [line.strip() for line in (block or "").splitlines() if line.strip()]
+        if len(lines) >= 3 and all(l.startswith("|") and l.endswith("|") for l in lines):
+            if re.match(r"^\|[\s\-:]+(\|[\s\-:]+)+\|$", lines[1]):
+                return True
+        return False
+
+    @staticmethod
+    def _parse_markdown_table(block: str) -> list[list[str]]:
+        lines = [line.strip() for line in (block or "").splitlines() if line.strip()]
+        rows: list[list[str]] = []
+        for l in lines:
+            if re.match(r"^\|[\s\-:]+(\|[\s\-:]+)+\|$", l):
+                continue
+            cells = [c.strip() for c in l.strip("|").split("|")]
+            rows.append(cells)
+        return rows
+
+    @staticmethod
+    def _format_author_lines(authors: list[dict[str, Any]]) -> list[str]:
+        if not authors:
+            return []
+        has_affils = any(a.get("affiliation") for a in authors if isinstance(a, dict))
+        if not has_affils:
+            names = [a.get("name", "").strip() for a in authors if isinstance(a, dict) and a.get("name")]
+            return [", ".join(names)] if names else []
+
+        affil_map: dict[str, int] = {}
+        author_names: list[str] = []
+        for a in authors:
+            if not isinstance(a, dict):
+                continue
+            name = a.get("name", "").strip()
+            aff = a.get("affiliation", "").strip()
+            if aff and aff not in affil_map:
+                affil_map[aff] = len(affil_map) + 1
+            idx = affil_map.get(aff)
+            is_corr = bool(a.get("corresponding"))
+            marker = f"{idx}" if idx and len(affil_map) > 1 else ""
+            if is_corr:
+                marker = f"{marker}*"
+            tag = f"<sup>{marker}</sup>" if marker else ""
+            author_names.append(f"{name}{tag}")
+
+        lines = [", ".join(author_names)]
+        for aff, idx in affil_map.items():
+            prefix = f"<sup>{idx}</sup> " if len(affil_map) > 1 else ""
+            lines.append(f"{prefix}{aff}")
+        corresp = [a for a in authors if isinstance(a, dict) and a.get("corresponding") and a.get("email")]
+        if corresp:
+            lines.append(f"*Corresponding author: {corresp[0].get('email')}")
+        return lines
 
     def export_docx(
         self,
@@ -61,58 +137,188 @@ class ExportEngine:
         export_id = f"exp_docx_{uuid.uuid4().hex[:8]}"
         out_path = self._ms_export_dir(ms_id) / f"{ms_id}_{export_id}.docx"
 
+        layout = formatted.get("layout_config") or {}
+        if isinstance(layout, dict) and "formatting_requirements" in layout:
+            layout = layout["formatting_requirements"]
+        margins = layout.get("margins_inches") or {}
+        page_dim = str(layout.get("page_dimensions") or "Letter").lower()
+        is_two_col = (int(layout.get("column_layout") or 1) == 2 or journal_profile.get("publisher_id") == "ieee")
+
         # Load base official DOCX template if provided and valid; otherwise build clean styled DOCX
         if template_docx_path and template_docx_path.is_file():
-            doc = DocxDocument(str(template_docx_path))
+            try:
+                raw_b = template_docx_path.read_bytes()
+                norm_b = normalize_docx_bytes(raw_b)
+                doc = DocxDocument(io.BytesIO(norm_b))
+            except Exception:
+                doc = DocxDocument(str(template_docx_path))
+
+            # Remove placeholder paragraphs and dummy tables while preserving styles and section properties
+            body_el = doc._element.body
+            for el in list(body_el):
+                if el.tag.endswith("p") or el.tag.endswith("tbl"):
+                    body_el.remove(el)
         else:
             doc = DocxDocument()
 
-        layout = formatted.get("layout_config") or {}
-        margins = layout.get("margins_inches") or {}
-        page_dim = str(layout.get("page_dimensions") or "Letter").lower()
-        for section in doc.sections:
-            if "a4" in page_dim:
-                section.page_width = Inches(8.27)
-                section.page_height = Inches(11.69)
-            else:
-                section.page_width = Inches(8.5)
-                section.page_height = Inches(11.0)
-            section.top_margin = Inches(float(margins.get("top", 0.75)))
-            section.bottom_margin = Inches(float(margins.get("bottom", 1.0)))
-            section.left_margin = Inches(float(margins.get("left", 0.75)))
-            section.right_margin = Inches(float(margins.get("right", 0.75)))
+        # Helper to find existing paragraph style in template or return None
+        def _find_style(candidates: list[str]) -> str | None:
+            for sname in candidates:
+                if sname in doc.styles:
+                    return sname
+            return None
+
+        style_title = _find_style(["paper title", "Title", "Heading 1"])
+        style_author = _find_style(["Author", "Affiliation", "Normal"])
+        style_h1 = _find_style(["Heading 1", "Heading 1 Char"])
+        style_h2 = _find_style(["Heading 2", "Heading 2 Char"])
+        style_h3 = _find_style(["Heading 3", "Heading 3 Char"])
+        style_abs = _find_style(["Abstract", "Normal"])
+        style_kw = _find_style(["Keywords", "Normal"])
+        style_body = _find_style(["Body Text", "Normal"])
+
+        # Configure Section 0 (Title & Author Block)
+        sec0 = doc.sections[0]
+        if "a4" in page_dim:
+            sec0.page_width = Inches(8.27)
+            sec0.page_height = Inches(11.69)
+        else:
+            sec0.page_width = Inches(8.5)
+            sec0.page_height = Inches(11.0)
+        sec0.top_margin = Inches(float(margins.get("top", 0.75)))
+        sec0.bottom_margin = Inches(float(margins.get("bottom", 1.0)))
+        sec0.left_margin = Inches(float(margins.get("left", 0.75)))
+        sec0.right_margin = Inches(float(margins.get("right", 0.75)))
 
         normal_style = doc.styles["Normal"]
         normal_style.font.name = str(layout.get("font_family") or "Times New Roman")
-        normal_style.font.size = Pt(float(layout.get("font_size_pt") or 11))
+        normal_style.font.size = Pt(float(layout.get("font_size_pt") or (10 if is_two_col else 11)))
+        alignment_str = str(layout.get("text_alignment") or "justify").lower()
+        docx_body_align = WD_ALIGN_PARAGRAPH.JUSTIFY if "justify" in alignment_str else WD_ALIGN_PARAGRAPH.LEFT
+        normal_style.paragraph_format.alignment = docx_body_align
 
-        # Title & Author Block
-        doc.add_heading(formatted.get("title") or "Research Manuscript", level=0)
+        # Add Title & Author Block to Section 0 (Centered)
+        title_text = formatted.get("title") or "Research Manuscript"
+        if style_title:
+            p_title = doc.add_paragraph(title_text, style=style_title)
+        else:
+            p_title = doc.add_paragraph()
+            r = p_title.add_run(title_text)
+            r.bold = True
+            r.font.size = Pt(18 if is_two_col else 16)
+        p_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
+
         authors = formatted.get("authors") or []
         if authors:
-            author_line = "; ".join(
-                f"{a.get('name', '')} ({a.get('affiliation', '')})".strip(" ()")
-                for a in authors if isinstance(a, dict)
-            )
-            if author_line:
-                doc.add_paragraph(author_line)
+            for line_idx, aline in enumerate(self._format_author_lines(authors)):
+                clean_aline = re.sub(r"</?sup>", "", aline)
+                if style_author:
+                    p = doc.add_paragraph(clean_aline, style=style_author)
+                else:
+                    p = doc.add_paragraph()
+                    r = p.add_run(clean_aline)
+                    if line_idx > 0:
+                        r.italic = True
+                p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+
+        # If two-column layout is specified (IEEE or journal profile), add Section 1
+        if is_two_col:
+            sec_body = doc.add_section()
+            sec_body.top_margin = sec0.top_margin
+            sec_body.bottom_margin = sec0.bottom_margin
+            sec_body.left_margin = sec0.left_margin
+            sec_body.right_margin = sec0.right_margin
+            sectPr = sec_body._sectPr
+            cols = sectPr.xpath("./w:cols")
+            if cols:
+                cols[0].set(qn("w:num"), "2")
+                cols[0].set(qn("w:space"), "360")
+            else:
+                col_elem = OxmlElement("w:cols")
+                col_elem.set(qn("w:num"), "2")
+                col_elem.set(qn("w:space"), "360")
+                sectPr.append(col_elem)
+
+        # Helper to add headings cleanly
+        def _add_heading(text: str, level: int):
+            target_style = style_h1 if level == 1 else (style_h2 if level == 2 else style_h3)
+            if target_style:
+                h = doc.add_paragraph(text, style=target_style)
+            else:
+                h = doc.add_paragraph()
+                r = h.add_run(text)
+                r.bold = True
+                if level == 1:
+                    r.font.size = Pt(10 if is_two_col else 12)
+                elif level == 2:
+                    r.font.size = Pt(9.5 if is_two_col else 11)
+                    r.italic = True
+                else:
+                    r.font.size = Pt(9 if is_two_col else 10)
+            if is_two_col and level == 1:
+                h.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            return h
+
+        # Helper to add body paragraph
+        def _add_body_para(text: str, p_style: str | None = None, is_italic_prefix: str | None = None):
+            st = p_style or style_body
+            p = doc.add_paragraph(style=st)
+            if is_italic_prefix:
+                r_pre = p.add_run(is_italic_prefix)
+                r_pre.bold = True
+                r_pre.italic = True
+            p.add_run(text)
+            p.alignment = docx_body_align
+            return p
 
         # Sections
         for sec in formatted["formatted_sections"]:
             sid = sec["section_id"]
             if sid == "title":
                 continue
-            doc.add_heading(sec["formatted_heading"], level=1)
-            body = sec["formatted_content"] or ""
-            for block in [b.strip() for b in re.split(r"\n\s*\n", body) if b.strip()]:
-                if block.startswith("###"):
-                    doc.add_heading(self._clean_markdown_line(block), level=2)
+            heading = sec["formatted_heading"]
+            body = strip_redundant_leading_heading(sec["formatted_content"] or "", heading)
+
+            if sid == "abstract":
+                if is_two_col:
+                    _add_body_para(body.strip(), p_style=style_abs, is_italic_prefix="Abstract—")
                 else:
-                    doc.add_paragraph(self._clean_markdown_line(block))
+                    _add_heading(heading, level=1)
+                    _add_body_para(body)
+                continue
+            if sid == "keywords":
+                if is_two_col:
+                    _add_body_para(body.strip(), p_style=style_kw, is_italic_prefix="Index Terms—")
+                else:
+                    _add_heading(heading, level=1)
+                    _add_body_para(body)
+                continue
+
+            _add_heading(heading, level=1)
+            for block in [b.strip() for b in re.split(r"\n\s*\n", body) if b.strip()]:
+                if self._is_markdown_table(block):
+                    table_rows = self._parse_markdown_table(block)
+                    if table_rows:
+                        num_cols = max(len(r) for r in table_rows)
+                        tbl = doc.add_table(rows=len(table_rows), cols=num_cols)
+                        for t_sname in ["Table Grid", "Normal Table"]:
+                            if t_sname in doc.styles:
+                                tbl.style = t_sname
+                                break
+                        for r_idx, row in enumerate(table_rows):
+                            for c_idx, cell in enumerate(row):
+                                if c_idx < num_cols:
+                                    tbl.cell(r_idx, c_idx).text = cell
+                elif block.startswith("####"):
+                    _add_heading(self._clean_markdown_line(block), level=3)
+                elif block.startswith("###"):
+                    _add_heading(self._clean_markdown_line(block), level=2)
+                else:
+                    _add_body_para(self._clean_markdown_line(block))
 
         for decl in formatted.get("declarations_to_include") or []:
-            doc.add_heading(decl["heading"], level=1)
-            doc.add_paragraph(decl["text"])
+            _add_heading(decl["heading"].upper() if is_two_col else decl["heading"], level=1)
+            _add_body_para(decl["text"])
 
         doc.save(str(out_path))
 
@@ -141,74 +347,187 @@ class ExportEngine:
         manuscript: dict[str, Any],
         journal_profile: dict[str, Any],
     ) -> dict[str, Any]:
-        """Generate a readable multi-page formatted PDF and verify it cleanly with pypdf."""
+        """Generate a readable multi-page formatted PDF matching journal profile (1 or 2 columns) and verify with pypdf."""
         formatted = JournalFormattingEngine.format_manuscript(manuscript, journal_profile)
         ms_id = manuscript.get("manuscript_id") or "manuscript"
         export_id = f"exp_pdf_{uuid.uuid4().hex[:8]}"
         out_path = self._ms_export_dir(ms_id) / f"{ms_id}_{export_id}.pdf"
 
         layout = formatted.get("layout_config") or {}
+        if isinstance(layout, dict) and "formatting_requirements" in layout:
+            layout = layout["formatting_requirements"]
         margins = layout.get("margins_inches") or {}
         page_dim = str(layout.get("page_dimensions") or "Letter").lower()
         pagesize = A4 if "a4" in page_dim else letter
-        font_sz = float(layout.get("font_size_pt") or 10.5)
-        leading = font_sz * float(layout.get("line_spacing") or 1.35)
+        is_two_col = (int(layout.get("column_layout") or 1) == 2 or journal_profile.get("publisher_id") == "ieee")
+
+        font_sz = float(layout.get("font_size_pt") or (9.5 if is_two_col else 10.5))
+        line_spacing_mult = float(layout.get("line_spacing") or (1.2 if is_two_col else 1.35))
+        leading = font_sz * line_spacing_mult
 
         styles = getSampleStyleSheet()
-        title_style = ParagraphStyle(
-            "RMTitle", parent=styles["Title"], fontName="Times-Bold", fontSize=16, leading=20, spaceAfter=10
-        )
-        h1_style = ParagraphStyle(
-            "RMH1", parent=styles["Heading1"], fontName="Times-Bold", fontSize=12.5, leading=16, spaceBefore=12, spaceAfter=4
-        )
-        h2_style = ParagraphStyle(
-            "RMH2", parent=styles["Heading2"], fontName="Times-BoldItalic", fontSize=11, leading=14, spaceBefore=8, spaceAfter=3
-        )
-        body_style = ParagraphStyle(
-            "RMBody", parent=styles["Normal"], fontName="Times-Roman", fontSize=font_sz, leading=leading, spaceAfter=6
-        )
+        alignment_str = str(layout.get("text_alignment") or "justify").lower()
+        pdf_align = TA_JUSTIFY if "justify" in alignment_str else TA_LEFT
 
-        story = [Paragraph(self._html_escape(formatted.get("title") or "Research Manuscript"), title_style)]
-        authors = formatted.get("authors") or []
-        if authors:
-            aline = "; ".join(f"{a.get('name', '')} ({a.get('affiliation', '')})".strip(" ()") for a in authors if isinstance(a, dict))
-            if aline:
-                story.append(Paragraph(self._html_escape(aline), body_style))
-        story.append(Spacer(1, 0.12 * inch))
-
-        for sec in formatted["formatted_sections"]:
-            if sec["section_id"] == "title":
-                continue
-            story.append(Paragraph(self._html_escape(sec["formatted_heading"]), h1_style))
-            body = sec["formatted_content"] or ""
-            for block in [b.strip() for b in re.split(r"\n\s*\n", body) if b.strip()]:
-                if block.startswith("###"):
-                    story.append(Paragraph(self._html_escape(self._clean_markdown_line(block)), h2_style))
-                else:
-                    story.append(Paragraph(self._html_escape(self._clean_markdown_line(block)), body_style))
-
-        for decl in formatted.get("declarations_to_include") or []:
-            story.append(Paragraph(self._html_escape(decl["heading"]), h1_style))
-            story.append(Paragraph(self._html_escape(decl["text"]), body_style))
+        top_m = float(margins.get("top", 0.75)) * inch
+        bot_m = float(margins.get("bottom", 0.85)) * inch
+        left_m = float(margins.get("left", 0.7 if is_two_col else 0.75)) * inch
+        right_m = float(margins.get("right", 0.7 if is_two_col else 0.75)) * inch
 
         journal_label = formatted.get("journal_name") or "ResearchMind"
 
         def _draw_footer(canvas_obj, doc_obj):
             canvas_obj.saveState()
-            canvas_obj.setFont("Times-Roman", 8.5)
-            canvas_obj.drawString(doc_obj.leftMargin, 0.45 * inch, journal_label[:65])
-            canvas_obj.drawRightString(pagesize[0] - doc_obj.rightMargin, 0.45 * inch, f"Page {doc_obj.page}")
+            canvas_obj.setFont("Times-Roman", 8)
+            canvas_obj.drawString(left_m, 0.45 * inch, journal_label[:70])
+            canvas_obj.drawRightString(pagesize[0] - right_m, 0.45 * inch, f"Page {doc_obj.page}")
             canvas_obj.restoreState()
 
-        doc = SimpleDocTemplate(
-            str(out_path),
-            pagesize=pagesize,
-            topMargin=float(margins.get("top", 0.75)) * inch,
-            bottomMargin=float(margins.get("bottom", 0.85)) * inch,
-            leftMargin=float(margins.get("left", 0.75)) * inch,
-            rightMargin=float(margins.get("right", 0.75)) * inch,
+        title_style = ParagraphStyle(
+            "RMTitle", parent=styles["Title"], fontName="Times-Bold",
+            fontSize=18 if is_two_col else 15, leading=22 if is_two_col else 19,
+            spaceAfter=6, alignment=TA_CENTER if is_two_col else TA_LEFT,
         )
-        doc.build(story, onFirstPage=_draw_footer, onLaterPages=_draw_footer)
+        author_style = ParagraphStyle(
+            "RMAuthor", parent=styles["Normal"], fontName="Times-Roman",
+            fontSize=10, leading=13, spaceAfter=2, alignment=TA_CENTER if is_two_col else TA_LEFT,
+        )
+        affil_style = ParagraphStyle(
+            "RMAffil", parent=styles["Normal"], fontName="Times-Italic",
+            fontSize=9, leading=12, spaceAfter=4, alignment=TA_CENTER if is_two_col else TA_LEFT,
+        )
+        h1_style = ParagraphStyle(
+            "RMH1", parent=styles["Heading1"], fontName="Times-Bold",
+            fontSize=10 if is_two_col else 12, leading=12.5 if is_two_col else 15,
+            spaceBefore=8, spaceAfter=3, alignment=TA_CENTER if is_two_col else TA_LEFT,
+        )
+        h2_style = ParagraphStyle(
+            "RMH2", parent=styles["Heading2"], fontName="Times-BoldItalic",
+            fontSize=9.5 if is_two_col else 10.5, leading=12 if is_two_col else 13.5,
+            spaceBefore=6, spaceAfter=2.5,
+        )
+        h3_style = ParagraphStyle(
+            "RMH3", parent=styles["Heading3"], fontName="Times-Bold",
+            fontSize=9 if is_two_col else 9.5, leading=11.5 if is_two_col else 12.5,
+            spaceBefore=5, spaceAfter=2,
+        )
+        body_style = ParagraphStyle(
+            "RMBody", parent=styles["Normal"], fontName="Times-Roman",
+            fontSize=font_sz, leading=leading, spaceAfter=4, alignment=pdf_align,
+        )
+        table_hdr_style = ParagraphStyle(
+            "RMTableHdr", parent=styles["Normal"], fontName="Times-Bold",
+            fontSize=7.5 if is_two_col else 8.5, leading=9.5 if is_two_col else 11,
+        )
+        table_cell_style = ParagraphStyle(
+            "RMTableCell", parent=styles["Normal"], fontName="Times-Roman",
+            fontSize=7 if is_two_col else 8, leading=9 if is_two_col else 10.5,
+        )
+
+        story = []
+        if is_two_col:
+            story.append(NextPageTemplate("TwoCol"))
+
+        # Title & Author Block
+        story.append(Paragraph(self._html_escape(formatted.get("title") or "Research Manuscript"), title_style))
+        authors = formatted.get("authors") or []
+        if authors:
+            author_lines = self._format_author_lines(authors)
+            for line_idx, aline in enumerate(author_lines):
+                st = author_style if line_idx == 0 else affil_style
+                clean_line = re.sub(r"</?sup>", "", aline)
+                story.append(Paragraph(clean_line, st))
+
+        if is_two_col:
+            story.append(FrameBreak())
+        else:
+            story.append(Spacer(1, 0.12 * inch))
+
+        usable_w = pagesize[0] - left_m - right_m
+        gutter = 0.22 * inch
+        col_w = (usable_w - gutter) / 2 if is_two_col else usable_w
+
+        for sec in formatted["formatted_sections"]:
+            sid = sec["section_id"]
+            if sid == "title":
+                continue
+            heading = sec["formatted_heading"]
+            body = strip_redundant_leading_heading(sec["formatted_content"] or "", heading)
+
+            if sid == "abstract" and is_two_col:
+                story.append(Paragraph(f"<b><i>Abstract</i>—{self._html_escape(body.strip())}</b>", body_style))
+                continue
+            elif sid == "keywords" and is_two_col:
+                story.append(Paragraph(f"<b><i>Index Terms</i>—{self._html_escape(body.strip())}</b>", body_style))
+                story.append(Spacer(1, 0.08 * inch))
+                continue
+
+            story.append(Paragraph(self._html_escape(heading), h1_style))
+            for block in [b.strip() for b in re.split(r"\n\s*\n", body) if b.strip()]:
+                if self._is_markdown_table(block):
+                    table_rows = self._parse_markdown_table(block)
+                    if table_rows:
+                        num_cols = max(len(r) for r in table_rows)
+                        table_data = []
+                        for r_idx, row in enumerate(table_rows):
+                            row_cells = []
+                            for c_idx in range(num_cols):
+                                cell_val = row[c_idx] if c_idx < len(row) else ""
+                                st = table_hdr_style if r_idx == 0 else table_cell_style
+                                row_cells.append(Paragraph(self._html_escape(cell_val), st))
+                            table_data.append(row_cells)
+                        cell_w = col_w / max(1, num_cols)
+                        t = Table(table_data, colWidths=[cell_w] * num_cols)
+                        t.setStyle(TableStyle([
+                            ('LINEABOVE', (0, 0), (-1, 0), 1.0, colors.black),
+                            ('LINEBELOW', (0, 0), (-1, 0), 0.6, colors.black),
+                            ('LINEBELOW', (0, -1), (-1, -1), 1.0, colors.black),
+                            ('TOPPADDING', (0, 0), (-1, -1), 2.5),
+                            ('BOTTOMPADDING', (0, 0), (-1, -1), 2.5),
+                            ('LEFTPADDING', (0, 0), (-1, -1), 3),
+                            ('RIGHTPADDING', (0, 0), (-1, -1), 3),
+                            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+                        ]))
+                        story.append(Spacer(1, 0.04 * inch))
+                        story.append(t)
+                        story.append(Spacer(1, 0.06 * inch))
+                elif block.startswith("####"):
+                    story.append(Paragraph(self._html_escape(self._clean_markdown_line(block)), h3_style))
+                elif block.startswith("###"):
+                    story.append(Paragraph(self._html_escape(self._clean_markdown_line(block)), h2_style))
+                else:
+                    story.append(Paragraph(self._html_escape(self._clean_markdown_line(block)), body_style))
+
+        for decl in formatted.get("declarations_to_include") or []:
+            story.append(Paragraph(self._html_escape(decl["heading"].upper() if is_two_col else decl["heading"]), h1_style))
+            story.append(Paragraph(self._html_escape(decl["text"]), body_style))
+
+        if is_two_col:
+            usable_h = pagesize[1] - top_m - bot_m
+            title_h = 1.85 * inch
+            f_title = Frame(left_m, pagesize[1] - top_m - title_h, usable_w, title_h, id="title_frame", leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
+            f_col1_p1 = Frame(left_m, bot_m, col_w, usable_h - title_h - 0.12 * inch, id="c1_p1", leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
+            f_col2_p1 = Frame(left_m + col_w + gutter, bot_m, col_w, usable_h - title_h - 0.12 * inch, id="c2_p1", leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
+
+            f_col1_rest = Frame(left_m, bot_m, col_w, usable_h, id="c1_rest", leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
+            f_col2_rest = Frame(left_m + col_w + gutter, bot_m, col_w, usable_h, id="c2_rest", leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
+
+            tpl_first = PageTemplate(id="FirstPage", frames=[f_title, f_col1_p1, f_col2_p1], onPage=_draw_footer)
+            tpl_rest = PageTemplate(id="TwoCol", frames=[f_col1_rest, f_col2_rest], onPage=_draw_footer)
+
+            doc = BaseDocTemplate(str(out_path), pagesize=pagesize)
+            doc.addPageTemplates([tpl_first, tpl_rest])
+            doc.build(story)
+        else:
+            doc = SimpleDocTemplate(
+                str(out_path),
+                pagesize=pagesize,
+                topMargin=top_m,
+                bottomMargin=bot_m,
+                leftMargin=left_m,
+                rightMargin=right_m,
+            )
+            doc.build(story, onFirstPage=_draw_footer, onLaterPages=_draw_footer)
 
         # Verify PDF readability & page count via pypdf
         reader = PdfReader(str(out_path))
@@ -288,7 +607,12 @@ class ExportEngine:
             title = str(s.get("title") or "Untitled").replace("{", "").replace("}", "")
             year = str(s.get("publication_year") or s.get("year") or "n.d.")
             journal = str(s.get("journal") or s.get("venue") or "").strip()
-            doi = str(s.get("doi") or "").strip()
+            raw_doi = str(s.get("doi") or "").strip()
+            doi = raw_doi
+            if doi.startswith("https://doi.org/"):
+                doi = doi[len("https://doi.org/"):]
+            elif doi.startswith("http://doi.org/"):
+                doi = doi[len("http://doi.org/"):]
             entry = [f"@article{{{key},", f"  author = {{{authors}}},", f"  title = {{{{{title}}}}},"]
             if journal:
                 entry.append(f"  journal = {{{journal}}},")
@@ -303,7 +627,7 @@ class ExportEngine:
         tex_lines = [
             f"\\documentclass[{cls_opts}]{{{latex_class}}}",
             "\\usepackage[utf8]{inputenc}",
-            "\\usepackage{amsmath,amssymb,graphicx,hyperref}",
+            "\\usepackage{amsmath,amssymb,graphicx,hyperref,microtype}",
             "",
             f"\\title{{{self._escape_tex(formatted.get('title') or 'Research Manuscript')}}}",
         ]
@@ -319,7 +643,8 @@ class ExportEngine:
             sid = sec["section_id"]
             if sid in ("title", "references"):
                 continue
-            body_clean = self._clean_markdown_line(sec["formatted_content"] or "")
+            body_clean = strip_redundant_leading_heading(sec["formatted_content"] or "", sec["formatted_heading"])
+            body_clean = self._clean_markdown_line(body_clean)
             # Convert numeric citations [1] into \cite{ref1}
             body_tex = self._escape_tex(body_clean)
             body_tex = re.sub(r"\[(\d+)\]", lambda m: f"\\cite{{ref{m.group(1)}}}", body_tex)

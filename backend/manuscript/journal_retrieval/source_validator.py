@@ -99,6 +99,35 @@ def compute_sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def normalize_docx_bytes(data: bytes) -> bytes:
+    """Normalizes transitional ECMA/ISO OpenXML namespaces (e.g. from legacy IEEE Word templates)
+    to standard schemas.openxmlformats.org so python-docx can open and manipulate them."""
+    if not data or not data.startswith(b"PK"):
+        return data
+    try:
+        import io
+        in_buf = io.BytesIO(data)
+        out_buf = io.BytesIO()
+        has_purl = False
+        with zipfile.ZipFile(in_buf, "r") as zin:
+            with zipfile.ZipFile(out_buf, "w", compression=zipfile.ZIP_DEFLATED) as zout:
+                for item in zin.infolist():
+                    content = zin.read(item.filename)
+                    if item.filename.endswith((".xml", ".rels")):
+                        if b"purl.oclc.org/ooxml" in content:
+                            has_purl = True
+                            content = content.replace(b"http://purl.oclc.org/ooxml/officeDocument/", b"http://schemas.openxmlformats.org/officeDocument/2006/")
+                            content = content.replace(b"http://purl.oclc.org/ooxml/wordprocessingml/", b"http://schemas.openxmlformats.org/wordprocessingml/2006/")
+                            content = content.replace(b"http://purl.oclc.org/ooxml/drawingml/", b"http://schemas.openxmlformats.org/drawingml/2006/")
+                            content = content.replace(b"http://purl.oclc.org/ooxml/package/", b"http://schemas.openxmlformats.org/package/2006/")
+                            content = content.replace(b"http://purl.oclc.org/ooxml/", b"http://schemas.openxmlformats.org/")
+                    zout.writestr(item.filename, content)
+        return out_buf.getvalue() if has_purl else data
+    except Exception:
+        return data
+
+
+
 def is_ip_unsafe(ip_obj: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
     """Reject loopback, private, link-local, multicast, reserved, or unspecified IPs."""
     return (

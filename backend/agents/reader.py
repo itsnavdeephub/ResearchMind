@@ -1,4 +1,6 @@
 
+import json
+from pathlib import Path
 import requests
 
 
@@ -33,13 +35,40 @@ class ReaderAgent:
             if remaining <= 0:
                 break
 
-            excerpt = text[:min(self.max_chunk_chars, remaining)]
+            title = item.get("title") or item.get("filename") or ""
+            doc_id = item.get("document_id") or ""
+
+            known_datasets = []
+            if doc_id:
+                ext_file = Path("data/extractions") / f"{doc_id}_extraction.json"
+                if ext_file.is_file():
+                    try:
+                        ext_data = json.loads(ext_file.read_text(encoding="utf-8")).get("extraction", {})
+                        for d in ext_data.get("datasets", []):
+                            if isinstance(d, dict) and d.get("name"):
+                                d_name = str(d["name"]).strip()
+                                if d_name.lower() not in ("null", "none"):
+                                    if d.get("size") and str(d["size"]).lower() not in ("null", "none"):
+                                        d_name += f" ({d['size']})"
+                                    known_datasets.append(d_name)
+                    except Exception:
+                        pass
+
+            meta_lines = []
+            if title:
+                meta_lines.append(f"Paper: {title}")
+            if known_datasets:
+                meta_lines.append(f"Evaluated Datasets: {'; '.join(known_datasets[:3])}")
+
+            meta_header = ("\n".join(meta_lines) + "\n") if meta_lines else ""
+
+            excerpt = text[:min(self.max_chunk_chars, max(100, remaining - len(meta_header)))]
 
             if len(text) > len(excerpt):
                 excerpt += "\n[Excerpt truncated]"
 
-            evidence_text.append(f"[Evidence {i}]\n{excerpt}")
-            total_chars += len(excerpt)
+            evidence_text.append(f"[Evidence {i}]\n{meta_header}{excerpt}")
+            total_chars += len(excerpt) + len(meta_header)
 
         if not evidence_text:
             return f"No usable evidence was retrieved for the question: {query}."

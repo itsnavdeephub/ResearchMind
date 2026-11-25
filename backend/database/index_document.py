@@ -167,4 +167,7 @@ if __name__ == "__main__":
         )
 
     finally:
-        db.client.close()
+        try:
+            db.close()
+        except Exception:
+            pass

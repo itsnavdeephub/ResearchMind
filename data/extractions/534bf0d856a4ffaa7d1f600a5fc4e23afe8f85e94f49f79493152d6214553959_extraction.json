@@ -1,0 +1,343 @@
+{
+  "document_id": "534bf0d856a4ffaa7d1f600a5fc4e23afe8f85e94f49f79493152d6214553959",
+  "title": "Deep retino-network for automatic quantification of diabetic retinopathy",
+  "source_file": "data/processed/534bf0d856a4ffaa7d1f600a5fc4e23afe8f85e94f49f79493152d6214553959.json",
+  "extraction_model": "qwen-research",
+  "source_sections": 10,
+  "segments_processed": 10,
+  "extraction": {
+    "datasets": [
+      {
+        "name": "MESSIDOR",
+        "canonical_name": "MESSIDOR",
+        "url": "http://www.messidor.com/",
+        "size": null,
+        "sources": [
+          "MESSIDOR database"
+        ],
+        "subjects_or_variables": [
+          "normal images",
+          "DR images"
+        ],
+        "split_or_usage": null,
+        "details": "Used for evaluating the performance of AQDRS by DRN for grading DR.",
+        "evidence": [
+          {
+            "section": "ABSTRACT",
+            "quote": "The performance of AQDRS by DRN for grading DR is evaluated using methods to evaluate segmentation and indexing techniques in the field of retinal ophthalmology (MESSIDOR) database."
+          },
+          {
+            "section": "1. INTRODUCTION",
+            "quote": "the performance of the proposed deep retino-network (DRN) architecture is tested on MESSIDOR database"
+          }
+        ]
+      },
+      {
+        "name": "MESSIDOR",
+        "canonical_name": "MESSIDOR",
+        "url": "http://messidor.crihan.fr/",
+        "size": "1,200 images",
+        "sources": [
+          "MESSIDOR database"
+        ],
+        "subjects_or_variables": [
+          "normal",
+          "DR-1",
+          "DR-2",
+          "DR-3"
+        ],
+        "split_or_usage": null,
+        "details": "Images are in TIFF format with three different resolutions; 2,240×1,488, 1,440×960, and 2,304×1,536 pixels.",
+        "evidence": [
+          {
+            "section": "3. RESULTS AND DISCUSSIONS",
+            "quote": "The performance of AQDRS by DRN for grading DR is evaluated by using the standard set of fundus images available in MESSIDOR database"
+          }
+        ]
+      },
+      {
+        "name": "Messidor Database",
+        "canonical_name": "Messidor",
+        "url": "https://www.messidor.com/",
+        "size": null,
+        "sources": [
+          "Publicly Distributed Image Database"
+        ],
+        "subjects_or_variables": [
+          "Retinal Fundus Images"
+        ],
+        "split_or_usage": null,
+        "details": "Used for diabetic retinopathy grading.",
+        "evidence": [
+          {
+            "section": "ABSTRACT",
+            "quote": "the messidor database"
+          }
+        ]
+      }
+    ],
+    "methods": [
+      {
+        "name": "Deep retino-network (DRN)",
+        "details": "Consists of convolution layers, max-pooling layers, and a fully connected layer (FCL) for AQDRS. Feed-forward neural network is employed for classification.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "ABSTRACT",
+            "quote": "A DRN consists of convolution layer and max-pooling layers to extract the deep retina features and fully connected layer (FCL) for AQDRS where feed-forward neural network is employed for the classification."
+          },
+          {
+            "section": "1. INTRODUCTION",
+            "quote": "the main objective of this work is to create an efficient architecture capable of providing an accurate and dependable classification of DR stages by making use of fundus images."
+          },
+          {
+            "section": "2. METHODS AND MATERIALS",
+            "quote": "Prior to the classification by DRN, the fundus images are down-sampled to a fixed resolution"
+          }
+        ]
+      },
+      {
+        "name": "Deep retino-network",
+        "details": "Used for automatic quantification of diabetic retinopathy.",
+        "parameters": [
+          "Number of nodes in the hidden layer (m)",
+          "Slope of the sigmoid function (𝛽)",
+          "Bias (b)",
+          "Backpropagation algorithm for training"
+        ],
+        "evidence": [
+          {
+            "section": "1. INTRODUCTION",
+            "quote": "A deep learning algorithm is tested in [5] for grading DR from fundus images."
+          },
+          {
+            "section": "𝐸 = 2 1 ∑𝑚 𝑖=1 {𝑡𝑖 − 𝑓𝑖(𝑛𝑒𝑡𝑖)}2",
+            "quote": "𝑛𝑒𝑡𝑖 = ∑𝑗=1 𝑤𝑖𝑗𝑜𝑗+𝑏"
+          },
+          {
+            "section": "𝐸 = 2 1 ∑𝑚 𝑖=1 {𝑡𝑖 − 𝑓𝑖(𝑛𝑒𝑡𝑖)}2",
+            "quote": "Neural networks may effectively capture and learn complicated patterns and correlations by using the hidden layers with nonlinear activation functions."
+          }
+        ]
+      },
+      {
+        "name": "Inception-v3",
+        "details": "Employed for the analysis of fundus images.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "1. INTRODUCTION",
+            "quote": "The inception-v3 architecture is employed for the analysis."
+          }
+        ]
+      },
+      {
+        "name": "ResNet50",
+        "details": "Used with transfer learning for DR classification.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "1. INTRODUCTION",
+            "quote": "It uses transfer learning of ResNet50 for the classification."
+          }
+        ]
+      },
+      {
+        "name": "Gaussian low-pass filtering",
+        "details": "Used for down-sampling the image to reduce its size.",
+        "parameters": [
+          "sigma (𝜎) of Gaussian distribution",
+          "kernel size"
+        ],
+        "evidence": [
+          {
+            "section": "2.1. Down-sampling scheme",
+            "quote": "Here the Gaussian low-pass filtering [23] is chosen as it is commonly used."
+          },
+          {
+            "section": "2.1. Down-sampling scheme",
+            "quote": "The size of the kernel and the value of sigma determine the strength and extent of the smoothing effect."
+          }
+        ]
+      },
+      {
+        "name": "Bicubic interpolation",
+        "details": "Used after applying the Gaussian low-pass filter to down-sample the image to 256x256 pixels.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "2.1. Down-sampling scheme",
+            "quote": "Then it is down-sampled to obtain an image of reduced size (256×256 pixels) by Bicubic interpolation [24]."
+          }
+        ]
+      },
+      {
+        "name": "Deep retino network (DRN)",
+        "details": "Consists of convolution layers, max-pooling layers, and fully connected layers for automatic quantification of diabetic retinopathy.",
+        "parameters": [
+          "Convolution filter size: 3×3",
+          "Max pooling layer size: 2×2 with stride 2",
+          "Activation function: ReLU",
+          "Backpropagation for weight updates"
+        ],
+        "evidence": [
+          {
+            "section": "2.2. Deep retino network",
+            "quote": "A DRN consists of convolution layer and max-pooling layers to extract the deep retina features and fully connected layer (FCL) for AQDRS."
+          },
+          {
+            "section": "2.2. Deep retino network",
+            "quote": "It uses a simple arrangement with convolution filter of size 3×3 and max pooling layer of size 2×2 with stride 2."
+          },
+          {
+            "section": "2.2. Deep retino network",
+            "quote": "then passed to the next convolution layer and the ReLU activation is used in each convolution layer."
+          }
+        ]
+      },
+      {
+        "name": "AQDRS (Automatic Quantification of Diabetic Retinopathy Severity) by DRN (Deep Retino-Network)",
+        "details": "Used for grading diabetic retinopathy severity.",
+        "parameters": [
+          "Mini Batch Size: 32",
+          "No. of epochs: 50",
+          "Initial learning rate: 3e-4",
+          "Learn rate reschedule: Piecewise",
+          "Validation frequency: 50",
+          "L2 regularization: 0.0005",
+          "Learn rate- Drop factor: 0.4",
+          "Learn rate- Drop Period: 3"
+        ],
+        "evidence": [
+          {
+            "section": "3. RESULTS AND DISCUSSIONS",
+            "quote": "The hyper-parameters of the proposed DRN system for AQDRS are shown in Table 1."
+          }
+        ]
+      },
+      {
+        "name": "AQDRS (Automatic Quantification of Diabetic Retinopathy Severity) system",
+        "details": "Includes deep feature extraction using convolution layers and pooling layers, followed by classification using a feed-forward neural network.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "1. INTRODUCTION",
+            "quote": "It performs all the necessary tasks including deep feature extraction and classification."
+          }
+        ]
+      },
+      {
+        "name": "VGG",
+        "details": "Used as a baseline model for comparison.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "3. RESULTS AND DISCUSSIONS",
+            "quote": "VGG [20] and ResNet [21] attain 90.23% and 91.52%, respectively."
+          }
+        ]
+      },
+      {
+        "name": "ResNet",
+        "details": "Used as a baseline model for comparison.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "3. RESULTS AND DISCUSSIONS",
+            "quote": "VGG [20] and ResNet [21] attain 90.23% and 91.52%, respectively."
+          }
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "claim": "The AQDRS by DRN can extract relevant discriminative information for grading the fundus image.",
+        "values": [
+          "97.9% accuracy on normal images",
+          "95.3% accuracy on DR images"
+        ],
+        "evidence": [
+          {
+            "section": "ABSTRACT",
+            "quote": "Results show that the AQDRS by DRN can able to extract the relevant discriminative information for grading the fundus image. The average accuracy on normal images in MESSIDOR database is 97.9% and it is 95.3% for DR images."
+          }
+        ]
+      },
+      {
+        "claim": "Performance of the proposed DRN architecture on MESSIDOR database",
+        "values": [
+          "97.9% accuracy on normal images",
+          "95.3% accuracy for DR images"
+        ],
+        "evidence": [
+          {
+            "section": "1. INTRODUCTION",
+            "quote": "it gives average accuracy of 97.9% on normal images and 95.3% for DR images."
+          }
+        ]
+      },
+      {
+        "claim": "The AQDRS system has 96.67% accuracy for the classification of normal fundus images.",
+        "values": [
+          "96.67% accuracy"
+        ],
+        "evidence": [
+          {
+            "section": "3. RESULTS AND DISCUSSIONS",
+            "quote": "It can be seen from Table 5 that the individual accuracies for each grade are 94.5% (DR-0), 96.00% (DR-1) and 98.67% (DR-2). It is observed that the AQDRS system has 96.67% accuracy for the classification of normal fundus images."
+          }
+        ]
+      },
+      {
+        "claim": "The AQDRS system has the highest sensitivity of 94.76%.",
+        "values": [
+          "94.76% sensitivity"
+        ],
+        "evidence": [
+          {
+            "section": "3. RESULTS AND DISCUSSIONS",
+            "quote": "It can be seen from Figure 6 that the proposed AQDRS system has the highest sensitivity of 94.76%, followed closely by AlexNet [22] at 92.24%"
+          }
+        ]
+      },
+      {
+        "claim": "The AQDRS system has the highest specificity of 96.67%.",
+        "values": [
+          "96.67% specificity"
+        ],
+        "evidence": [
+          {
+            "section": "3. RESULTS AND DISCUSSIONS",
+            "quote": "Specificity is also highest in the proposed system at 96.67%, with AlexNet [22] close behind at 94.5"
+          }
+        ]
+      },
+      {
+        "claim": "The proposed AQDRS system outperforms VGG and ResNet in DR classification.",
+        "values": [
+          "96.46% overall accuracy",
+          "90.23% accuracy for VGG",
+          "91.52% accuracy for ResNet"
+        ],
+        "evidence": [
+          {
+            "section": "3. RESULTS AND DISCUSSIONS",
+            "quote": "The proposed AQDRS system demonstrates a significant advantage over other architectures, achieving 96.46% of overall accuracy, while VGG [20] and ResNet [21] attain 90.23% and 91.52%, respectively."
+          }
+        ]
+      }
+    ],
+    "explicit_limitations": [
+      {
+        "description": "Future work includes improving the performance of the AQDRS system to classify mild DR by fine-tuning the DRN and incorporating effective preprocessing techniques.",
+        "evidence": [
+          {
+            "section": "3. RESULTS AND DISCUSSIONS",
+            "quote": "In future, the performance of the AQDRS system to classify the mild DR can be improved by fine tuning the arrangements of the DRN and including exact pre-processing techniques which shows the structures of DR effectively."
+          }
+        ]
+      }
+    ],
+    "observed_failure_cases": []
+  }
+}

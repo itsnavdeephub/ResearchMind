@@ -149,4 +149,7 @@ if __name__ == "__main__":
         results
     )
 
-    retriever.database.client.close()
+    try:
+        retriever.database.close()
+    except Exception:
+        pass

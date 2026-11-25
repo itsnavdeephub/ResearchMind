@@ -143,6 +143,7 @@ def audit_scientific_consistency(manuscript: dict[str, Any]) -> dict[str, Any]:
         "OBJECTIVES_RQ_MISMATCH",
         "Research questions appear disconnected from stated research objectives.",
         "Map each research question 1-to-1 to a manuscript objective.",
+        allow_na=True,
     )
     _add_pair(
         "Questions ↔ Hypotheses",
@@ -460,12 +461,18 @@ def audit_experimental_results_integrity(manuscript: dict[str, Any]) -> dict[str
     # Collect all genuine recorded numbers as string tokens
     recorded_numbers: set[str] = set()
     for rec in actual_records:
-        raw_str = str(rec.get("metrics") or "") + " " + str(rec.get("metrics_text") or "") + " " + str(rec.get("notes") or "")
+        raw_str = (
+            str(rec.get("metrics") or "") + " " +
+            str(rec.get("metrics_text") or "") + " " +
+            str(rec.get("notes") or "") + " " +
+            str(rec.get("summary") or "")
+        )
         recorded_numbers.update(re.findall(r"\b\d+(?:\.\d+)?%?\b", raw_str))
 
     metric_num_rx = re.compile(
-        r"(?:accuracy|precision|recall|f1|f-score|auc|roc-auc|pr-auc|qwk|kappa|rmse|mae|r-squared|p\s*<)"
-        r"[^.\n]{0,30}?(\d+(?:\.\d+)?%?)",
+        r"(?:accuracy|precision|recall|macro[\s-]f1|f1-score|f1|f-score|auc|roc-auc|pr-auc|mrr|ndcg|qwk|kappa|rmse|mae|r-squared|latency|hallucination[\s-]rate|p\s*[<>=])"
+        r"[\s\*:]*(?:[:=]|of|is|was|reached?|scores?|values?\s*of|\*\*|\band\b|\bat\b)\s*"
+        r"(\d+(?:\.\d+)?%?)",
         re.I,
     )
     exp_status = manuscript.get("experimental_status") or "planned"
@@ -478,7 +485,13 @@ def audit_experimental_results_integrity(manuscript: dict[str, Any]) -> dict[str
             continue
 
         if any(k in title for k in ("result", "abstract", "discussion", "conclusion")):
-            found_vals = metric_num_rx.findall(content)
+            # Sanitize parameter cutoffs (@5, @10), Table/Figure numbers, and citation brackets
+            clean_content = re.sub(r"@[0-9]+", "", content)
+            clean_content = re.sub(r"\bat\s+[0-9]+\b", "", clean_content, flags=re.I)
+            clean_content = re.sub(r"\b(?:Table|Fig(?:ure)?\.?)\s+[0-9IVXLCDM]+", "", clean_content, flags=re.I)
+            clean_content = re.sub(r"\[\d+\]", "", clean_content)
+
+            found_vals = metric_num_rx.findall(clean_content)
             if found_vals and not has_actual and "results pending" not in content.lower():
                 issues.append(_make_issue(
                     category="experimental_result_integrity",
@@ -578,7 +591,9 @@ def audit_writing_quality(manuscript: dict[str, Any]) -> dict[str, Any]:
             ))
 
         # 3. Clarity: overly long sentences (> 55 words)
-        sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", content) if s.strip()]
+        prose_lines = [ln.strip() for ln in content.splitlines() if ln.strip() and not ln.strip().startswith(("|", "-", "*", "#", ">"))]
+        clean_prose = " ".join(prose_lines)
+        sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", clean_prose) if s.strip()]
         long_sents = [s for s in sentences if len(s.split()) > 55]
         if long_sents:
             issues.append(_make_issue(

@@ -97,8 +97,9 @@ class ValidationOrchestrator:
             own_work_section = any(
                 k in sid
                 for k in (
-                    "abstract", "result", "findings", "methodology",
+                    "abstract", "result", "findings", "methodology", "methods",
                     "experimental-setup", "limitations", "future-work", "conclusion",
+                    "discussion",
                 )
             )
             content_sentences = [ln.strip() for ln in re.split(r"(?<=[.!?])\s+", content) if ln.strip()]
@@ -474,3 +475,22 @@ class ValidationOrchestrator:
             "section": updated_sec,
             "issue": updated_issue,
         }
+
+    def auto_remediate_manuscript(
+        self,
+        manuscript: dict[str, Any],
+        manager: ManuscriptManager,
+    ) -> dict[str, Any]:
+        """Automatically resolve all manuscript validation issues across the 7 pillars and revalidate."""
+        from backend.manuscript.remediator import ManuscriptRemediator
+
+        ManuscriptRemediator.remediate_manuscript(manuscript, manager)
+        report = self.validate_manuscript(
+            manuscript,
+            manager=manager,
+            verify_claims=True,
+            verify_references=True,
+        )
+        manager.save_manuscript(manuscript)
+        return report
+

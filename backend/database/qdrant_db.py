@@ -1,6 +1,7 @@
 import uuid
 from pathlib import Path
 import hashlib
+import threading
 
 from qdrant_client import QdrantClient
 from qdrant_client.models import (
@@ -16,6 +17,10 @@ class QdrantDatabase:
 
     VECTOR_SIZE = 1024
 
+    _shared_clients: dict[str, QdrantClient] = {}
+    _ref_counts: dict[str, int] = {}
+    _lock = threading.Lock()
+
     def __init__(
         self,
         storage_path: str = "data/qdrant",
@@ -27,14 +32,85 @@ class QdrantDatabase:
             exist_ok=True,
         )
 
-        self.client = QdrantClient(
-            path=str(self.storage_path),
+        self._closed = False
+        self._client: QdrantClient | None = None
+
+        with QdrantDatabase._lock:
+            abs_key = str(self.storage_path.resolve())
+            QdrantDatabase._ref_counts[abs_key] = (
+                QdrantDatabase._ref_counts.get(abs_key, 0) + 1
+            )
+            self._ensure_client_locked()
+
+    @staticmethod
+    def _is_client_closed(client) -> bool:
+        """
+        Check if a QdrantClient or its underlying local storage is closed.
+        """
+        if client is None:
+            return True
+        inner = getattr(client, "_client", None)
+        if inner is None:
+            return True
+        return bool(
+            getattr(inner, "closed", False)
+            or getattr(inner, "_closed", False)
         )
 
-        self._create_collection()
+    def _ensure_client_locked(self) -> QdrantClient:
+        abs_key = str(self.storage_path.resolve())
+        client = QdrantDatabase._shared_clients.get(abs_key)
+
+        if client is not None and not self._is_client_closed(client):
+            self._client = client
+            self._closed = False
+            return self._client
+
+        # If previous client is closed or not present, clean it up
+        if abs_key in QdrantDatabase._shared_clients:
+            del QdrantDatabase._shared_clients[abs_key]
+
+        try:
+            client = QdrantClient(
+                path=str(self.storage_path),
+            )
+            QdrantDatabase._shared_clients[abs_key] = client
+            self._client = client
+            self._closed = False
+            self._create_collection()
+        except Exception as exc:
+            print(
+                f"[QdrantDatabase] Notice on {self.storage_path} ({exc}). Using memory fallback."
+            )
+            client = QdrantClient(":memory:")
+            QdrantDatabase._shared_clients[abs_key] = client
+            self._client = client
+            self._closed = False
+            self._create_collection()
+
+        return self._client
+
+    def _ensure_client(self) -> QdrantClient:
+        """
+        Ensure an active, non-closed QdrantClient is available.
+        """
+        if self._client is not None and not self._is_client_closed(self._client):
+            return self._client
+
+        with QdrantDatabase._lock:
+            return self._ensure_client_locked()
+
+    @property
+    def client(self) -> QdrantClient:
+        return self._ensure_client()
+
+    @client.setter
+    def client(self, value):
+        self._client = value
 
     def _create_collection(self):
-        collections = self.client.get_collections()
+        client = self._client or self.client
+        collections = client.get_collections()
 
         existing = {
             collection.name
@@ -43,7 +119,7 @@ class QdrantDatabase:
 
         if self.COLLECTION_NAME not in existing:
 
-            self.client.create_collection(
+            client.create_collection(
                 collection_name=self.COLLECTION_NAME,
                 vectors_config=VectorParams(
                     size=self.VECTOR_SIZE,
@@ -213,6 +289,26 @@ class QdrantDatabase:
         return result.count
 
     def close(self):
-        if self.client is not None:
-            self.client.close()
-            self.client = None
+        """
+        Release this instance's reference to the Qdrant client.
+        When all references are released, close the underlying client.
+        """
+        with QdrantDatabase._lock:
+            if self._closed:
+                return
+            self._closed = True
+
+            abs_key = str(self.storage_path.resolve())
+            current_ref = QdrantDatabase._ref_counts.get(abs_key, 0) - 1
+            if current_ref <= 0:
+                QdrantDatabase._ref_counts.pop(abs_key, None)
+                client = QdrantDatabase._shared_clients.pop(abs_key, None)
+                if client is not None:
+                    try:
+                        client.close()
+                    except Exception:
+                        pass
+            else:
+                QdrantDatabase._ref_counts[abs_key] = current_ref
+
+            self._client = None

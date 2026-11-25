@@ -18,6 +18,7 @@ from docx import Document as DocxDocument
 from pypdf import PdfReader
 
 from backend.manuscript.journal_models import default_formatting_rules, make_rule_provenance
+from backend.manuscript.journal_retrieval.source_validator import normalize_docx_bytes
 
 
 def _extract_rules_from_plain_text(
@@ -170,7 +171,19 @@ class GuidelineExtractor:
         source_url: str | None = None,
         base_rules: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        doc = DocxDocument(str(docx_path))
+        try:
+            doc = DocxDocument(str(docx_path))
+        except Exception:
+            raw_b = docx_path.read_bytes()
+            norm_b = normalize_docx_bytes(raw_b)
+            if norm_b != raw_b:
+                try:
+                    docx_path.write_bytes(norm_b)
+                except Exception:
+                    pass
+            import io
+            doc = DocxDocument(io.BytesIO(norm_b))
+
         rules = copy.deepcopy(base_rules or default_formatting_rules())
         prov: list[dict[str, Any]] = []
 
@@ -196,6 +209,25 @@ class GuidelineExtractor:
             except Exception:
                 pass
 
+        # Inspect section multi-column properties
+        for sec in doc.sections:
+            try:
+                cols_elem = sec._sectPr.xpath("./w:cols")
+                if cols_elem:
+                    val = cols_elem[0].get("{http://schemas.openxmlformats.org/wordprocessingml/2006/main}num") or cols_elem[0].get("w:num")
+                    if val and val.isdigit() and int(val) in (1, 2):
+                        c_num = int(val)
+                        if c_num == 2:
+                            rules["formatting_requirements"]["column_layout"] = 2
+                            prov.append(make_rule_provenance(
+                                "formatting_requirements.column_layout", 2,
+                                source_url, docx_path.name,
+                                "Detected two-column section layout in DOCX template.", 0.95,
+                            ))
+                            break
+            except Exception:
+                pass
+
         try:
             normal_style = doc.styles["Normal"]
             if normal_style.font.name:
@@ -215,6 +247,18 @@ class GuidelineExtractor:
             pass
 
         body_text = "\n".join(p.text for p in doc.paragraphs if p.text.strip())
+        style_names = {s.name.lower() for s in doc.styles}
+        if "paper title" in style_names or "ieee" in docx_path.name.lower() or "ieee" in body_text[:1200].lower():
+            rules["formatting_requirements"]["column_layout"] = 2
+            rules["formatting_requirements"]["section_numbering"] = "roman"
+            rules["citation_and_references"]["citation_style"] = "ieee"
+            rules["citation_and_references"]["reference_ordering"] = "order_of_appearance"
+            prov.append(make_rule_provenance(
+                "formatting_requirements.column_layout", 2,
+                source_url, docx_path.name,
+                "Identified IEEE Transactions/Conference template characteristics.", 0.95,
+            ))
+
         rules, text_prov = _extract_rules_from_plain_text(body_text, source_url, docx_path.name, rules)
         prov.extend(text_prov)
         return {"formatting_requirements": rules, "provenance": prov, "extracted_text_length": len(body_text)}

@@ -110,7 +110,7 @@ JSON output:"""
                 "temperature": 0.1,
                 "max_tokens": 1000,
             },
-            timeout=25,
+            timeout=5.0,
         )
 
         if not response.ok:
