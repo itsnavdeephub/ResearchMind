@@ -59,17 +59,55 @@ class ExportEngine:
         return d
 
     @staticmethod
-    def _clean_markdown_line(text: str) -> str:
-        """Strip simple markdown heading/bold markers cleanly for DOCX/PDF rendering without altering words/numbers."""
+    def _stash_math_spans(text: str, normalize_display_tex: bool = False) -> tuple[str, list[str]]:
+        """Replace LaTeX math spans with placeholders so inline markdown rules handle emphasis spanning math."""
+        math_spans: list[str] = []
+
+        def _stash(m: re.Match[str]) -> str:
+            val = m.group(0)
+            if normalize_display_tex and val.startswith("$$") and val.endswith("$$"):
+                val = f"\\[\n{val[2:-2].strip()}\n\\]"
+            idx_m = len(math_spans)
+            math_spans.append(val)
+            return f"\x00MATHSPAN{idx_m}\x00"
+
+        stashed = re.sub(r"\$\$[\s\S]*?\$\$|\$[^$\n]+\$", _stash, text or "")
+        return stashed, math_spans
+
+    @staticmethod
+    def _clean_markdown_heading_only(text: str) -> str:
         t = re.sub(r"^#{1,6}\s+", "", (text or "").strip())
-        t = t.replace("**", "")
-        t = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", t)
-        return t
+        t = re.sub(r"`([^`\n]+)`", r"\1", t)
+        return re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", t)
+
+    @classmethod
+    def _clean_markdown_line(cls, text: str) -> str:
+        """Strip simple markdown heading/bold/italic/code markers cleanly for DOCX/PDF rendering without altering math or numbers."""
+        t = re.sub(r"^#{1,6}\s+", "", (text or "").strip())
+        stashed, math_spans = cls._stash_math_spans(t)
+        s = re.sub(r"`([^`\n]+)`", r"\1", stashed)
+        s = s.replace("**", "")
+        s = re.sub(r"(?<!\*)\*([^*\n]+?)\*(?!\*)", r"\1", s)
+        for idx_m, m_val in enumerate(math_spans):
+            s = s.replace(f"\x00MATHSPAN{idx_m}\x00", m_val)
+        return re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", s)
 
     @staticmethod
     def _html_escape(text: str) -> str:
         t = (text or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
         return re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", t)
+
+    @classmethod
+    def _md_to_html_inline(cls, text: str) -> str:
+        """Escape HTML special chars and convert markdown bold/italic/code outside math spans for ReportLab paragraphs."""
+        escaped = cls._html_escape(text or "")
+        stashed, math_spans = cls._stash_math_spans(escaped)
+        s = re.sub(r"`([^`\n]+)`", lambda m: f'<font name="Courier">{m.group(1)}</font>', stashed)
+        s = re.sub(r"\*\*(.+?)\*\*", lambda m: f"<b>{m.group(1)}</b>", s)
+        s = re.sub(r"(?<!\*)\*([^*\n]+?)\*(?!\*)", lambda m: f"<i>{m.group(1)}</i>", s)
+        for idx_m, m_val in enumerate(math_spans):
+            s = s.replace(f"\x00MATHSPAN{idx_m}\x00", m_val)
+        return s
 
     @staticmethod
     def _is_markdown_table(block: str) -> bool:
@@ -308,11 +346,14 @@ class ExportEngine:
                         for r_idx, row in enumerate(table_rows):
                             for c_idx, cell in enumerate(row):
                                 if c_idx < num_cols:
-                                    tbl.cell(r_idx, c_idx).text = cell
-                elif block.startswith("####"):
-                    _add_heading(self._clean_markdown_line(block), level=3)
+                                    tbl.cell(r_idx, c_idx).text = self._clean_markdown_line(cell)
                 elif block.startswith("###"):
-                    _add_heading(self._clean_markdown_line(block), level=2)
+                    lines_b = block.splitlines()
+                    lvl = 3 if lines_b[0].strip().startswith("####") else 2
+                    _add_heading(self._clean_markdown_line(lines_b[0]), level=lvl)
+                    rest_b = "\n".join(lines_b[1:]).strip()
+                    if rest_b:
+                        _add_body_para(self._clean_markdown_line(rest_b))
                 else:
                     _add_body_para(self._clean_markdown_line(block))
 
@@ -455,10 +496,10 @@ class ExportEngine:
             body = strip_redundant_leading_heading(sec["formatted_content"] or "", heading)
 
             if sid == "abstract" and is_two_col:
-                story.append(Paragraph(f"<b><i>Abstract</i>—{self._html_escape(body.strip())}</b>", body_style))
+                story.append(Paragraph(f"<b><i>Abstract</i>—</b>{self._md_to_html_inline(body.strip())}", body_style))
                 continue
             elif sid == "keywords" and is_two_col:
-                story.append(Paragraph(f"<b><i>Index Terms</i>—{self._html_escape(body.strip())}</b>", body_style))
+                story.append(Paragraph(f"<b><i>Index Terms</i>—</b>{self._md_to_html_inline(body.strip())}", body_style))
                 story.append(Spacer(1, 0.08 * inch))
                 continue
 
@@ -474,7 +515,7 @@ class ExportEngine:
                             for c_idx in range(num_cols):
                                 cell_val = row[c_idx] if c_idx < len(row) else ""
                                 st = table_hdr_style if r_idx == 0 else table_cell_style
-                                row_cells.append(Paragraph(self._html_escape(cell_val), st))
+                                row_cells.append(Paragraph(self._md_to_html_inline(cell_val), st))
                             table_data.append(row_cells)
                         cell_w = col_w / max(1, num_cols)
                         t = Table(table_data, colWidths=[cell_w] * num_cols)
@@ -491,12 +532,15 @@ class ExportEngine:
                         story.append(Spacer(1, 0.04 * inch))
                         story.append(t)
                         story.append(Spacer(1, 0.06 * inch))
-                elif block.startswith("####"):
-                    story.append(Paragraph(self._html_escape(self._clean_markdown_line(block)), h3_style))
                 elif block.startswith("###"):
-                    story.append(Paragraph(self._html_escape(self._clean_markdown_line(block)), h2_style))
+                    lines_b = block.splitlines()
+                    st_h = h3_style if lines_b[0].strip().startswith("####") else h2_style
+                    story.append(Paragraph(self._html_escape(self._clean_markdown_line(lines_b[0])), st_h))
+                    rest_b = "\n".join(lines_b[1:]).strip()
+                    if rest_b:
+                        story.append(Paragraph(self._md_to_html_inline(self._clean_markdown_heading_only(rest_b)), body_style))
                 else:
-                    story.append(Paragraph(self._html_escape(self._clean_markdown_line(block)), body_style))
+                    story.append(Paragraph(self._md_to_html_inline(self._clean_markdown_heading_only(block)), body_style))
 
         for decl in formatted.get("declarations_to_include") or []:
             story.append(Paragraph(self._html_escape(decl["heading"].upper() if is_two_col else decl["heading"]), h1_style))
@@ -556,10 +600,155 @@ class ExportEngine:
 
     @staticmethod
     def _escape_tex(text: str) -> str:
-        t = (text or "")
-        for ch, esc in (("\\", "\\textbackslash{}"), ("&", "\\&"), ("%", "\\%"), ("#", "\\#"), ("_", "\\_")):
-            t = t.replace(ch, esc)
+        t = text or ""
+        replacements = {
+            "\\": r"\textbackslash{}",
+            "{": r"\{",
+            "}": r"\}",
+            "&": r"\&",
+            "%": r"\%",
+            "#": r"\#",
+            "_": r"\_",
+            "^": r"\textasciicircum{}",
+            "~": r"\textasciitilde{}",
+        }
+        pattern = re.compile("|".join(re.escape(k) for k in replacements))
+        return pattern.sub(lambda m: replacements[m.group(0)], t)
+
+    @staticmethod
+    def _cite_tokens_to_tex(text: str) -> str:
+        """Convert [1], [1, 2], [1], [2], and [1-3] bracket markers into valid \\cite{...} commands."""
+        def _expand_list(nums_str: str) -> str:
+            keys: list[str] = []
+            for part in re.split(r"\s*,\s*", nums_str):
+                part = part.strip().strip("[]")
+                m_range = re.match(r"^(\d+)\s*[-–]\s*(\d+)$", part)
+                if m_range:
+                    a, b = int(m_range.group(1)), int(m_range.group(2))
+                    if a <= b and (b - a) <= 20:
+                        keys.extend(f"ref{k}" for k in range(a, b + 1))
+                elif part.isdigit():
+                    keys.append(f"ref{part}")
+            return f"\\cite{{{','.join(keys)}}}" if keys else nums_str
+
+        # Merge adjacent bracket citations like [11], [13], [14] into one \cite{ref11,ref13,ref14}
+        t = re.sub(
+            r"\[(\d+)\](?:\s*,\s*\[(\d+)\])+",
+            lambda m: "\\cite{" + ",".join(f"ref{n}" for n in re.findall(r"\d+", m.group(0))) + "}",
+            text,
+        )
+        # Convert comma/range groups inside brackets [1, 2] or [1-3]
+        t = re.sub(
+            r"\[(\d+(?:\s*[-–]\s*\d+)?(?:\s*,\s*\d+(?:\s*[-–]\s*\d+)?)*)\]",
+            lambda m: _expand_list(m.group(1)),
+            t,
+        )
         return t
+
+    @classmethod
+    def _inline_md_to_tex(cls, text: str) -> str:
+        """Escape LaTeX prose safely while preserving $...$ / $$...$$ math and converting bold/italic/code/citations."""
+        stashed, math_spans = cls._stash_math_spans(text or "", normalize_display_tex=True)
+        code_spans: list[str] = []
+
+        def _stash_code(m: re.Match[str]) -> str:
+            idx_c = len(code_spans)
+            code_spans.append(f"\\texttt{{{cls._escape_tex(m.group(1))}}}")
+            return f"\x00CODESPAN{idx_c}\x00"
+
+        with_codes = re.sub(r"`([^`\n]+)`", _stash_code, stashed)
+        seg = cls._escape_tex(with_codes)
+        seg = re.sub(r"\*\*(.+?)\*\*", lambda m: f"\\textbf{{{m.group(1)}}}", seg)
+        seg = re.sub(r"(?<!\*)\*([^*\n]+?)\*(?!\*)", lambda m: f"\\textit{{{m.group(1)}}}", seg)
+        seg = cls._cite_tokens_to_tex(seg)
+        for idx_c, code_tex in enumerate(code_spans):
+            seg = seg.replace(f"\x00CODESPAN{idx_c}\x00", code_tex)
+        for idx_m, math_tex in enumerate(math_spans):
+            seg = seg.replace(f"\x00MATHSPAN{idx_m}\x00", math_tex)
+        return seg.replace("`", "\\textasciigrave{}")
+
+    @classmethod
+    def _markdown_to_tex(cls, body: str) -> str:
+        """Convert markdown section body (headings, tables, lists, equations, citations) cleanly into LaTeX."""
+        blocks = [b.strip() for b in re.split(r"\n\s*\n", body or "") if b.strip()]
+        out_blocks: list[str] = []
+        table_idx = 0
+
+        for block in blocks:
+            if cls._is_markdown_table(block):
+                table_idx += 1
+                rows = cls._parse_markdown_table(block)
+                if not rows:
+                    continue
+                num_cols = max(len(r) for r in rows)
+                col_spec = "l" + ("c" * max(0, num_cols - 1))
+                tlines = [
+                    "\\begin{table}[t]",
+                    "\\centering",
+                    f"\\caption{{Empirical Summary Table {table_idx}}}",
+                    f"\\begin{{tabular}}{{{col_spec}}}",
+                    "\\toprule",
+                ]
+                for r_idx, row in enumerate(rows):
+                    cells = [cls._inline_md_to_tex(row[c] if c < len(row) else "") for c in range(num_cols)]
+                    tlines.append(" & ".join(cells) + " \\\\")
+                    if r_idx == 0:
+                        tlines.append("\\midrule")
+                tlines.extend(["\\bottomrule", "\\end{tabular}", "\\end{table}"])
+                out_blocks.append("\n".join(tlines))
+                continue
+
+            lines = block.splitlines()
+            first = lines[0].strip()
+            # Handle blocks starting with ### / #### / ##### subheadings (followed optionally by prose lines)
+            m_sub = re.match(r"^(#{3,6})\s+(.+)$", first)
+            if m_sub:
+                hashes, title_raw = m_sub.group(1), m_sub.group(2).strip()
+                cmd = "\\subsubsection" if len(hashes) >= 5 else "\\subsection"
+                out_blocks.append(f"{cmd}{{{cls._inline_md_to_tex(title_raw)}}}")
+                rest = "\n".join(lines[1:]).strip()
+                if rest:
+                    out_blocks.append(cls._markdown_to_tex(rest))
+                continue
+
+            # Split block into contiguous prose, bullet-list, and ordered-list runs
+            runs: list[tuple[str, list[str]]] = []
+            for ln in lines:
+                s = ln.strip()
+                if not s:
+                    continue
+                if re.match(r"^[-*]\s+", s):
+                    kind = "ul"
+                elif re.match(r"^\d+\.\s+", s):
+                    kind = "ol"
+                else:
+                    kind = "p"
+                if runs and runs[-1][0] == kind:
+                    runs[-1][1].append(s)
+                else:
+                    runs.append((kind, [s]))
+
+            if any(k in ("ul", "ol") for k, _ in runs):
+                for kind, rlines in runs:
+                    if kind == "ul":
+                        items = [
+                            "  \\item " + cls._inline_md_to_tex(re.sub(r"^[-*]\s+", "", item))
+                            for item in rlines
+                        ]
+                        out_blocks.append("\\begin{itemize}\n" + "\n".join(items) + "\n\\end{itemize}")
+                    elif kind == "ol":
+                        items = [
+                            "  \\item " + cls._inline_md_to_tex(re.sub(r"^\d+\.\s+", "", item))
+                            for item in rlines
+                        ]
+                        out_blocks.append("\\begin{enumerate}\n" + "\n".join(items) + "\n\\end{enumerate}")
+                    else:
+                        out_blocks.append(cls._inline_md_to_tex(" ".join(rlines)))
+                continue
+
+            out_blocks.append(cls._inline_md_to_tex(block))
+
+        return "\n\n".join(out_blocks)
 
     @staticmethod
     def _check_latex_class_available(latex_class: str) -> dict[str, Any]:
@@ -603,10 +792,10 @@ class ExportEngine:
         sources = manuscript.get("citations") or []
         for idx, s in enumerate(sources, start=1):
             key = f"ref{idx}"
-            authors = " and ".join(s.get("authors") or ["Unknown"])
-            title = str(s.get("title") or "Untitled").replace("{", "").replace("}", "")
+            authors = " and ".join(s.get("authors") or ["Unknown"]).replace("&", "\\&")
+            title = str(s.get("title") or "Untitled").replace("{", "").replace("}", "").replace("&", "\\&")
             year = str(s.get("publication_year") or s.get("year") or "n.d.")
-            journal = str(s.get("journal") or s.get("venue") or "").strip()
+            journal = str(s.get("journal") or s.get("venue") or "").strip().replace("&", "\\&")
             raw_doi = str(s.get("doi") or "").strip()
             doi = raw_doi
             if doi.startswith("https://doi.org/"):
@@ -627,13 +816,21 @@ class ExportEngine:
         tex_lines = [
             f"\\documentclass[{cls_opts}]{{{latex_class}}}",
             "\\usepackage[utf8]{inputenc}",
-            "\\usepackage{amsmath,amssymb,graphicx,hyperref,microtype}",
+            "\\usepackage[T1]{fontenc}",
+            "\\usepackage{amsmath,amssymb,booktabs,graphicx,hyperref,microtype}",
             "",
             f"\\title{{{self._escape_tex(formatted.get('title') or 'Research Manuscript')}}}",
         ]
         authors = formatted.get("authors") or []
         if authors:
-            auth_str = " \\and ".join(self._escape_tex(a.get("name", "")) for a in authors if isinstance(a, dict))
+            author_blocks = []
+            for a in authors:
+                if not isinstance(a, dict):
+                    continue
+                nm = self._escape_tex(a.get("name", ""))
+                aff = self._escape_tex(a.get("affiliation", ""))
+                author_blocks.append(f"{nm}\\\\\\small {aff}" if aff else nm)
+            auth_str = " \\and ".join(author_blocks) if author_blocks else "ResearchMind Author"
             tex_lines.append(f"\\author{{{auth_str}}}")
         else:
             tex_lines.append("\\author{ResearchMind Author}")
@@ -644,14 +841,15 @@ class ExportEngine:
             if sid in ("title", "references"):
                 continue
             body_clean = strip_redundant_leading_heading(sec["formatted_content"] or "", sec["formatted_heading"])
-            body_clean = self._clean_markdown_line(body_clean)
-            # Convert numeric citations [1] into \cite{ref1}
-            body_tex = self._escape_tex(body_clean)
-            body_tex = re.sub(r"\[(\d+)\]", lambda m: f"\\cite{{ref{m.group(1)}}}", body_tex)
+            body_tex = self._markdown_to_tex(body_clean)
             if sid == "abstract":
                 tex_lines.extend(["\\begin{abstract}", body_tex, "\\end{abstract}", ""])
             elif sid == "keywords":
-                tex_lines.extend([f"\\paragraph*{{Keywords:}} {body_tex.replace('Keywords:', '').strip()}", ""])
+                kw_body = re.sub(r"^(?:Index\s+Terms|Keywords)\s*[:—-]\s*", "", body_tex, flags=re.I).strip()
+                if latex_class == "IEEEtran":
+                    tex_lines.extend(["\\begin{IEEEkeywords}", kw_body, "\\end{IEEEkeywords}", ""])
+                else:
+                    tex_lines.extend([f"\\paragraph*{{Keywords:}} {kw_body}", ""])
             else:
                 sec_name = re.sub(r"^(?:[IVX]+|\d+)[\.\s]+", "", sec["formatted_heading"]).strip()
                 tex_lines.extend([f"\\section{{{self._escape_tex(sec_name)}}}", body_tex, ""])

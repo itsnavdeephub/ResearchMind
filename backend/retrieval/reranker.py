@@ -1,6 +1,7 @@
 
 from __future__ import annotations
 
+import threading
 from typing import Any, Dict, List, Optional
 
 import torch
@@ -45,6 +46,10 @@ class BGEReranker:
 
     MODEL_NAME = "BAAI/bge-reranker-v2-m3"
 
+    _model_cache: Dict[tuple[str, str], tuple[Any, Any]] = {}
+    _model_locks: Dict[tuple[str, str], threading.Lock] = {}
+    _cache_lock = threading.Lock()
+
     def __init__(
         self,
         device: Optional[str] = None,
@@ -86,39 +91,20 @@ class BGEReranker:
         self.batch_size = batch_size
         self.max_length = max_length
 
-        print(
-            f"Loading reranker on {self.device}..."
-        )
+        cache_key = (self.MODEL_NAME, self.device)
+        with BGEReranker._cache_lock:
+            if cache_key not in BGEReranker._model_cache:
+                print(f"Loading reranker on {self.device}...")
+                tokenizer = AutoTokenizer.from_pretrained(self.MODEL_NAME)
+                model = AutoModelForSequenceClassification.from_pretrained(self.MODEL_NAME)
+                model.to(self.device)
+                model.eval()
+                BGEReranker._model_cache[cache_key] = (tokenizer, model)
+                BGEReranker._model_locks[cache_key] = threading.Lock()
+                print("BGE reranker loaded.")
 
-        # --------------------------------------------------
-        # Tokenizer
-        # --------------------------------------------------
-
-        self.tokenizer = (
-            AutoTokenizer.from_pretrained(
-                self.MODEL_NAME
-            )
-        )
-
-        # --------------------------------------------------
-        # Model
-        # --------------------------------------------------
-
-        self.model = (
-            AutoModelForSequenceClassification.from_pretrained(
-                self.MODEL_NAME
-            )
-        )
-
-        self.model.to(
-            self.device
-        )
-
-        self.model.eval()
-
-        print(
-            "BGE reranker loaded."
-        )
+            self.tokenizer, self.model = BGEReranker._model_cache[cache_key]
+            self._infer_lock = BGEReranker._model_locks[cache_key]
 
     # ==========================================================
     # SCORE QUERY-DOCUMENT PAIRS
@@ -174,56 +160,47 @@ class BGEReranker:
             ]
 
             # --------------------------------------------------
-            # Tokenize query-document pairs
+            # Tokenize & infer under per-model lock (Rust fast
+            # tokenizers are not thread-safe across threads).
             # --------------------------------------------------
 
-            inputs = self.tokenizer(
-                queries,
-                batch_documents,
-                padding=True,
-                truncation=True,
-                max_length=self.max_length,
-                return_tensors="pt",
-            )
-
-            # --------------------------------------------------
-            # Move tensors to device
-            # --------------------------------------------------
-
-            inputs = {
-                key: value.to(self.device)
-                for key, value in inputs.items()
-            }
-
-            # --------------------------------------------------
-            # Inference
-            # --------------------------------------------------
-
-            with torch.no_grad():
-                outputs = self.model(
-                    **inputs
+            with self._infer_lock:
+                inputs = self.tokenizer(
+                    queries,
+                    batch_documents,
+                    padding=True,
+                    truncation=True,
+                    max_length=self.max_length,
+                    return_tensors="pt",
                 )
 
-            logits = outputs.logits
+                inputs = {
+                    key: value.to(self.device)
+                    for key, value in inputs.items()
+                }
 
-            # BGE reranker normally returns one logit
-            # per query-document pair.
-            if logits.ndim == 2 and logits.shape[1] == 1:
-                batch_scores = (
-                    logits[:, 0]
-                    .float()
-                    .cpu()
-                    .tolist()
-                )
+                with torch.no_grad():
+                    outputs = self.model(
+                        **inputs
+                    )
 
-            else:
-                batch_scores = (
-                    logits
-                    .view(-1)
-                    .float()
-                    .cpu()
-                    .tolist()
-                )
+                logits = outputs.logits
+
+                if logits.ndim == 2 and logits.shape[1] == 1:
+                    batch_scores = (
+                        logits[:, 0]
+                        .float()
+                        .cpu()
+                        .tolist()
+                    )
+                else:
+                    batch_scores = (
+                        logits
+                        .view(-1)
+                        .float()
+                        .cpu()
+                        .tolist()
+                    )
 
             scores.extend(
                 float(score)
@@ -559,28 +536,8 @@ class BGEReranker:
 
     def close(self):
         """
-        Release model resources where possible.
+        Release instance references without destroying the shared process cache.
         """
-
-        if hasattr(
-            self,
-            "model",
-        ):
-            del self.model
-
-        if hasattr(
-            self,
-            "tokenizer",
-        ):
-            del self.tokenizer
-
-        if (
-            getattr(
-                self,
-                "device",
-                None,
-            ) == "cuda"
-            and torch.cuda.is_available()
-        ):
-            torch.cuda.empty_cache()
+        self.model = None
+        self.tokenizer = None
 

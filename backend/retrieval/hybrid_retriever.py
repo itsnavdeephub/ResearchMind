@@ -44,6 +44,7 @@ class HybridRetriever:
         dense_top_k: int = 20,
         bm25_top_k: int = 20,
         rrf_k: int = 60,
+        embedder: Optional[BGEEmbedder] = None,
     ):
         if dense_top_k <= 0:
             raise ValueError(
@@ -64,8 +65,11 @@ class HybridRetriever:
         self.bm25_top_k = bm25_top_k
         self.rrf_k = rrf_k
 
-        print("\nLoading BGE-M3...")
-        self.embedder = BGEEmbedder()
+        if embedder is not None:
+            self.embedder = embedder
+        else:
+            print("\nLoading BGE-M3...")
+            self.embedder = BGEEmbedder()
 
         print("Connecting to Qdrant...")
         self.qdrant = QdrantDatabase()
@@ -81,6 +85,7 @@ class HybridRetriever:
         self,
         query: str,
         top_k: Optional[int] = None,
+        document_ids: Optional[set[str] | list[str]] = None,
     ) -> List[Dict[str, Any]]:
         """
         Search Qdrant using a BGE-M3 query embedding.
@@ -113,6 +118,7 @@ class HybridRetriever:
         results = self.qdrant.search(
             query_vector=query_vector,
             limit=top_k,
+            document_ids=document_ids,
         )
 
         normalized_results = []
@@ -153,6 +159,7 @@ class HybridRetriever:
         self,
         query: str,
         top_k: Optional[int] = None,
+        document_ids: Optional[set[str] | list[str]] = None,
     ) -> List[Dict[str, Any]]:
         """
         Search the complete BM25 corpus.
@@ -173,6 +180,7 @@ class HybridRetriever:
         results = self.bm25.search(
             query=query,
             top_k=top_k,
+            document_ids=document_ids,
         )
 
         normalized_results = []
@@ -403,6 +411,7 @@ class HybridRetriever:
         self,
         query: str,
         top_k: int = 10,
+        document_ids: Optional[set[str] | list[str]] = None,
     ) -> List[Dict[str, Any]]:
         """
         Execute:
@@ -432,7 +441,8 @@ class HybridRetriever:
 
         dense_results = self.dense_search(
             query=query,
-            top_k=self.dense_top_k,
+            top_k=max(self.dense_top_k, top_k),
+            document_ids=document_ids,
         )
 
         print(
@@ -446,7 +456,8 @@ class HybridRetriever:
 
         sparse_results = self.sparse_search(
             query=query,
-            top_k=self.bm25_top_k,
+            top_k=max(self.bm25_top_k, top_k),
+            document_ids=document_ids,
         )
 
         print(

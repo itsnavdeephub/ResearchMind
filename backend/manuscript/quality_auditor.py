@@ -11,13 +11,205 @@ Provides structured, transparent, non-arbitrary audits for:
 
 from __future__ import annotations
 
+import glob
+import json
+import os
 import re
 import uuid
+from pathlib import Path
 from typing import Any
 
 from backend.manuscript.citation_manager import CitationManager
 from backend.manuscript.journal_formatter import get_publisher_profile
-from backend.manuscript.writing_engine import extract_actual_results_records
+from backend.manuscript.writing_engine import RESULTS_PENDING_BANNER, extract_actual_results_records
+
+_BASE_STOPWORDS = {
+    "the", "and", "for", "with", "that", "this", "from", "using", "into", "their",
+    "have", "been", "were", "which", "such", "also", "more", "than", "between",
+    "through", "based", "these", "those", "when", "where", "while", "both", "each",
+    "only", "over", "under", "across", "within", "without", "among", "during",
+    "are", "was", "has", "had", "can", "may", "will", "would", "could", "should",
+    "not", "but", "our", "its", "all", "any", "one", "two", "three",
+}
+_CORPUS_NGRAM_CACHE: dict[str, Any] = {"sig": None, "index": {}, "doc_titles": {}}
+_ROMAN_RE = re.compile(r"^(?:X{0,3}(?:IX|IV|V?I{0,3}))$")
+
+
+def _roman_to_int(token: str) -> int | None:
+    tok = (token or "").strip().upper()
+    if not tok:
+        return None
+    if tok.isdigit():
+        return int(tok)
+    if not _ROMAN_RE.match(tok):
+        return None
+    vals = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100}
+    total = 0
+    prev = 0
+    for ch in reversed(tok):
+        v = vals.get(ch, 0)
+        if v < prev:
+            total -= v
+        else:
+            total += v
+            prev = v
+    return total if total > 0 else None
+
+
+def _normalize_words(text: str) -> list[str]:
+    clean = re.sub(r"\$\$?[^$]+\$\$?", " ", text or "")
+    return re.findall(r"(?:\d+(?:\.\d+)?|[a-z0-9]{2,})", clean.lower())
+
+
+def _is_informative_ngram(words: tuple[str, ...]) -> bool:
+    content_tokens = [
+        w for w in words
+        if w not in _BASE_STOPWORDS and not re.fullmatch(r"\d+(?:\.\d+)?", w)
+    ]
+    return len(content_tokens) >= 4
+
+
+def _get_corpus_ngram_index() -> tuple[dict[tuple[str, ...], str], dict[str, str]]:
+    """Build or return cached 8-gram index across ingested corpus embeddings."""
+    root = Path(__file__).resolve().parents[2]
+    emb_files = sorted(glob.glob(str(root / "data" / "embeddings" / "*_embeddings.json")))
+    if not emb_files:
+        return {}, {}
+    sig = (len(emb_files), max(os.path.getmtime(f) for f in emb_files))
+    if _CORPUS_NGRAM_CACHE["sig"] == sig:
+        return _CORPUS_NGRAM_CACHE["index"], _CORPUS_NGRAM_CACHE["doc_titles"]
+
+    index: dict[tuple[str, ...], str] = {}
+    doc_titles: dict[str, str] = {}
+    for fp in emb_files:
+        try:
+            with open(fp, "r", encoding="utf-8") as f:
+                data = json.load(f)
+        except Exception:
+            continue
+        doc_id = Path(fp).stem.replace("_embeddings", "")
+        chunks = data if isinstance(data, list) else (data.get("chunks") or [])
+        title_hint = (data.get("title") if isinstance(data, dict) else None) or doc_id
+        for ch in chunks:
+            if not isinstance(ch, dict):
+                continue
+            if not title_hint or title_hint == doc_id:
+                meta = ch.get("metadata") or {}
+                if meta.get("title"):
+                    title_hint = str(meta["title"])
+            txt = ch.get("text") or ch.get("content") or ""
+            words = _normalize_words(txt)
+            for i in range(max(0, len(words) - 7)):
+                ng = tuple(words[i:i + 8])
+                if ng not in index and _is_informative_ngram(ng):
+                    index[ng] = doc_id
+        doc_titles[doc_id] = title_hint
+    _CORPUS_NGRAM_CACHE["sig"] = sig
+    _CORPUS_NGRAM_CACHE["index"] = index
+    _CORPUS_NGRAM_CACHE["doc_titles"] = doc_titles
+    return index, doc_titles
+
+
+def check_section_numbering_sequence(sections: list[dict[str, Any]]) -> dict[str, Any]:
+    """Verify body sections have sequential, non-duplicate Roman or Arabic prefixes when numbered."""
+    skip_ids = {"title", "abstract", "keywords", "references"}
+    seen_nums: list[tuple[str, int, str]] = []
+    for sec in sections:
+        sid = (sec.get("section_id") or "").strip().lower()
+        if sid in skip_ids:
+            continue
+        content = (sec.get("content") or "").strip()
+        first_line = content.splitlines()[0].strip() if content else ""
+        stitle = (sec.get("section_title") or "").strip()
+        num_val = None
+        raw_label = ""
+        for cand in (first_line, stitle):
+            m = re.match(r"^(?:#{1,6}\s+)?([IVXLCDM]+|\d+)\.\s+", cand)
+            if m:
+                parsed = _roman_to_int(m.group(1))
+                if parsed is not None:
+                    num_val = parsed
+                    raw_label = m.group(1)
+                    break
+        if num_val is not None:
+            seen_nums.append((sid, num_val, raw_label))
+
+    if not seen_nums:
+        return {"valid": True, "numbered_count": 0, "problems": [], "affected_sections": []}
+
+    problems: list[str] = []
+    affected: list[str] = []
+    freq: dict[int, list[str]] = {}
+    for sid, val, raw in seen_nums:
+        freq.setdefault(val, []).append(f"{sid} ({raw})")
+    for val, sids in freq.items():
+        if len(sids) > 1:
+            problems.append(f"Duplicate section number {val}: {', '.join(sids)}")
+            affected.extend(s.split()[0] for s in sids)
+
+    expected = 1
+    for sid, val, raw in seen_nums:
+        if val != expected:
+            problems.append(f"Section '{sid}' uses number '{raw}' ({val}) where {expected} was expected")
+            if sid not in affected:
+                affected.append(sid)
+        expected += 1
+
+    return {
+        "valid": len(problems) == 0,
+        "numbered_count": len(seen_nums),
+        "sequence": [(sid, raw) for sid, _, raw in seen_nums],
+        "problems": problems,
+        "affected_sections": affected,
+    }
+
+
+def find_unresolved_placeholders(
+    sections: list[dict[str, Any]],
+    manuscript: dict[str, Any] | None = None,
+) -> list[dict[str, str]]:
+    """Detect verification placeholders, TBD/TODO tags, and Results-pending contradictions."""
+    findings: list[dict[str, str]] = []
+    actual_records = extract_actual_results_records(manuscript or {}) if manuscript else []
+    results_sec = next(
+        (s for s in sections if "result" in (s.get("section_id") or "").lower()),
+        None,
+    )
+    results_has_tables_or_metrics = bool(
+        results_sec
+        and results_sec.get("content")
+        and ("|" in results_sec["content"] or re.search(r"\b\d+(?:\.\d+)?%", results_sec["content"]))
+    )
+
+    for sec in sections:
+        sid = sec.get("section_id") or ""
+        if sid == "references":
+            continue
+        content = sec.get("content") or ""
+        m_req = re.search(r"\[Requires researcher verification[^\]]*\]", content, re.I)
+        if m_req:
+            findings.append({
+                "section_id": sid,
+                "section_title": sec.get("section_title") or sid,
+                "snippet": m_req.group(0),
+                "reason": "Unresolved researcher verification placeholder remains in draft prose.",
+            })
+        m_todo = re.search(r"(\[Citation Needed\]|\b(?:TODO|TBD)\b)", content)
+        if m_todo:
+            findings.append({
+                "section_id": sid,
+                "section_title": sec.get("section_title") or sid,
+                "snippet": m_todo.group(0),
+                "reason": "Draft placeholder marker (TODO/TBD/[Citation Needed]) remains in manuscript.",
+            })
+        if (actual_records or results_has_tables_or_metrics) and RESULTS_PENDING_BANNER.lower() in content.lower():
+            findings.append({
+                "section_id": sid,
+                "section_title": sec.get("section_title") or sid,
+                "snippet": RESULTS_PENDING_BANNER,
+                "reason": "Section states results are pending while experimental tables/metrics are present in the manuscript.",
+            })
+    return findings
 
 
 def _tok(txt: str) -> set[str]:
@@ -333,7 +525,7 @@ def audit_citations_and_references(
             suggested_correction="Either cite relevant sources inline where appropriate or prune unused entries from References.",
         ))
 
-    # 3. Missing source for in-text citations
+    # 3. Missing source for in-text citations (registry & rendered References list)
     missing_sources = [idx for idx in sorted(cited_anywhere) if citation_manager.get_by_index(idx) is None]
     if missing_sources:
         issues.append(_make_issue(
@@ -346,6 +538,24 @@ def audit_citations_and_references(
             explanation="Unregistered numeric citations may reflect hallucinated or stripped references.",
             suggested_correction="Verify the intended literature source and register its DOI/metadata, or remove the dangling citation.",
         ))
+
+    ref_sec = next((s for s in sections if (s.get("section_id") or "") == "references"), None)
+    if ref_sec and (ref_sec.get("content") or "").strip():
+        rendered_indices = {
+            int(m) for m in re.findall(r"(?m)^\s*\[(\d+)\]\s+", ref_sec.get("content") or "")
+        }
+        dangling_rendered = sorted(cited_anywhere - rendered_indices) if rendered_indices else []
+        if dangling_rendered:
+            issues.append(_make_issue(
+                category="citation_reference",
+                code="DANGLING_RENDERED_REFERENCE",
+                severity="critical",
+                affected_sections=["references"],
+                affected_text=", ".join(f"[{i}]" for i in dangling_rendered),
+                problem_description=f"In-text citations {dangling_rendered} are missing from the rendered References section.",
+                explanation="The body cites reference indices not present in the manuscript bibliography, creating unresolved dangling citations.",
+                suggested_correction="Re-render the References section from verified sources or remove/re-index dangling body citations.",
+            ))
 
     # 4. Distinguish Metadata Authenticity vs Claim Support & Relevance
     verified_metadata_refs = []
@@ -692,6 +902,28 @@ def audit_completeness(manuscript: dict[str, Any]) -> dict[str, Any]:
             suggested_correction="Add descriptive captions matching each referenced Figure/Table number.",
         ))
 
+    # Section numbering sequence & duplicate check
+    num_res = check_section_numbering_sequence(sections)
+    if num_res.get("numbered_count", 0) > 0:
+        if num_res["valid"]:
+            checks.append({"section": "Section Numbering Sequence", "status": "passed"})
+        else:
+            checks.append({
+                "section": "Section Numbering Sequence",
+                "status": "failed",
+                "detail": "; ".join(num_res["problems"][:3]),
+            })
+            issues.append(_make_issue(
+                category="manuscript_completeness",
+                code="SECTION_NUMBERING_DISORDER",
+                severity="high",
+                affected_sections=num_res["affected_sections"],
+                affected_text="; ".join(num_res["problems"][:3]),
+                problem_description=f"Section headings have out-of-order or duplicate numbering ({'; '.join(num_res['problems'][:2])}).",
+                explanation="Conference and journal reviewers expect strictly sequential section numbering (I, II, III, ... or 1, 2, 3, ...).",
+                suggested_correction="Renumber section headings sequentially from I/1 onward without gaps or duplicates.",
+            ))
+
     status = "failed" if any(c["status"] == "failed" for c in checks) else (
         "unresolved" if any(c["status"] == "unresolved" for c in checks) else "passed"
     )
@@ -716,7 +948,13 @@ def audit_research_integrity(
     # 1. Target journal disclosures
     pub_profile = get_publisher_profile(manuscript.get("target_publisher"), manuscript.get("target_journal"))
     req_secs = " ".join(pub_profile.get("required_sections") or []).lower()
-    all_sec_text = " ".join((s.get("section_title") or "") + " " + (s.get("content") or "") for s in sections).lower()
+    decls_text = " ".join(
+        f"{dk.replace('_', ' ')} {dv}" for dk, dv in (manuscript.get("declarations") or {}).items() if dv
+    ).lower()
+    all_sec_text = (
+        " ".join((s.get("section_title") or "") + " " + (s.get("content") or "") for s in sections).lower()
+        + " " + decls_text
+    )
     if any(d in req_secs for d in ("declaration", "competing interest", "data availability")) and not any(
         d in all_sec_text for d in ("data availability", "competing interest", "conflict of interest", "ethics")
     ):
@@ -730,22 +968,36 @@ def audit_research_integrity(
             suggested_correction="Add Data Availability and Competing Interest declarations before References.",
         ))
 
-    # 2. Potential high text overlap with source excerpts (conservatively labeled for human review ONLY — NEVER claims plagiarism)
+    # 2. Potential high text overlap with source excerpts & corpus index (advisory human review ONLY — NEVER claims plagiarism)
+    corpus_index, doc_titles = _get_corpus_ngram_index()
+    sec_norm_tokens: dict[str, list[str]] = {}
     for sec in sections:
         sid = sec.get("section_id") or ""
-        content = (sec.get("content") or "").lower()
-        if sid in ("title", "keywords", "references") or len(content.split()) < 25:
+        raw_content = sec.get("content") or ""
+        if sid in ("title", "keywords", "references") or len(raw_content.split()) < 12:
             continue
-        sec_words = content.split()
-        sec_ngrams = {" ".join(sec_words[i:i + 8]) for i in range(max(0, len(sec_words) - 7))}
+        prose_only = "\n".join(
+            ln for ln in raw_content.splitlines()
+            if not ln.strip().startswith("|") and RESULTS_PENDING_BANNER.lower() not in ln.lower()
+        )
+        words = _normalize_words(prose_only)
+        sec_norm_tokens[sid] = words
+
+        # 2a. 6-gram check against linked bibliography snippets
+        sec_6grams = {
+            tuple(words[i:i + 6])
+            for i in range(max(0, len(words) - 5))
+            if _is_informative_ngram(tuple(words[i:i + 6]))
+        }
+        flagged_src_overlap = False
         for src in sources:
-            snip = (src.get("snippet") or "").lower().split()
-            if len(snip) < 8:
+            snip_words = _normalize_words(src.get("snippet") or "")
+            if len(snip_words) < 6:
                 continue
-            src_ngrams = {" ".join(snip[i:i + 8]) for i in range(len(snip) - 7)}
-            overlap = sec_ngrams & src_ngrams
+            src_6grams = {tuple(snip_words[i:i + 6]) for i in range(len(snip_words) - 5)}
+            overlap = sec_6grams & src_6grams
             if overlap:
-                sample_phrase = sorted(list(overlap))[0]
+                sample_phrase = " ".join(sorted(overlap)[0])
                 issues.append(_make_issue(
                     category="research_integrity",
                     code="POTENTIAL_TEXT_OVERLAP_REVIEW",
@@ -757,7 +1009,76 @@ def audit_research_integrity(
                     explanation="Exact multi-word sequence matches retrieved source snippet. This advisory flag does NOT constitute a plagiarism determination.",
                     suggested_correction="Paraphrase in original scholarly prose or format cleanly as an attributed quotation if verbatim phrasing is required.",
                 ))
+                flagged_src_overlap = True
                 break
+
+        # 2b. 8-gram corpus-wide scan across all ingested library papers
+        if corpus_index and len(words) >= 8:
+            matched_docs: dict[str, tuple[int, str]] = {}
+            for i in range(len(words) - 7):
+                ng = tuple(words[i:i + 8])
+                if ng in corpus_index:
+                    did = corpus_index[ng]
+                    cnt, sample = matched_docs.get(did, (0, " ".join(ng)))
+                    matched_docs[did] = (cnt + 1, sample)
+            if matched_docs and not flagged_src_overlap:
+                top_did, (hit_cnt, sample) = max(matched_docs.items(), key=lambda kv: kv[1][0])
+                issues.append(_make_issue(
+                    category="research_integrity",
+                    code="POTENTIAL_TEXT_OVERLAP_REVIEW",
+                    severity="medium",
+                    affected_sections=[sid],
+                    affected_text=sample,
+                    supporting_evidence=[{"document_id": top_did, "title": doc_titles.get(top_did, top_did), "matching_8grams": hit_cnt}],
+                    problem_description=f"Potential verbatim overlap ({hit_cnt} 8-gram(s)) in '{sec.get('section_title')}' with corpus document '{doc_titles.get(top_did, top_did)}'.",
+                    explanation="Multi-word sequence matches an indexed corpus paper. This advisory flag does NOT constitute a plagiarism determination.",
+                    suggested_correction="Rewrite in original academic prose synthesizing the finding in your own words with an explicit citation.",
+                ))
+
+    # 3. Cross-section self-repetition check (>= 8-gram verbatim overlap between distinct sections)
+    sec_title_map = {s.get("section_id") or "": s.get("section_title") or (s.get("section_id") or "") for s in sections}
+    body_sids = list(sec_norm_tokens.keys())
+    reported_pairs: set[tuple[str, str]] = set()
+    for i, sid_a in enumerate(body_sids):
+        wa = sec_norm_tokens[sid_a]
+        ng_a = {tuple(wa[k:k + 8]) for k in range(max(0, len(wa) - 7)) if _is_informative_ngram(tuple(wa[k:k + 8]))}
+        if not ng_a:
+            continue
+        for sid_b in body_sids[i + 1:]:
+            if (sid_a, sid_b) in reported_pairs:
+                continue
+            wb = sec_norm_tokens[sid_b]
+            ng_b = {tuple(wb[k:k + 8]) for k in range(max(0, len(wb) - 7))}
+            shared = ng_a & ng_b
+            if shared:
+                reported_pairs.add((sid_a, sid_b))
+                sample = " ".join(sorted(shared)[0])
+                issues.append(_make_issue(
+                    category="research_integrity",
+                    code="CROSS_SECTION_SELF_REPETITION",
+                    severity="medium",
+                    affected_sections=[sid_a, sid_b],
+                    affected_text=sample,
+                    problem_description=(
+                        f"Cross-section self-repetition detected between '{sec_title_map[sid_a]}' and "
+                        f"'{sec_title_map[sid_b]}' ({len(shared)} shared 8-gram(s))."
+                    ),
+                    explanation="Conference reviewers expect Abstract, Results, Discussion, and Conclusion to vary phrasing and analytical perspective rather than repeating verbatim sentences.",
+                    suggested_correction="Rephrase repeated sentences to match each section's distinct rhetorical role (summary vs. interpretation vs. takeaway).",
+                ))
+
+    # 4. Unresolved verification placeholders or conflicting Results-pending banners
+    for ph in find_unresolved_placeholders(sections, manuscript):
+        issues.append(_make_issue(
+            category="research_integrity",
+            code="UNRESOLVED_VERIFICATION_PLACEHOLDER",
+            severity="high",
+            affected_sections=[ph["section_id"]],
+            affected_text=ph["snippet"],
+            problem_description=f"Section '{ph['section_title']}' contains '{ph['snippet']}'.",
+            explanation=ph["reason"],
+            suggested_correction="Verify the underlying evidence/results and replace the placeholder with grounded prose or remove the stale pending banner.",
+        ))
 
     has_critical = bool(
         citation_audit["summary"]["invalid_doi_references"]

@@ -82,7 +82,7 @@ class CreateManuscriptRequest(BaseModel):
     proposed_methodology: str | None = ""
     dataset_info: str | None = ""
     experimental_status: str | None = "planned"  # planned | in_progress | completed
-    experimental_results: str | None = ""
+    experimental_results: str | list[dict[str, Any]] | dict[str, Any] | None = ""
     target_publisher: str | None = "Generic Academic Format"
     target_journal: str | None = ""
     author_info: list[dict[str, Any]] | None = Field(default_factory=list)
@@ -104,7 +104,7 @@ class UpdateManuscriptProfileRequest(BaseModel):
     proposed_methodology: str | None = None
     dataset_info: str | None = None
     experimental_status: str | None = None
-    experimental_results: str | None = None
+    experimental_results: str | list[dict[str, Any]] | dict[str, Any] | None = None
     target_publisher: str | None = None
     target_journal: str | None = None
     author_info: list[dict[str, Any]] | None = None

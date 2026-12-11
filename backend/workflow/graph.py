@@ -1,4 +1,7 @@
 import json
+import math
+import threading
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 import re
 from backend.agents.comparison import ComparisonAgent
@@ -23,12 +26,38 @@ class ResearchAgentTeam:
         self.verifier = VerifierAgent()
 
     def run(self, query: str, evidence: list[dict]) -> dict:
-        plan = self.planner.plan(query, evidence)
-        if self.comparison.is_comparison_query(query):
-            summary = self.comparison.compare(query, evidence)
-        else:
-            summary = self.reader.read(query, evidence)
+        """Run Planner and Reader in parallel, then Verifier once Reader finishes.
+
+        Previously all three ran sequentially (Planner → Reader → Verifier),
+        adding the full generation time of each call one-after-another.
+        Now Planner starts at the same time as Reader so it comes for free.
+        Verifier still needs Reader's output but runs immediately after.
+        """
+        is_comparison = self.comparison.is_comparison_query(query)
+
+        plan_future = None
+        summary = None
+        plan = []
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            # Planner and Reader can run simultaneously — they only need
+            # (query, evidence) which are already available.
+            plan_future = pool.submit(self.planner.plan, query, evidence)
+
+            if is_comparison:
+                summary = self.comparison.compare(query, evidence)
+            else:
+                summary = self.reader.read(query, evidence)
+
+            # Collect plan result (should already be done by now)
+            try:
+                plan = plan_future.result(timeout=20)
+            except Exception:
+                plan = [f"Research the question: {query}"]
+
+        # Verifier needs summary → run after Reader but NOT after Planner
         verification = self.verifier.verify(query, summary, evidence)
+
         return {
             "plan": plan,
             "summary": summary,
@@ -45,6 +74,108 @@ class ResearchPipeline:
         self.embeddings_dir.mkdir(parents=True, exist_ok=True)
         self.embedder = BGEEmbedder()
         self.agents = ResearchAgentTeam()
+        self._retriever: ResearchRetriever | None = None
+        self._retriever_lock = threading.Lock()
+
+    def _get_retriever(self) -> ResearchRetriever:
+        """Lazily initialize and reuse a shared retriever across queries."""
+        with self._retriever_lock:
+            if self._retriever is None or getattr(self._retriever, "_closed", False):
+                self._retriever = ResearchRetriever(embedder=self.embedder)
+            else:
+                self._retriever.refresh_corpus()
+            return self._retriever
+
+    @staticmethod
+    def _relevance_probability(item: dict) -> float:
+        """Convert BGE cross-encoder logits (or fallback scores) to calibrated [0.0, 1.0]."""
+        if "reranker_score" in item and item["reranker_score"] is not None:
+            try:
+                logit = max(-20.0, min(20.0, float(item["reranker_score"])))
+                return 1.0 / (1.0 + math.exp(-logit))
+            except (TypeError, ValueError):
+                pass
+        if "dense_score" in item and item["dense_score"] is not None:
+            try:
+                return max(0.0, min(1.0, float(item["dense_score"])))
+            except (TypeError, ValueError):
+                pass
+        if "rrf_score" in item and item["rrf_score"] is not None:
+            try:
+                return max(0.0, min(1.0, float(item["rrf_score"]) / 0.033))
+            except (TypeError, ValueError):
+                pass
+        return 0.0
+
+    @staticmethod
+    def _is_synthetic_test_doc(item: dict) -> bool:
+        """Ignore synthetic test fixtures that should not appear in user-facing research results."""
+        title = str(item.get("title") or item.get("filename") or "").strip().lower()
+        return title in {
+            "controlled metadata test",
+            "minimal_test.pdf",
+            "minimal_test",
+        }
+
+    @classmethod
+    def _deduplicate_evidence(cls, evidence: list[dict]) -> list[dict]:
+        """Filter synthetic test docs and deduplicate chunks with identical text."""
+        cleaned: list[dict] = []
+        seen_text_keys: set[str] = set()
+        seen_doc_chunks: set[tuple[str, Any]] = set()
+        for item in evidence:
+            if not isinstance(item, dict) or cls._is_synthetic_test_doc(item):
+                continue
+            text = (item.get("text") or "").strip()
+            if not text:
+                continue
+            norm_title = re.sub(r"[^a-z0-9]", "", str(item.get("title") or "").lower())
+            chunk_num = item.get("chunk_number")
+            if norm_title and chunk_num is not None:
+                doc_key = (norm_title, chunk_num)
+                if doc_key in seen_doc_chunks:
+                    continue
+                seen_doc_chunks.add(doc_key)
+            text_key = re.sub(r"\s+", " ", text[:260]).strip().lower()
+            if text_key in seen_text_keys:
+                continue
+            seen_text_keys.add(text_key)
+            cleaned.append(item)
+        return cleaned
+
+    @staticmethod
+    def _clean_section_label(section: Any, title: Any = None) -> str:
+        """Normalize malformed section headings extracted from PDFs."""
+        sec = re.sub(r"\s+", " ", str(section or "")).strip()
+        ttl = re.sub(r"\s+", " ", str(title or "")).strip()
+        if not sec or sec.lower() in {"document", "body", "none", "null"}:
+            return "Relevant Section"
+        if ttl and sec.lower() == ttl.lower():
+            return "Title & Abstract"
+        if "@" in sec or len(sec) > 80 or sec[0].islower():
+            return "Paper Excerpt"
+        return sec
+
+    @staticmethod
+    def _clean_evidence_excerpt(text: str, max_chars: int = 800) -> str:
+        """Strip raw HTML/markdown artifacts and truncate cleanly at sentence/word boundaries."""
+        if not text:
+            return ""
+        cleaned = re.sub(r"<!--.*?-->", " ", text, flags=re.S)
+        cleaned = re.sub(r"<[^>]+>", " ", cleaned)
+        cleaned = cleaned.replace("\\*", "*").replace("\\_", "_")
+        cleaned = re.sub(r"\*{1,2}([^*]+)\*{1,2}", r"\1", cleaned)
+        cleaned = re.sub(r"\s+", " ", cleaned).strip()
+        if len(cleaned) <= max_chars:
+            return cleaned
+        cut = cleaned[:max_chars]
+        last_period = max(cut.rfind(". "), cut.rfind("? "), cut.rfind("! "))
+        if last_period >= int(max_chars * 0.55):
+            return cut[: last_period + 1].strip()
+        last_space = cut.rfind(" ")
+        if last_space >= int(max_chars * 0.5):
+            return cut[:last_space].rstrip(" ,;:-") + "..."
+        return cut + "..."
 
     @staticmethod
     def _find_latest_embeddings() -> list[Path]:
@@ -117,8 +248,9 @@ class ResearchPipeline:
         }
     
 
-    @staticmethod
+    @classmethod
     def _evidence_is_insufficient(
+        cls,
         query: str,
         evidence: list[dict],
     ) -> bool:
@@ -134,22 +266,39 @@ class ResearchPipeline:
         if len(usable_evidence) < 2:
             return True
 
+        # If cross-encoder reranker already sees strong semantic matches,
+        # skip slow external paper discovery.
+        strong_reranked = sum(
+            1 for item in usable_evidence
+            if cls._relevance_probability(item) >= 0.45
+        )
+        if strong_reranked >= 2:
+            return False
+
         paper_ids = {
             item.get("document_id") or item.get("filename")
             for item in usable_evidence
             if item.get("document_id") or item.get("filename")
         }
 
-        
-        # Prioritize distinctive topic terms over generic words.
+        # Prioritize distinctive topic terms over generic academic/query words.
         stopwords = {
             "what", "which", "where", "when", "who", "why",
             "how", "does", "did", "are", "is", "the", "a",
             "an", "and", "or", "to", "of", "in", "on", "for",
             "with", "from", "by", "about", "can", "could",
             "would", "should", "explain", "describe", "discuss",
+            "summarize", "summary", "overview", "analyze", "analysis",
             "compare", "latest", "research", "paper", "papers",
+            "study", "studies", "literature", "evidence",
             "large", "models", "model", "language", "languages",
+            "limitations", "limitation", "challenges", "challenge",
+            "datasets", "dataset", "metrics", "metric", "evaluation",
+            "performance", "accuracy", "method", "methods",
+            "methodology", "methodologies", "approach", "approaches",
+            "results", "findings", "advantages", "disadvantages",
+            "benefits", "drawbacks", "difference", "differences",
+            "using", "used", "based", "existing", "current", "main", "major",
         }
 
         query_terms = {
@@ -183,9 +332,8 @@ class ResearchPipeline:
             print(
                 "[EvidenceCheck] Excerpt:",
                 (item.get("text") or "")[:250].replace("\n", " "),
-            )       
+            )
 
-        
         print(
             f"[EvidenceCheck] Distinctive query terms: "
             f"{sorted(query_terms)}"
@@ -213,21 +361,17 @@ class ResearchPipeline:
         def retrieve_evidence():
             if not self._find_latest_embeddings():
                 return []
-            retriever = ResearchRetriever()
             try:
-                return retriever.search(
+                retriever = self._get_retriever()
+                raw = retriever.search(
                     query=query,
                     candidate_k=candidate_k,
                     final_k=final_k,
                 )
+                return self._deduplicate_evidence(raw)
             except Exception as e:
                 print(f"[ResearchPipeline] Evidence retrieval error: {e}")
                 return []
-            finally:
-                try:
-                    retriever.close()
-                except Exception:
-                    pass
 
         print("\n[ResearchPipeline] Searching existing evidence...")
         evidence = retrieve_evidence() if embedding_files else []
@@ -285,8 +429,20 @@ class ResearchPipeline:
             if comp_sources:
                 evidence = comp_sources
             summary = comp_res.get("full_answer") or comp_res.get("markdown_table")
-            plan = self.agents.planner.plan(query, evidence)
-            verification = self.agents.verifier.verify(query, summary, evidence[:3])
+
+            # Run planner and verifier in parallel (both are independent given summary + evidence)
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                plan_f = pool.submit(self.agents.planner.plan, query, evidence)
+                verif_f = pool.submit(self.agents.verifier.verify, query, summary, evidence[:3])
+                try:
+                    plan = plan_f.result(timeout=20)
+                except Exception:
+                    plan = []
+                try:
+                    verification = verif_f.result(timeout=35)
+                except Exception:
+                    verification = self.agents.verifier._heuristic_verify(query, summary or "", evidence[:3])
+
             return {
                 "plan": plan,
                 "summary": summary,
@@ -316,47 +472,66 @@ class ResearchPipeline:
                 "evidence_sources": [],
             }
 
+        doc_filter = [d for d in (document_ids or []) if d] or None
+        search_candidate_k = max(candidate_k, 60) if doc_filter else candidate_k
+
         embedding_files = self._find_latest_embeddings()
-        evidence = []
+        evidence: list[dict] = []
         if embedding_files:
-            retriever = ResearchRetriever()
             try:
+                retriever = self._get_retriever()
                 raw_evidence = retriever.search(
                     query=claim,
-                    candidate_k=candidate_k,
+                    candidate_k=search_candidate_k,
                     final_k=final_k,
+                    document_ids=doc_filter,
                 )
-                if document_ids:
-                    doc_set = set(document_ids)
-                    evidence = [e for e in raw_evidence if e.get("document_id") in doc_set]
-                    if not evidence:
-                        evidence = raw_evidence
-                else:
-                    evidence = raw_evidence
+                if doc_filter:
+                    doc_set = set(doc_filter)
+                    raw_evidence = [e for e in raw_evidence if e.get("document_id") in doc_set]
+                evidence = self._deduplicate_evidence(raw_evidence)
             except Exception as e:
                 print(f"[ResearchPipeline] Evidence retrieval error during claim verification: {e}")
-            finally:
-                try:
-                    retriever.close()
-                except Exception:
-                    pass
 
-        # If evidence is completely empty or insufficient, discover relevant literature
-        if not evidence or len(evidence) < 1:
-            print("[ResearchPipeline] No local evidence for claim. Discovering papers...")
+        # --- Calibrated relevance quality check ---
+        # _relevance_probability maps raw BGE reranker logits via sigmoid to [0.0, 1.0].
+        # Valid domain matches score >= 0.18 (e.g. 0.32 for retinal overclaims, 0.94+ for direct matches),
+        # whereas off-topic corpus mismatches score <= 0.05 (logits <= -3.0).
+        MIN_CLAIM_PROB = 0.18
+
+        def _top_prob(ev: list[dict]) -> float:
+            if not ev:
+                return 0.0
+            return max(self._relevance_probability(item) for item in ev)
+
+        top_prob = _top_prob(evidence)
+        evidence_is_relevant = bool(evidence) and top_prob >= MIN_CLAIM_PROB
+
+        # Only trigger global paper discovery if the user did NOT restrict to specific papers.
+        if not evidence_is_relevant and not doc_filter:
+            reason = (
+                "No local evidence"
+                if not evidence
+                else f"Top calibrated relevance too low ({top_prob:.1%} < {MIN_CLAIM_PROB:.0%})"
+            )
+            print(f"[ResearchPipeline] {reason} for claim. Discovering papers...")
             ingestion = None
             try:
                 ingestion = AutomaticIngestion()
                 ingestion.run(query=claim, max_results=2)
                 if self._find_latest_embeddings():
-                    retriever = ResearchRetriever()
-                    try:
-                        evidence = retriever.search(query=claim, candidate_k=candidate_k, final_k=final_k)
-                    finally:
-                        try:
-                            retriever.close()
-                        except Exception:
-                            pass
+                    retriever = self._get_retriever()
+                    new_evidence = self._deduplicate_evidence(
+                        retriever.search(query=claim, candidate_k=candidate_k, final_k=final_k)
+                    )
+                    new_top = _top_prob(new_evidence)
+                    if new_top > top_prob:
+                        evidence = new_evidence
+                        top_prob = new_top
+                        evidence_is_relevant = new_top >= MIN_CLAIM_PROB
+                        print(f"[ResearchPipeline] Newly discovered evidence top relevance: {new_top:.1%}")
+                    else:
+                        print("[ResearchPipeline] Newly discovered evidence did not improve score; keeping existing.")
             except Exception as e:
                 print(f"[ResearchPipeline] Live paper ingestion for claim verification failed: {e}")
             finally:
@@ -366,8 +541,72 @@ class ResearchPipeline:
                     except Exception:
                         pass
 
-        verif_result = self.agents.verifier.verify_claim(claim, evidence)
+        # If still no relevant evidence found (or selected papers don't address the claim),
+        # return a clear UNRESOLVED result instead of passing unrelated papers to the LLM.
+        if not evidence or not evidence_is_relevant:
+            if doc_filter:
+                corpus_note = (
+                    "None of the selected papers contain passages relevant to this claim. "
+                    "Try selecting different papers or enabling full-corpus search."
+                )
+            elif evidence:
+                top_titles = list(dict.fromkeys(
+                    item.get("title") or item.get("filename") or "Unknown paper"
+                    for item in evidence[:3]
+                ))
+                corpus_note = (
+                    f"The indexed corpus does not contain papers directly relevant to this claim. "
+                    f"Closest library papers ({', '.join(top_titles[:2])}) had very low semantic match ({top_prob:.0%}). "
+                    "To verify this claim, upload or index papers covering this topic in the Paper Library."
+                )
+            else:
+                corpus_note = (
+                    "No papers have been indexed yet. Upload relevant research PDFs to verify this claim."
+                )
+            return {
+                "verdict": "UNRESOLVED",
+                "confidence": 0.0,
+                "claim": claim,
+                "summary": "No relevant literature found in the indexed corpus for this claim.",
+                "rationale": corpus_note,
+                "primary_source": None,
+                "citation_fidelity": "Cannot verify — no matching literature in current library.",
+                "checks": [],
+                "evidence_sources": [],
+                "corpus_mismatch": True,
+            }
+
+        # Keep only genuinely relevant passages so unrelated papers (e.g. 1%-8% tail matches)
+        # do not pollute either the LLM verifier or the displayed citation list.
+        passage_floor = max(0.15, top_prob * 0.25) if top_prob >= 0.50 else 0.12
+        relevant_evidence = [
+            item for item in evidence
+            if self._relevance_probability(item) >= passage_floor
+        ]
+        if not relevant_evidence:
+            relevant_evidence = evidence[:2]
+        relevant_evidence = relevant_evidence[:6]
+
+        # Prepare cleaned passage objects for both LLM verification and UI display
+        cleaned_evidence = []
+        for item in relevant_evidence:
+            title = item.get("title") or item.get("filename") or "Research Paper"
+            clean_item = dict(item)
+            clean_item["section"] = self._clean_section_label(item.get("section"), title)
+            clean_item["text"] = self._clean_evidence_excerpt(item.get("text") or "", max_chars=900)
+            cleaned_evidence.append(clean_item)
+
+        verif_result = self.agents.verifier.verify_claim(claim, cleaned_evidence)
         verif_result["claim"] = claim
+        primary_src = verif_result.get("primary_source")
+        if isinstance(primary_src, dict):
+            primary_src["section"] = self._clean_section_label(
+                primary_src.get("section"), primary_src.get("title")
+            )
+            if primary_src.get("excerpt"):
+                primary_src["excerpt"] = self._clean_evidence_excerpt(
+                    str(primary_src["excerpt"]), max_chars=450
+                )
         verif_result["evidence_sources"] = [
             {
                 "rank": idx,
@@ -375,9 +614,9 @@ class ResearchPipeline:
                 "doi": item.get("doi"),
                 "publication_year": item.get("publication_year"),
                 "section": item.get("section") or "Relevant Section",
-                "text": (item.get("text") or "").strip()[:800],
-                "score": round(float(item.get("reranker_score") or item.get("rrf_score") or 0.0), 4),
+                "text": self._clean_evidence_excerpt(item.get("text") or "", max_chars=750),
+                "score": round(self._relevance_probability(item), 4),
             }
-            for idx, item in enumerate(evidence[:6], start=1)
+            for idx, item in enumerate(cleaned_evidence, start=1)
         ]
         return verif_result

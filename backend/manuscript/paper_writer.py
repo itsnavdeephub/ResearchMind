@@ -68,8 +68,9 @@ class PaperWriter:
 
         # Special handling for References section
         if section_id == "references":
-            style = ms.get("writing_preferences", {}).get("reference_style") or "ieee"
-            content = cit_mgr.render_references_section(style=style)
+            pub_profile = get_publisher_profile(ms.get("target_publisher"), ms.get("target_journal"))
+            style = ms.get("writing_preferences", {}).get("reference_style") or pub_profile.get("citation_style", "ieee")
+            content = "# References\n\n" + cit_mgr.render_references_section(style=style)
             used_citations = [s["index"] for s in cit_mgr.get_all_sources()]
             gen_meta = {"action": action, "retrieval_status": "local_registry", "llm_status": "not_needed"}
             provenance: list[dict[str, Any]] = []

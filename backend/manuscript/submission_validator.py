@@ -8,6 +8,7 @@ from typing import Any
 
 from backend.manuscript.citation_manager import CitationManager
 from backend.manuscript.journal_models import now_iso
+from backend.manuscript.quality_auditor import check_section_numbering_sequence, find_unresolved_placeholders
 
 
 class SubmissionReadinessValidator:
@@ -151,17 +152,65 @@ class SubmissionReadinessValidator:
         else:
             _add("Page Limit", "Not Applicable", "No explicit page cap specified.", "Verified upon PDF export", source_url)
 
-        # 9 & 10. Citation style & Reference completeness
+        # 9 & 10. Citation style, dangling indices & Reference completeness
         cit_mgr = CitationManager.load_from_manuscript(manuscript)
         sources = cit_mgr.get_all_sources()
-        incomplete_refs = [s.get("index") for s in sources if not s.get("authors") or not s.get("title")]
+        incomplete_refs = [
+            s.get("index")
+            for s in sources
+            if not s.get("authors")
+            or not s.get("title")
+            or "[metadata missing]" in str(s.get("title") or "").lower()
+            or "unknown author" in " ".join(str(a).lower() for a in (s.get("authors") or []))
+        ]
+        body_text_no_refs = "\n".join((s.get("content") or "") for s in sections if (s.get("section_id") or "") != "references")
+        cited_indices = set(cit_mgr.extract_cited_indices(body_text_no_refs))
+        reg_indices = {s.get("index") for s in sources}
+        ref_sec = sec_map.get("references") or {}
+        rendered_ref_indices = {
+            int(m) for m in re.findall(r"(?m)^\s*\[(\d+)\]\s+", ref_sec.get("content") or "")
+        }
+        dangling_cites = sorted((cited_indices - reg_indices) | (cited_indices - rendered_ref_indices if rendered_ref_indices else set()))
         _add(
             "Citation Formatting & Reference Completeness",
-            "Passed" if (sources and not incomplete_refs) else ("Needs Researcher Review" if sources else "Failed"),
-            f"Complete bibliography formatted in {(cit_req.get('citation_style') or 'ieee').upper()}",
-            f"{len(sources)} source(s); incomplete metadata indices: {incomplete_refs}" if sources else "0 references registered",
+            "Failed" if (not sources or dangling_cites) else ("Needs Researcher Review" if incomplete_refs else "Passed"),
+            f"Complete bibliography formatted in {(cit_req.get('citation_style') or 'ieee').upper()} with zero dangling citations",
+            (
+                f"{len(sources)} source(s); dangling citations missing from References: {dangling_cites}"
+                if dangling_cites
+                else (f"{len(sources)} source(s); incomplete metadata indices: {incomplete_refs}" if sources else "0 references registered")
+            ),
             source_url,
-            "Complete missing author/DOI fields or verify references in Step 2." if (not sources or incomplete_refs) else "",
+            (
+                f"Resolve or remove dangling citations {dangling_cites} and sync References."
+                if dangling_cites
+                else ("Complete missing author/DOI fields or verify references in Step 2." if (not sources or incomplete_refs) else "")
+            ),
+        )
+
+        # 10b. Section Numbering Sequence
+        num_res = check_section_numbering_sequence(sections)
+        if num_res.get("numbered_count", 0) == 0:
+            _add("Section Numbering Sequence", "Not Applicable", "Sequential numbering across manuscript sections.", "Unnumbered headings", source_url)
+        else:
+            _add(
+                "Section Numbering Sequence",
+                "Passed" if num_res["valid"] else "Failed",
+                "Strictly sequential section numbers (I, II, III, ... or 1, 2, 3, ...).",
+                "Sequential" if num_res["valid"] else "; ".join(num_res["problems"][:2]),
+                source_url,
+                "Renumber headings sequentially without gaps or duplicates." if not num_res["valid"] else "",
+            )
+
+        # 10c. Unresolved Draft Placeholders & Results Banner Conflicts
+        placeholder_hits = find_unresolved_placeholders(sections, manuscript)
+        _add(
+            "Unresolved Draft Placeholders",
+            "Passed" if not placeholder_hits else "Failed",
+            "Zero verification placeholders, TODO/TBD markers, or conflicting Results-pending banners.",
+            "None detected" if not placeholder_hits else f"{len(placeholder_hits)} unresolved item(s) ({placeholder_hits[0]['section_id']}: {placeholder_hits[0]['snippet']})",
+            source_url,
+            "Resolve or verify flagged placeholders before submission." if placeholder_hits else "",
         )
 
         # 11, 12, 13. Figures, Tables & Caption checks
@@ -184,25 +233,38 @@ class SubmissionReadinessValidator:
 
         # 14. Required Declarations
         needed_decls = [k for k, req_flag in decl_req.items() if req_flag is True]
-        missing_decls = [k for k in needed_decls if k.split("_")[0] not in all_text.lower()]
+        decls_dict = manuscript.get("declarations") or {}
+        missing_decls = [
+            k for k in needed_decls
+            if k.split("_")[0] not in all_text.lower()
+            and not any(k.split("_")[0] in dk.lower() and str(dv or "").strip() for dk, dv in decls_dict.items())
+        ]
         _add(
             "Required Declarations",
             "Passed" if not missing_decls else "Needs Researcher Review",
             f"Required declarations: {', '.join(needed_decls) or 'None specified'}",
-            "Present in text" if not missing_decls else f"Auto-appended placeholder upon export for: {', '.join(missing_decls)}",
+            "Present in text or structured declarations" if not missing_decls else f"Auto-appended placeholder upon export for: {', '.join(missing_decls)}",
             source_url,
             "Supply actual Funding, Data Availability, and Conflict of Interest statements prior to journal portal upload." if missing_decls else "",
         )
 
         # 15. Author Information
         authors = manuscript.get("author_info") or []
+        combined_author_entries = [
+            a for a in authors
+            if isinstance(a, dict) and (";" in str(a.get("name") or "") or "|" in str(a.get("name") or ""))
+        ]
         _add(
             "Author Information",
-            "Passed" if authors else "Failed",
-            ms_req.get("author_information_requirements") or "Full names and affiliations.",
-            f"{len(authors)} author record(s)" if authors else "Missing author metadata",
+            "Failed" if not authors else ("Needs Researcher Review" if combined_author_entries else "Passed"),
+            ms_req.get("author_information_requirements") or "Full names and affiliations separated per author.",
+            (
+                "Author names appear concatenated in a single record; split into individual author entries."
+                if combined_author_entries
+                else (f"{len(authors)} author record(s)" if authors else "Missing author metadata")
+            ),
             source_url,
-            "Add author names & affiliations in Manuscript Profile." if not authors else "",
+            "Separate each author name and affiliation using '; ' formatting or edit Manuscript Profile." if (not authors or combined_author_entries) else "",
         )
 
         # 16. Supplementary Material & File Format

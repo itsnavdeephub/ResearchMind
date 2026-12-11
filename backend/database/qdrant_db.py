@@ -8,6 +8,9 @@ from qdrant_client.models import (
     Distance,
     VectorParams,
     PointStruct,
+    Filter,
+    FieldCondition,
+    MatchAny,
 )
 
 
@@ -250,10 +253,11 @@ class QdrantDatabase:
                 )
             )
 
-        self.client.upsert(
-            collection_name=self.COLLECTION_NAME,
-            points=points,
-        )
+        with QdrantDatabase._lock:
+            self.client.upsert(
+                collection_name=self.COLLECTION_NAME,
+                points=points,
+            )
 
         print(
             f"Inserted {len(points)} chunks."
@@ -263,6 +267,7 @@ class QdrantDatabase:
         self,
         query_vector: list[float],
         limit: int = 5,
+        document_ids: set[str] | list[str] | None = None,
     ):
         if len(query_vector) != self.VECTOR_SIZE:
             raise ValueError(
@@ -271,20 +276,36 @@ class QdrantDatabase:
                 f"{self.VECTOR_SIZE}"
             )
 
-        results = self.client.query_points(
-            collection_name=self.COLLECTION_NAME,
-            query=query_vector,
-            limit=limit,
-            with_payload=True,
-        )
+        query_filter = None
+        if document_ids:
+            doc_list = [str(d) for d in document_ids if d]
+            if doc_list:
+                query_filter = Filter(
+                    must=[
+                        FieldCondition(
+                            key="document_id",
+                            match=MatchAny(any=doc_list),
+                        )
+                    ]
+                )
+
+        with QdrantDatabase._lock:
+            results = self.client.query_points(
+                collection_name=self.COLLECTION_NAME,
+                query=query_vector,
+                query_filter=query_filter,
+                limit=limit,
+                with_payload=True,
+            )
 
         return results.points
 
     def count(self):
-        result = self.client.count(
-            collection_name=self.COLLECTION_NAME,
-            exact=True,
-        )
+        with QdrantDatabase._lock:
+            result = self.client.count(
+                collection_name=self.COLLECTION_NAME,
+                exact=True,
+            )
 
         return result.count
 

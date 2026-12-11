@@ -21,6 +21,70 @@ def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def parse_author_entries(raw_authors: Any) -> list[dict[str, str]]:
+    """Normalize author_info entries, splitting semicolon/pipe-delimited strings into separate author dicts."""
+    if not raw_authors:
+        return []
+    parsed: list[dict[str, str]] = []
+    items = raw_authors if isinstance(raw_authors, list) else [{"name": str(raw_authors)}]
+    for item in items:
+        if isinstance(item, str):
+            raw_str = item
+            base_aff = ""
+        elif isinstance(item, dict):
+            raw_str = str(item.get("name") or "").strip()
+            base_aff = str(item.get("affiliation") or "").strip()
+            if raw_str and ";" not in raw_str and "|" not in raw_str:
+                entry = {"name": raw_str}
+                if base_aff:
+                    entry["affiliation"] = base_aff
+                elif "(" in raw_str and raw_str.endswith(")"):
+                    idx = raw_str.rfind("(")
+                    name_part = raw_str[:idx].strip()
+                    aff_part = raw_str[idx + 1:-1].strip()
+                    if name_part:
+                        entry = {"name": name_part, "affiliation": aff_part}
+                for extra_k in ("email", "orcid", "role"):
+                    if item.get(extra_k):
+                        entry[extra_k] = str(item[extra_k])
+                if item.get("corresponding") is True:
+                    entry["corresponding"] = True  # type: ignore[assignment]
+                parsed.append(entry)
+                continue
+        else:
+            continue
+
+        for part in re.split(r"\s*[;|]\s*", raw_str):
+            part = part.strip()
+            if not part:
+                continue
+            m = re.match(r"^(.+?)\s*\(([^()]+)\)\s*$", part)
+            if m:
+                parsed.append({"name": m.group(1).strip(), "affiliation": m.group(2).strip()})
+            else:
+                rec = {"name": part}
+                if base_aff:
+                    rec["affiliation"] = base_aff
+                parsed.append(rec)
+    return parsed
+
+
+def sanitize_experimental_results(val: Any, existing: Any = None) -> Any:
+    """Prevent UI '[object Object]' serialization artifacts from overwriting structured experiment records."""
+    if isinstance(val, str):
+        stripped = val.strip()
+        if "[object object]" in stripped.lower():
+            return existing if isinstance(existing, (list, dict)) else []
+        if stripped.startswith(("[", "{")):
+            try:
+                loaded = json.loads(stripped)
+                if isinstance(loaded, (list, dict)):
+                    return loaded
+            except Exception:
+                pass
+    return val
+
+
 def slugify(text: str) -> str:
     """Generate a stable URL-safe identifier for sections."""
     s = text.lower().strip()
@@ -234,10 +298,10 @@ class ManuscriptManager:
             "proposed_methodology": payload.get("proposed_methodology") or "",
             "dataset_info": payload.get("dataset_info") or "",
             "experimental_status": payload.get("experimental_status") or "planned",  # planned | in_progress | completed
-            "experimental_results": payload.get("experimental_results") or "",
+            "experimental_results": sanitize_experimental_results(payload.get("experimental_results") or ""),
             "target_publisher": payload.get("target_publisher") or "Generic Academic Format",
             "target_journal": payload.get("target_journal") or "",
-            "author_info": payload.get("author_info") or [],
+            "author_info": parse_author_entries(payload.get("author_info") or []),
             "writing_preferences": payload.get("writing_preferences") or {
                 "tone": "academic_formal",
                 "reference_style": "ieee",
@@ -341,7 +405,13 @@ class ManuscriptManager:
         }
 
         for k, v in updates.items():
-            if k in allowed_fields:
+            if k not in allowed_fields:
+                continue
+            if k == "experimental_results":
+                ms[k] = sanitize_experimental_results(v, existing=ms.get("experimental_results"))
+            elif k == "author_info":
+                ms[k] = parse_author_entries(v)
+            else:
                 ms[k] = v
 
         self.save_manuscript(ms)

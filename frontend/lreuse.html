@@ -4,8 +4,10 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>ResearchMind - AI Assistant</title>
-<link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
-<link rel="alternate icon" href="/favicon.ico"/>
+<link rel="icon" type="image/png" sizes="64x64" href="./assets/favicon-64x64.png"/>
+<link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png"/>
+<link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png"/>
+<link rel="alternate icon" href="./favicon.ico"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
@@ -652,15 +654,9 @@ code, kbd, pre, samp {
   <!-- TopNavBar -->
   <nav class="fixed top-0 w-full z-50 bg-white/85 backdrop-blur-md border-b border-slate-200/60 shadow-xs">
     <div class="flex items-center justify-between px-6 md:px-12 py-4 max-w-7xl mx-auto w-full">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shadow-xs">
-          <span class="material-symbols-outlined text-2xl">neurology</span>
-        </div>
-        <div>
-          <span class="font-bold text-2xl tracking-tight text-slate-900">ResearchMind</span>
-          <span class="hidden sm:inline-block ml-2 px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-[11px] font-semibold">AI Academic</span>
-        </div>
-      </div>
+      <a href="#homepage-slide" onclick="event.preventDefault(); document.getElementById('homepage-slide')?.scrollTo({ top: 0, behavior: 'smooth' });" class="flex items-center shrink-0" aria-label="ResearchMind Home">
+        <img src="./assets/researchmind-logo.png" alt="ResearchMind — AI Academic Assistant" class="h-10 sm:h-11 w-auto object-contain"/>
+      </a>
 
       <div class="hidden md:flex items-center gap-8 font-medium text-slate-600 text-sm">
         <a href="#home-features" class="hover:text-indigo-600 transition-colors">Features</a>
@@ -908,7 +904,9 @@ code, kbd, pre, samp {
   <!-- Footer -->
   <footer class="w-full py-8 bg-slate-50 border-t border-slate-200/80">
     <div class="max-w-6xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-500">
-      <div class="font-bold text-slate-800 text-sm">ResearchMind AI</div>
+      <div class="flex items-center shrink-0">
+        <img src="./assets/researchmind-logo.png" alt="ResearchMind — AI Academic Assistant" class="h-8 w-auto object-contain"/>
+      </div>
       <div class="flex gap-6">
         <a href="#" class="hover:text-indigo-600 transition-colors">Privacy Policy</a>
         <a href="#" class="hover:text-indigo-600 transition-colors">Terms of Service</a>
@@ -930,12 +928,10 @@ code, kbd, pre, samp {
 <!-- Header with Minimize Button -->
 <div class="mb-2 flex items-center justify-between pb-2 border-b border-slate-100">
   <div class="flex items-center gap-2.5 min-w-0">
-    <div class="w-8 h-8 rounded-lg bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 flex-shrink-0 shadow-2xs">
-      <span class="material-symbols-outlined text-lg">neurology</span>
-    </div>
+    <img src="./assets/researchmind-icon.png" alt="ResearchMind" class="w-9 h-9 object-contain flex-shrink-0"/>
     <div class="min-w-0">
-      <h1 class="text-sm font-bold text-slate-900 tracking-tight truncate">ResearchMind</h1>
-      <p class="text-[10px] text-slate-400 font-medium truncate">Academic AI Assistant</p>
+      <h1 class="text-sm font-bold tracking-tight truncate"><span class="text-[#110D2D]">Research</span><span class="text-[#5B2CE0]">Mind</span></h1>
+      <p class="text-[10px] text-slate-500 font-medium truncate">AI Academic Assistant</p>
     </div>
   </div>
 
@@ -996,9 +992,9 @@ code, kbd, pre, samp {
 <div id="workspace-main-area" class="flex-1 flex flex-col md:ml-[240px] h-full overflow-hidden bg-surface relative transition-all duration-300 ease-in-out">
 <!-- Mobile Top Bar (Fallback) -->
 <header class="md:hidden flex items-center justify-between p-4 bg-surface/80 backdrop-blur-md border-b border-outline-variant/30 sticky top-0 z-30">
-<div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-secondary">smart_toy</span>
-<span class="font-headline-lg-mobile text-headline-lg-mobile font-bold text-primary">AI Assistant</span>
+<div class="flex items-center gap-2.5">
+<img src="./assets/researchmind-icon.png" alt="ResearchMind" class="w-7 h-7 object-contain flex-shrink-0"/>
+<span class="font-headline-lg-mobile text-headline-lg-mobile font-bold"><span class="text-[#110D2D]">Research</span><span class="text-[#5B2CE0]">Mind</span></span>
 </div>
 <button class="text-on-surface-variant p-2">
 <span class="material-symbols-outlined">menu</span>
@@ -2436,11 +2432,7 @@ code, kbd, pre, samp {
 >
   <div id="chat-empty-state"
        class="flex flex-1 flex-col items-center justify-center text-center px-4 py-12">
-    <div class="w-16 h-16 rounded-2xl bg-secondary-container flex items-center justify-center mb-4">
-      <span class="material-symbols-outlined text-4xl text-secondary">
-        auto_awesome
-      </span>
-    </div>
+    <img src="./assets/researchmind-logo.png" alt="ResearchMind — AI Academic Assistant" class="h-14 sm:h-16 w-auto object-contain mb-4 mx-auto"/>
 
     <h2 class="text-2xl font-semibold text-on-surface mb-2">
       What are you researching today?
@@ -3455,6 +3447,11 @@ document.addEventListener('DOMContentLoaded', () => {
             'flex flex-1 flex-col items-center justify-center ' +
             'text-center px-4 py-16';
 
+        const logo = document.createElement('img');
+        logo.src = './assets/researchmind-logo.png';
+        logo.alt = 'ResearchMind — AI Academic Assistant';
+        logo.className = 'h-14 sm:h-16 w-auto object-contain mb-4 mx-auto';
+
         const heading = document.createElement('h2');
         heading.className =
             'text-2xl font-semibold text-on-surface mb-3';
@@ -3467,7 +3464,7 @@ document.addEventListener('DOMContentLoaded', () => {
             'Ask a question about your research papers, explore ' +
             'findings, or summarize evidence from your documents.';
 
-        state.append(heading, description);
+        state.append(logo, heading, description);
         canvas.appendChild(state);
     }
 
@@ -3495,13 +3492,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const avatar = document.createElement('div');
         avatar.className =
-            'w-9 h-9 rounded-full bg-secondary-container ' +
-            'flex items-center justify-center flex-shrink-0';
+            'w-9 h-9 rounded-full bg-indigo-50 border border-indigo-100 ' +
+            'flex items-center justify-center flex-shrink-0 shadow-2xs';
 
-        const icon = document.createElement('span');
-        icon.className =
-            'material-symbols-outlined text-secondary';
-        icon.textContent = 'smart_toy';
+        const icon = document.createElement('img');
+        icon.src = './assets/researchmind-icon.png';
+        icon.alt = 'ResearchMind';
+        icon.className = 'w-6 h-6 object-contain';
         avatar.appendChild(icon);
 
         const bubble = document.createElement('div');
@@ -5826,8 +5823,41 @@ resizeTextarea();
         if (!container) return;
         container.replaceChildren();
 
+        // ── Corpus mismatch: indexed papers don't cover this claim's topic ──
+        if (data.corpus_mismatch) {
+            container.innerHTML = `
+                <div class="rounded-2xl border border-amber-200 bg-amber-50 p-6 shadow-sm space-y-4">
+                    <div class="flex items-start gap-3">
+                        <span class="material-symbols-outlined text-amber-500 text-3xl mt-0.5">search_off</span>
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider border bg-amber-100 text-amber-800 border-amber-300">NO MATCHING LITERATURE</span>
+                            </div>
+                            <h3 class="text-base font-bold text-amber-900">Claim Topic Not Found in Indexed Library</h3>
+                        </div>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-white/90 border border-amber-200/80">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Evaluated Claim:</div>
+                        <div class="text-sm font-medium text-slate-900 italic">"${DOMPurify.sanitize(claim)}"</div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-white border border-amber-100 text-xs text-slate-700 leading-relaxed space-y-2">
+                        <p class="font-semibold text-amber-800">${DOMPurify.sanitize(data.rationale || data.summary || '')}</p>
+                        <p class="text-slate-500">The retrieved passages were from papers on unrelated topics and cannot be used to validate or refute this claim. Verification results would be unreliable.</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-100 text-xs text-indigo-800 flex items-start gap-2">
+                        <span class="material-symbols-outlined text-sm text-indigo-500 mt-0.5">upload_file</span>
+                        <div>
+                            <span class="font-semibold">How to fix:</span> Go to the <strong>Paper Library</strong> and upload or index PDFs that are relevant to this claim's topic. Then re-run the verification.
+                        </div>
+                    </div>
+                </div>
+            `;
+            return;
+        }
+
         const verdict = (data.verdict || 'UNRESOLVED').toUpperCase();
-        const confPercent = Math.round((data.confidence || 0.8) * 100);
+        const rawConf = typeof data.confidence === 'number' ? data.confidence : parseFloat(data.confidence ?? 0);
+        const confPercent = Math.round(Math.max(0, Math.min(1, Number.isFinite(rawConf) ? rawConf : 0)) * 100);
 
         let verdictTheme = {
             border: 'border-slate-200',
@@ -5914,6 +5944,9 @@ resizeTextarea();
         // Primary Source Box
         const primaryCard = document.createElement('div');
         primaryCard.className = 'rounded-2xl border border-slate-200 bg-white p-5 shadow-sm flex flex-col justify-between space-y-3';
+        const doiHref = primary.doi && primary.doi !== 'N/A'
+            ? (String(primary.doi).startsWith('http') ? String(primary.doi) : `https://doi.org/${String(primary.doi)}`)
+            : '';
         primaryCard.innerHTML = `
             <div>
                 <div class="flex items-center gap-2 mb-2">
@@ -5924,7 +5957,7 @@ resizeTextarea();
                 <div class="text-xs text-slate-500 mb-2">
                     ${primary.section ? `<span class="font-medium text-indigo-600">Section: ${DOMPurify.sanitize(primary.section)}</span>` : ''}
                     ${primary.year ? ` &bull; <span>Year: ${DOMPurify.sanitize(String(primary.year))}</span>` : ''}
-                    ${primary.doi && primary.doi !== 'N/A' ? ` &bull; <a href="${DOMPurify.sanitize(primary.doi)}" target="_blank" class="text-blue-600 hover:underline">DOI Link</a>` : ''}
+                    ${doiHref ? ` &bull; <a href="${DOMPurify.sanitize(doiHref)}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">DOI Link</a>` : ''}
                 </div>
                 ${primary.excerpt ? `
                     <div class="p-3 rounded-xl bg-indigo-50/50 border border-indigo-100/80 text-xs text-slate-700 font-serif italic leading-relaxed">
@@ -5937,6 +5970,14 @@ resizeTextarea();
         // Citation Fidelity Audit Box
         const fidelityCard = document.createElement('div');
         fidelityCard.className = 'rounded-2xl border border-slate-200 bg-white p-5 shadow-sm flex flex-col justify-between space-y-3';
+        const riskClass = verdict === 'SUPPORTED' ? 'text-emerald-600'
+                        : verdict === 'CONTRADICTED' ? 'text-rose-600'
+                        : verdict === 'PARTIALLY_SUPPORTED' ? 'text-amber-600'
+                        : 'text-slate-600';
+        const riskLabel = verdict === 'SUPPORTED' ? 'Low / Grounded'
+                        : verdict === 'CONTRADICTED' ? 'High / Factual Discrepancy'
+                        : verdict === 'PARTIALLY_SUPPORTED' ? 'Medium / Overclaim'
+                        : 'Unverified / Insufficient Evidence';
         fidelityCard.innerHTML = `
             <div>
                 <div class="flex items-center gap-2 mb-2">
@@ -5949,10 +5990,10 @@ resizeTextarea();
                 <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs text-slate-600 space-y-1">
                     <div class="flex items-center justify-between">
                         <span class="font-semibold text-slate-700">Hallucination Risk:</span>
-                        <span class="font-bold ${verdict === 'SUPPORTED' ? 'text-emerald-600' : verdict === 'CONTRADICTED' ? 'text-rose-600' : 'text-amber-600'}">${verdict === 'SUPPORTED' ? 'Low / Grounded' : verdict === 'CONTRADICTED' ? 'High / Factual Discrepancy' : 'Medium / Overclaim'}</span>
+                        <span class="font-bold ${riskClass}">${riskLabel}</span>
                     </div>
                     <div class="flex items-center justify-between">
-                        <span class="font-semibold text-slate-700">Retrieved Corroborating Chunks:</span>
+                        <span class="font-semibold text-slate-700">Retrieved Evidence Passages:</span>
                         <span class="font-bold text-slate-800">${evidenceSources.length} Passages</span>
                     </div>
                 </div>
@@ -6020,17 +6061,28 @@ resizeTextarea();
                     </button>
                 </div>
                 <div id="evidence-passages-list" class="space-y-2 pt-1">
-                    ${evidenceSources.map(s => `
+                    ${evidenceSources.map(s => {
+                        const scoreVal = typeof s.score === 'number' ? s.score : parseFloat(s.score || 0);
+                        const scorePct = Math.max(0, Math.min(100, Math.round((Number.isFinite(scoreVal) ? scoreVal : 0) * 100)));
+                        const scoreColor = scorePct >= 55 ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+                                         : scorePct >= 25 ? 'text-amber-700 bg-amber-50 border-amber-200'
+                                         : 'text-rose-700 bg-rose-50 border-rose-200';
+                        const scoreLabel = scorePct >= 55 ? 'High' : scorePct >= 25 ? 'Moderate' : 'Low';
+                        return `
                         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5 text-xs">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="font-bold text-slate-900 truncate">[${s.rank}] ${DOMPurify.sanitize(s.title || 'Paper Source')}</span>
-                                ${s.section ? `<span class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 text-[10px] font-semibold">${DOMPurify.sanitize(s.section)}</span>` : ''}
+                            <div class="flex items-center justify-between gap-2 flex-wrap">
+                                <span class="font-bold text-slate-900 truncate flex-1">[${s.rank}] ${DOMPurify.sanitize(s.title || 'Paper Source')}</span>
+                                <div class="flex items-center gap-1.5 flex-shrink-0">
+                                    ${s.section ? `<span class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 text-[10px] font-semibold">${DOMPurify.sanitize(s.section)}</span>` : ''}
+                                    ${s.publication_year ? `<span class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-500 text-[10px]">${DOMPurify.sanitize(String(s.publication_year))}</span>` : ''}
+                                    <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${scoreColor}" title="Calibrated relevance score: ${scorePct}%">${scoreLabel} Relevance · ${scorePct}%</span>
+                                </div>
                             </div>
                             <div class="text-slate-700 leading-relaxed font-serif italic bg-white p-2.5 rounded-lg border border-slate-100">
                                 "${DOMPurify.sanitize(s.text || '')}"
                             </div>
                         </div>
-                    `).join('')}
+                    `}).join('')}
                 </div>
             `;
             container.appendChild(sourcesCard);
@@ -7425,9 +7477,19 @@ resizeTextarea();
             setVal('ms-input-methodology', d.proposed_methodology);
             setVal('ms-input-dataset', d.dataset_info);
             setVal('ms-input-exp-status', d.experimental_status || 'planned');
-            setVal('ms-input-results', d.experimental_results);
+            let formattedExpResults = '';
+            if (Array.isArray(d.experimental_results) || (d.experimental_results && typeof d.experimental_results === 'object')) {
+                formattedExpResults = JSON.stringify(d.experimental_results, null, 2);
+            } else if (typeof d.experimental_results === 'string' && !d.experimental_results.toLowerCase().includes('[object object]')) {
+                formattedExpResults = d.experimental_results;
+            }
+            setVal('ms-input-results', formattedExpResults);
 
-            const authors = (d.author_info || []).map(a => `${a.name || ''} (${a.affiliation || ''})`).join('; ');
+            const authors = (d.author_info || []).map(a => {
+                const nm = (a && a.name ? String(a.name) : '').trim();
+                const aff = (a && a.affiliation ? String(a.affiliation) : '').trim();
+                return aff ? `${nm} (${aff})` : nm;
+            }).filter(Boolean).join('; ');
             setVal('ms-input-authors', authors);
             setVal('ms-input-tone', (d.writing_preferences || {}).tone || 'Rigorous, objective academic tone');
         }
@@ -7464,7 +7526,23 @@ resizeTextarea();
         const contributions = contStr ? contStr.split('\n').map(s => s.trim()).filter(Boolean) : [];
 
         const authorsStr = getVal('ms-input-authors');
-        const authorInfo = authorsStr ? [{ name: authorsStr }] : [];
+        const authorInfo = authorsStr
+            ? authorsStr.split(/\s*[;|]\s*/).map(entry => entry.trim()).filter(Boolean).map(entry => {
+                const m = entry.match(/^(.+?)\s*\(([^()]+)\)\s*$/);
+                return m ? { name: m[1].trim(), affiliation: m[2].trim() } : { name: entry };
+            })
+            : [];
+
+        let expResultsVal = getVal('ms-input-results');
+        if (expResultsVal.toLowerCase().includes('[object object]')) {
+            expResultsVal = '';
+        } else if (expResultsVal.startsWith('[') || expResultsVal.startsWith('{')) {
+            try {
+                expResultsVal = JSON.parse(expResultsVal);
+            } catch (_) {
+                // Keep plain text notes if user typed freeform notes starting with '['
+            }
+        }
 
         const payload = {
             title: title,
@@ -7481,7 +7559,7 @@ resizeTextarea();
             proposed_methodology: getVal('ms-input-methodology'),
             dataset_info: getVal('ms-input-dataset'),
             experimental_status: getVal('ms-input-exp-status') || 'planned',
-            experimental_results: getVal('ms-input-results'),
+            experimental_results: expResultsVal,
             author_info: authorInfo,
             writing_preferences: {
                 tone: getVal('ms-input-tone') || 'Rigorous, objective academic tone',

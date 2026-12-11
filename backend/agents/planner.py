@@ -10,8 +10,10 @@ class PlannerAgent:
         self.model = "qwen-research"
 
         # Keep the prompt small enough for Qwen's 8192-token context.
-        self.max_total_evidence_chars = 8000
-        self.max_chunk_chars = 1600
+        # Reduced from 8000/1600 — planner only needs titles + brief excerpts.
+        self.max_total_evidence_chars = 3000
+        self.max_chunk_chars = 800
+        self._session = requests.Session()
 
     def plan(self, query: str, evidence: list[dict]) -> list[str]:
         if not evidence:
@@ -71,7 +73,7 @@ Instructions:
 
         # Reserve room for the prompt, response, and safety margin.
         try:
-            response = requests.post(
+            response = self._session.post(
                 self.api_url,
                 json={
                     "model": self.model,
@@ -86,7 +88,7 @@ Instructions:
                         },
                     ],
                     "temperature": 0.2,
-                    "max_tokens": 300,
+                    "max_tokens": 180,
                 },
                 timeout=15,
             )

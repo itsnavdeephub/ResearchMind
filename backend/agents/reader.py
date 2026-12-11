@@ -12,9 +12,10 @@ class ReaderAgent:
         self.model = "qwen-research"
 
         # Conservative prompt budget for Qwen's 8192-token context.
-        self.max_total_evidence_chars = 5000
-        self.max_chunk_chars = 2500
-        self.max_output_tokens = 2500
+        self.max_total_evidence_chars = 4000  # trimmed from 5000 for faster inference
+        self.max_chunk_chars = 2000           # trimmed from 2500
+        self.max_output_tokens = 1200         # trimmed from 2500 — halves generation time
+        self._session = requests.Session()
 
     def read(self, query: str, evidence: list[dict]) -> str:
         if not evidence:
@@ -95,7 +96,7 @@ Instructions:
 """
 
         try:
-            response = requests.post(
+            response = self._session.post(
                 self.api_url,
                 json={
                     "model": self.model,
@@ -112,7 +113,7 @@ Instructions:
                     "temperature": 0.2,
                     "max_tokens": self.max_output_tokens,
                 },
-                timeout=15,
+                timeout=60,  # generous timeout; planner may run concurrently
             )
 
             if response.ok:

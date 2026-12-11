@@ -19,6 +19,11 @@ from backend.manuscript.citation_manager import CitationManager
 from backend.manuscript.evidence_collector import EvidenceCollector
 from backend.manuscript.journal_formatter import format_section_heading
 from backend.manuscript.manuscript_validator import ManuscriptValidator
+from backend.manuscript.quality_auditor import (
+    _get_corpus_ngram_index,
+    _is_informative_ngram,
+    _normalize_words,
+)
 from backend.manuscript.writing_engine import (
     RESULTS_PENDING_BANNER,
     AcademicWritingEngine,
@@ -44,12 +49,13 @@ class SectionGenerator:
         self.model = model
         self.evidence_collector = EvidenceCollector()
         self.last_llm_error: str | None = None
+        self._session = requests.Session()
 
     def _call_qwen(self, system_prompt: str, user_prompt: str, max_tokens: int = MAX_TOKENS) -> str:
         """Call local Qwen chat completions and record any transport/HTTP failure."""
         self.last_llm_error = None
         try:
-            resp = requests.post(
+            resp = self._session.post(
                 self.api_url,
                 json={
                     "model": self.model,
@@ -72,6 +78,124 @@ class SectionGenerator:
             self.last_llm_error = str(exc)
             print(f"[SectionGenerator] Qwen request exception: {exc}", file=sys.stderr)
         return ""
+
+    @staticmethod
+    def _section_rigor_directive(clean_title: str, has_actual_results: bool) -> str:
+        """Return conference-grade structural and rhetorical expectations for each section type."""
+        if "method" in clean_title or "architecture" in clean_title or "approach" in clean_title:
+            return (
+                "CONFERENCE RIGOR (Methodology): Present concrete problem formulation with explicit formal notation/equations "
+                "($...$/$$...$$), stepwise algorithm pipeline, and architectural justification tied to the stated research gap. "
+                + ("Do NOT emit any 'Results pending' disclaimer inside Methodology because experimental results are recorded." if has_actual_results else "")
+            )
+        if "related" in clean_title or "literature" in clean_title:
+            return (
+                "CONFERENCE RIGOR (Related Work): Synthesize prior studies thematically and compare tradeoffs concisely; "
+                "never copy phrasing from source abstracts—paraphrase every technical point originally."
+            )
+        if "result" in clean_title or "experimental" in clean_title:
+            if has_actual_results:
+                return (
+                    "CONFERENCE RIGOR (Results): Clearly state dataset scope, baseline configurations, ablation comparisons, and variance/"
+                    "significance framing strictly from the verified experiment records without repeating Abstract phrasing verbatim."
+                )
+            return f"CONFERENCE RIGOR (Results): State '{RESULTS_PENDING_BANNER}' and outline the planned evaluation protocol with zero synthetic metrics."
+        if "discussion" in clean_title:
+            return (
+                "CONFERENCE RIGOR (Discussion): Analyze why architectural mechanisms help or fail on edge cases rather than repeating Result tables verbatim."
+            )
+        if "limitation" in clean_title:
+            return (
+                "CONFERENCE RIGOR (Limitations): Provide concrete scope boundaries, failure modes, and compute/evidence threats to validity in clean prose without unresolved placeholder tags."
+            )
+        if "abstract" in clean_title or "conclusion" in clean_title:
+            return (
+                f"CONFERENCE RIGOR ({clean_title.title()}): Use distinct phrasing tailored to this section's rhetorical function—never copy sentences verbatim from other sections."
+            )
+        return ""
+
+    def _find_verbatim_overlaps(
+        self,
+        draft: str,
+        evidence_items: list[dict[str, Any]],
+        prior_context: str,
+    ) -> list[str]:
+        """Detect verbatim 6-gram source overlaps or 8-gram self/corpus overlaps in draft prose."""
+        words = _normalize_words(draft)
+        if len(words) < 12:
+            return []
+
+        overlaps: list[str] = []
+        # 1. Source excerpt 6-gram overlap
+        src_6grams: set[tuple[str, ...]] = set()
+        for ev in evidence_items or []:
+            ew = _normalize_words(ev.get("snippet") or "")
+            for i in range(max(0, len(ew) - 5)):
+                ng = tuple(ew[i:i + 6])
+                if _is_informative_ngram(ng):
+                    src_6grams.add(ng)
+        for i in range(max(0, len(words) - 5)):
+            ng = tuple(words[i:i + 6])
+            if ng in src_6grams:
+                phrase = " ".join(ng)
+                if phrase not in overlaps:
+                    overlaps.append(phrase)
+                if len(overlaps) >= 5:
+                    return overlaps
+
+        # 2. Prior-section 8-gram self-repetition
+        prior_words = _normalize_words(prior_context or "")
+        prior_8grams = {
+            tuple(prior_words[i:i + 8])
+            for i in range(max(0, len(prior_words) - 7))
+            if _is_informative_ngram(tuple(prior_words[i:i + 8]))
+        }
+        corpus_idx, _ = _get_corpus_ngram_index()
+        for i in range(max(0, len(words) - 7)):
+            ng = tuple(words[i:i + 8])
+            if ng in prior_8grams or ng in corpus_idx:
+                phrase = " ".join(ng)
+                if phrase not in overlaps:
+                    overlaps.append(phrase)
+                if len(overlaps) >= 5:
+                    break
+        return overlaps
+
+    def _ensure_original_prose(
+        self,
+        raw_out: str,
+        evidence_items: list[dict[str, Any]],
+        prior_context: str,
+        clean_title: str,
+        system_prompt: str,
+        max_tokens: int,
+    ) -> str:
+        """If generated prose overlaps sources/corpus/prior sections, trigger one safe paraphrasing pass."""
+        if clean_title in ("title", "keywords") or len(raw_out.split()) < 40:
+            return raw_out
+        overlaps = self._find_verbatim_overlaps(raw_out, evidence_items, prior_context)
+        if not overlaps:
+            return raw_out
+
+        orig_cites = set(CitationManager.extract_cited_indices(raw_out))
+        rewrite_prompt = (
+            "ORIGINALITY & ANTI-REDUNDANCY REFINEMENT PASS:\n"
+            "The draft below shares verbatim multi-word sequences with source excerpts, corpus papers, or earlier sections:\n"
+            + "\n".join(f'- "{p}"' for p in overlaps)
+            + "\n\nRewrite ONLY the overlapping sentences into fresh, original scholarly prose while STRICTLY preserving:\n"
+            "1. Every inline citation tag [N] exactly as placed.\n"
+            "2. Every numerical value, table cell, equation ($...$/$$...$$), and technical meaning.\n"
+            "3. Existing markdown headings.\n\n"
+            f"DRAFT TO REFINE:\n{raw_out}"
+        )
+        refined = self._call_qwen(system_prompt, rewrite_prompt, max_tokens=max_tokens)
+        if not refined:
+            return raw_out
+        num_ok = AcademicWritingEngine.check_numeric_preservation(raw_out, refined).get("preserved", True)
+        refined_cites = set(CitationManager.extract_cited_indices(refined))
+        if not num_ok or not orig_cites.issubset(refined_cites):
+            return raw_out
+        return refined
 
     def generate_section_structured(
         self,
@@ -177,13 +301,17 @@ class SectionGenerator:
             target_paragraph = paras[paragraph_index]
 
         system_prompt = f"""You are the Principal Academic Paper Writer for ResearchMind ({publisher_name}).
-CRITICAL SCIENTIFIC INTEGRITY INSTRUCTIONS:
+CRITICAL SCIENTIFIC INTEGRITY & CONFERENCE QUALITY INSTRUCTIONS:
 1. NEVER invent empirical metrics, accuracy percentages, F1-scores, AUC, sample sizes, or p-values.
 2. When no actual experimental results are available, NEVER report observed quantitative outcomes; state "{RESULTS_PENDING_BANNER}".
 3. In literature-dependent sections, cite ONLY from the supplied GROUNDED LITERATURE EVIDENCE using bracketed indices [N].
 4. If retrieved evidence is insufficient for any claim, explicitly flag it with `[Requires researcher verification / additional evidence]`.
-5. During academic writing improvement or paragraph regeneration, preserve the exact numerical results, technical terminology, and citation tags [N].
-6. Return ONLY the clean markdown text without conversational preamble."""
+5. ORIGINALITY: Synthesize concepts in fresh, original academic prose; NEVER reuse 5 or more consecutive words from supplied source snippets unless marked as an explicit short quotation.
+6. NON-REDUNDANCY: Vary sentence phrasing and analytical focus across Abstract, Results, Discussion, and Conclusion so sections never duplicate verbatim multi-word clauses.
+7. During academic writing improvement or paragraph regeneration, preserve the exact numerical results, technical terminology, equations ($...$), and citation tags [N].
+8. Return ONLY the clean markdown text without conversational preamble."""
+
+        rigor_directive = self._section_rigor_directive(clean_title, has_actual_results)
 
         action_directive = ""
         if target_paragraph is not None:
@@ -235,7 +363,7 @@ CRITICAL SCIENTIFIC INTEGRITY INSTRUCTIONS:
 - Target Publisher: {publisher_name} {f'({journal_name})' if journal_name else ''}
 
 TARGET SECTION: ### {heading}
-{subtopics_block}APPROVED CONTEXT FROM STEPS 1-5:
+{rigor_directive + chr(10) + chr(10) if rigor_directive else ''}{subtopics_block}APPROVED CONTEXT FROM STEPS 1-5:
 {ctx_pack['context_text'] or 'Use manuscript profile fields.'}
 
 {f'ACTION DIRECTIVE: {action_directive}' if action_directive else ''}
@@ -281,6 +409,17 @@ PREVIOUS SECTIONS CONTEXT:
                     "generated_at": _now_iso(),
                 },
             }
+
+        # Run automatic anti-overlap & anti-redundancy paraphrase pass when needed
+        if target_paragraph is None:
+            raw_out = self._ensure_original_prose(
+                raw_out,
+                evidence_items=evidence_items,
+                prior_context=prior_context,
+                clean_title=clean_title,
+                system_prompt=system_prompt,
+                max_tokens=section_max_tokens,
+            )
 
         # Apply paragraph replacement or whole-section formatting
         if target_paragraph is not None:

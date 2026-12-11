@@ -1,7 +1,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from backend.retrieval.hybrid_retriever import HybridRetriever
 from backend.retrieval.reranker import BGEReranker
@@ -47,7 +47,8 @@ class ResearchRetriever:
         dense_top_k: int = 20,
         bm25_top_k: int = 20,
         rrf_k: int = 60,
-        reranker_batch_size: int = 4,
+        reranker_batch_size: int = 8,
+        embedder: Optional[Any] = None,
     ):
         """
         Initialize the complete retrieval pipeline.
@@ -97,6 +98,7 @@ class ResearchRetriever:
             dense_top_k=dense_top_k,
             bm25_top_k=bm25_top_k,
             rrf_k=rrf_k,
+            embedder=embedder,
         )
 
         # --------------------------------------------------
@@ -117,11 +119,18 @@ class ResearchRetriever:
     # SEARCH
     # ==========================================================
 
+    def refresh_corpus(self) -> bool:
+        """Refresh BM25 corpus only if embedding files changed on disk."""
+        if hasattr(self.hybrid, "bm25") and hasattr(self.hybrid.bm25, "refresh_if_needed"):
+            return self.hybrid.bm25.refresh_if_needed()
+        return False
+
     def search(
         self,
         query: str,
         candidate_k: int = 20,
         final_k: int = 5,
+        document_ids: Optional[set[str] | list[str]] = None,
     ) -> List[Dict[str, Any]]:
         """
         Execute the complete retrieval pipeline:
@@ -182,6 +191,7 @@ class ResearchRetriever:
         candidates = self.hybrid.search(
             query=query,
             top_k=candidate_k,
+            document_ids=document_ids,
         )
 
         print(

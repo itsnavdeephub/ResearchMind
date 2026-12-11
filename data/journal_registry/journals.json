@@ -126,7 +126,7 @@
         "supporting_passage": "Abstract 150-250 words",
         "extraction_confidence": 0.9,
         "verification_status": "extracted_unconfirmed",
-        "last_checked": "2026-11-19T09:37:47.154271+00:00"
+        "last_checked": "2026-12-11T10:53:25.591210+00:00"
       },
       {
         "requirement_key": "formatting_requirements.page_dimensions",
@@ -136,7 +136,7 @@
         "supporting_passage": "Measured DOCX section page size 8.5x11.0 in and margins.",
         "extraction_confidence": 0.95,
         "verification_status": "extracted_unconfirmed",
-        "last_checked": "2026-11-19T09:37:46.683625+00:00"
+        "last_checked": "2026-12-11T10:53:25.129327+00:00"
       },
       {
         "requirement_key": "manuscript_requirements.abstract_word_limit",
@@ -149,7 +149,7 @@
         "supporting_passage": "Abstract 150-250 words",
         "extraction_confidence": 0.9,
         "verification_status": "extracted_unconfirmed",
-        "last_checked": "2026-11-19T09:37:46.685910+00:00"
+        "last_checked": "2026-12-11T10:53:25.132700+00:00"
       },
       {
         "requirement_key": "formatting_requirements.column_layout",
@@ -159,17 +159,20 @@
         "supporting_passage": "Detected double-column layout requirement.",
         "extraction_confidence": 0.9,
         "verification_status": "extracted_unconfirmed",
-        "last_checked": "2026-11-19T09:37:46.685933+00:00"
+        "last_checked": "2026-12-11T10:53:25.132748+00:00"
       }
     ],
     "template_ids": [
       "tpl_b0204b56",
       "tpl_7e3d6f11",
-      "tpl_d7a55bd8"
+      "tpl_d7a55bd8",
+      "tpl_a9ca43a9",
+      "tpl_12b346dd",
+      "tpl_dc0d5dce"
     ],
     "template_version": "",
     "verification_status": "Official Source Verified",
-    "last_verified_at": "2026-11-19T09:37:47.425966+00:00",
+    "last_verified_at": "2026-12-11T10:53:25.863179+00:00",
     "available_repositories": []
   },
   {
@@ -654,10 +657,13 @@
     "template_ids": [
       "tpl_02d1e2a5",
       "tpl_42ea4831",
-      "tpl_2e3995d4"
+      "tpl_2e3995d4",
+      "tpl_ae4cdb09",
+      "tpl_ff3c338e",
+      "tpl_fbab7470"
     ],
     "template_version": "",
     "verification_status": "No Official Template Found",
-    "last_verified_at": "2026-11-19T09:37:47.513599+00:00"
+    "last_verified_at": "2026-12-11T10:53:25.928077+00:00"
   }
 ]

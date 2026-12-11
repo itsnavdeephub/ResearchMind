@@ -43,12 +43,32 @@ class BM25Retriever:
         self.chunks: List[Dict[str, Any]] = []
         self.bm25: Optional[BM25Okapi] = None
         self.tokenized_corpus: List[List[str]] = []
+        self._corpus_signature: tuple[tuple[str, int, int], ...] = ()
 
         self.refresh()
 
     # ==========================================
     # LOAD / REFRESH CORPUS
     # ==========================================
+
+    def _compute_signature(self) -> tuple[tuple[str, int, int], ...]:
+        """Compute lightweight file signature to avoid re-reading unchanged corpus files."""
+        sig = []
+        for path in sorted(self.embeddings_dir.glob("*_embeddings.json")):
+            try:
+                st = path.stat()
+                sig.append((path.name, st.st_mtime_ns, st.st_size))
+            except OSError:
+                continue
+        return tuple(sig)
+
+    def refresh_if_needed(self) -> bool:
+        """Refresh BM25 index only when embedding files on disk changed."""
+        current_sig = self._compute_signature()
+        if current_sig == self._corpus_signature and self.bm25 is not None:
+            return False
+        self.refresh()
+        return True
 
     def refresh(self) -> None:
         """
@@ -196,6 +216,7 @@ class BM25Retriever:
         self.bm25 = BM25Okapi(
             self.tokenized_corpus
         )
+        self._corpus_signature = self._compute_signature()
 
         print(
             f"BM25 index created: "
@@ -226,6 +247,7 @@ class BM25Retriever:
         self,
         query: str,
         top_k: int = 10,
+        document_ids: Optional[set[str] | list[str]] = None,
     ) -> List[Dict[str, Any]]:
         """
         Search the dynamically loaded BM25 corpus.
@@ -247,6 +269,8 @@ class BM25Retriever:
         if not query_tokens:
             return []
 
+        doc_filter = {str(d) for d in document_ids if d} if document_ids else None
+
         scores = self.bm25.get_scores(query_tokens)
 
         ranked_indices = sorted(
@@ -261,7 +285,11 @@ class BM25Retriever:
             if len(results) >= top_k:
                 break
 
-            chunk = dict(self.chunks[index])
+            raw_chunk = self.chunks[index]
+            if doc_filter is not None and str(raw_chunk.get("document_id") or "") not in doc_filter:
+                continue
+
+            chunk = dict(raw_chunk)
 
             results.append({
                 "score": float(scores[index]),

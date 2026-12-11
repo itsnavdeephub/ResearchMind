@@ -1,5 +1,5 @@
 {
-  "template_id": "tpl_d7a55bd8",
+  "template_id": "tpl_dc0d5dce",
   "publisher_id": "ieee",
   "journal_id": "ieee-transactions-generic",
   "original_filename": "IEEEtran_api.docx",
@@ -7,7 +7,7 @@
   "template_format": "docx",
   "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   "size_bytes": 36615,
-  "checksum_sha256": "362b768f0811470487042771462d2c4c720963125b41e5b458b1f48dfbf9eb72",
+  "checksum_sha256": "5283324aa4419c73b528927eed241078a1c0b50312f31f71429dde365e040eff",
   "source_type": "official_retrieved",
   "is_official": true,
   "verification_status": "Official Source Verified",
@@ -20,9 +20,9 @@
     {
       "version_number": 1,
       "version_tag": "v1",
-      "checksum_sha256": "362b768f0811470487042771462d2c4c720963125b41e5b458b1f48dfbf9eb72",
+      "checksum_sha256": "5283324aa4419c73b528927eed241078a1c0b50312f31f71429dde365e040eff",
       "file_path": "/home/navdeep_2302618/ResearchMind/ResearchMind/backend/manuscript/journal_templates/ieee/ieee-transactions-generic/versions/v1_IEEEtran_api.docx",
-      "stored_at": "2026-11-19T09:37:46.664880+00:00",
+      "stored_at": "2026-12-11T10:53:25.103239+00:00",
       "source_url": "https://journals.ieeeauthorcenter.ieee.org/files/IEEEtran_api.docx",
       "source_type": "official_retrieved"
     }
@@ -130,7 +130,7 @@
         "supporting_passage": "Measured DOCX section page size 8.5x11.0 in and margins.",
         "extraction_confidence": 0.95,
         "verification_status": "extracted_unconfirmed",
-        "last_checked": "2026-11-19T09:37:46.683625+00:00"
+        "last_checked": "2026-12-11T10:53:25.129327+00:00"
       },
       {
         "requirement_key": "manuscript_requirements.abstract_word_limit",
@@ -143,7 +143,7 @@
         "supporting_passage": "Abstract 150-250 words",
         "extraction_confidence": 0.9,
         "verification_status": "extracted_unconfirmed",
-        "last_checked": "2026-11-19T09:37:46.685910+00:00"
+        "last_checked": "2026-12-11T10:53:25.132700+00:00"
       },
       {
         "requirement_key": "formatting_requirements.column_layout",
@@ -153,11 +153,11 @@
         "supporting_passage": "Detected double-column layout requirement.",
         "extraction_confidence": 0.9,
         "verification_status": "extracted_unconfirmed",
-        "last_checked": "2026-11-19T09:37:46.685933+00:00"
+        "last_checked": "2026-12-11T10:53:25.132748+00:00"
       }
     ],
     "extracted_text_length": 51
   },
-  "created_at": "2026-11-19T09:37:46.685972+00:00",
-  "last_checked": "2026-11-19T09:37:46.685976+00:00"
+  "created_at": "2026-12-11T10:53:25.132838+00:00",
+  "last_checked": "2026-12-11T10:53:25.132842+00:00"
 }

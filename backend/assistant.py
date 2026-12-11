@@ -20,13 +20,39 @@ class AssistantService:
         api_url: str = "http://127.0.0.1:8100/v1/chat/completions",
         model: str = "qwen-research",
         timeout: int = 120,
-        max_history_messages: int = 12,
+        max_history_messages: int = 8,  # reduced from 12 — fewer tokens sent per turn
     ) -> None:
         self.research_pipeline = research_pipeline
         self.api_url = api_url
         self.model = model
         self.timeout = timeout
         self.max_history_messages = max_history_messages
+        self._session = requests.Session()
+
+    # ---------------------------------------------------------
+    # Fast regex-first intent classifier (no LLM round-trip)
+    # ---------------------------------------------------------
+
+    # Patterns that confidently signal "research" without needing the LLM
+    _RESEARCH_RE = re.compile(
+        r"\b(research|papers?|literature review|citations?|compare|comparison|"
+        r"research gap|hypothes[ie]s|experiment plan|methodology|state of the art|"
+        r"retrieve evidence|according to (?:the )?papers?|scientific evidence|"
+        r"related work|survey|benchmark|dataset|ablation|sota|arXiv|doi|"
+        r"verify (?:the )?(?:claim|citation|assertion|statement)|empirical|findings?|published|journal|"
+        r"what (?:does|do|did) (?:the )?(?:study|paper|research|literature)|"
+        r"based on (?:the )?(?:evidence|literature|papers?))\b",
+        re.I,
+    )
+
+    # Patterns that confidently signal "chat" — greetings, meta, writing help
+    _CHAT_RE = re.compile(
+        r"^(?:hi|hello|hey|thanks?|thank you|ok|okay|great|good|sure|"
+        r"what(?:'s| is) (?:your name|researchmind)|who are you|"
+        r"help me write|proofread|fix grammar|summarize this text|"
+        r"translate|what can you do|how do you work)[\s?!.]*$",
+        re.I,
+    )
 
     # ---------------------------------------------------------
     # Conversation history
@@ -37,7 +63,11 @@ class AssistantService:
         history: list[dict[str, Any]] | None,
         limit: int,
     ) -> list[dict[str, str]]:
-        """Accept only user/assistant text messages."""
+        """Accept only user/assistant text messages.
+
+        Content is capped at 1500 chars per message (was 4000) to keep
+        prompt sizes small and reduce LLM latency on every turn.
+        """
         if not history or limit <= 0:
             return []
 
@@ -61,7 +91,7 @@ class AssistantService:
             if content:
                 cleaned.append({
                     "role": role,
-                    "content": content[:4000],
+                    "content": content[:1500],  # trimmed from 4000 to reduce per-turn token cost
                 })
 
         return cleaned
@@ -119,7 +149,7 @@ class AssistantService:
         if json_mode:
             body["response_format"] = {"type": "json_object"}
 
-        response = requests.post(
+        response = self._session.post(
             self.api_url,
             json=body,
             timeout=self.timeout,
@@ -159,83 +189,73 @@ class AssistantService:
         message: str,
         history: list[dict[str, str]],
     ) -> dict[str, str]:
-        """Classify a message using its previous conversation."""
-        research_pattern = (
-            r"\b(research|papers?|literature review|citations?|"
-            r"compare|comparison|research gap|hypothes[ie]s|"
-            r"experiment plan|methodology|state of the art|"
-            r"retrieve evidence|according to (the )?papers?|"
-            r"scientific evidence|related work)\b"
-        )
+        """Classify a message as 'research' or 'chat'.
 
-        has_research_context = bool(
-            re.search(
-                research_pattern,
-                " ".join(
-                    item["content"][-1500:]
-                    for item in history[-6:]
-                    if item.get("role") == "user"
-                    or item.get("role") == "assistant"
-                ),
-                re.I,
-            )
-        )
+        Fast path: use compiled regex patterns that cover the vast majority
+        of messages without making a network call to the LLM.  Only fall
+        back to the LLM for genuinely ambiguous short follow-ups where the
+        context is needed.
+        """
+        # --- 1. Fast research detection (no LLM) ---
+        if self._RESEARCH_RE.search(message):
+            return {
+                "intent": "research",
+                "reason": "Message contains explicit research keywords.",
+            }
 
+        # --- 2. Fast chat detection (no LLM) ---
+        if self._CHAT_RE.match(message.strip()):
+            return {
+                "intent": "chat",
+                "reason": "Message matches a greeting/meta pattern.",
+            }
+
+        # --- 3. For short follow-ups check whether we're in a research context ---
         is_follow_up = self._is_follow_up(message)
 
-        # This fallback is used when the classifier service fails.
-        if re.search(research_pattern, message, re.I):
-            fallback = "research"
-        elif is_follow_up and has_research_context:
-            fallback = "research"
-        else:
-            fallback = "chat"
+        history_text = " ".join(
+            item["content"][-600:]
+            for item in history[-4:]
+            if item.get("role") in {"user", "assistant"}
+        )
+        has_research_context = bool(self._RESEARCH_RE.search(history_text))
 
+        if is_follow_up and has_research_context:
+            return {
+                "intent": "research",
+                "reason": "Follow-up in an ongoing research conversation.",
+            }
+
+        # --- 4. Compute the regex fallback before the LLM call ---
+        fallback = "chat"
+
+        # --- 5. LLM call only for genuinely ambiguous messages ---
+        # Only send the last 4 turns of history (not 8) to cut token cost.
         context = "\n".join(
-            f'{item["role"]}: {item["content"][:1000]}'
-            for item in history[-8:]
+            f'{item["role"]}: {item["content"][:500]}'
+            for item in history[-4:]
         ) or "(no previous messages)"
 
-        prompt = f"""Classify the user's latest message for ResearchMind.
-
-Use conversation history to resolve follow-up questions.
-
-Choose "research" when the answer requires research-paper evidence,
-retrieval from the research corpus, citations, scientific comparison,
-research-gap analysis, hypothesis generation, or experiment planning.
-
-Choose "chat" for greetings, ordinary conversation, writing help,
-and general explanations that do not require research retrieval.
-
-A short follow-up about a research topic should be classified as
-"research" when it requires evidence from research papers.
-
-Return only valid JSON:
-{{"intent":"chat","reason":"short reason"}}
-or
-{{"intent":"research","reason":"short reason"}}
-
-Conversation history:
-{context}
-
-Latest user message:
-{message}
-"""
+        prompt = (
+            f"Classify the user's latest message for ResearchMind.\n\n"
+            f"Choose \"research\" when the answer requires research-paper evidence, "
+            f"retrieval from the research corpus, citations, or scientific analysis.\n"
+            f"Choose \"chat\" for greetings, ordinary conversation, and writing help.\n\n"
+            f"Return ONLY valid JSON: {{\"intent\":\"chat\",\"reason\":\"short reason\"}}\n\n"
+            f"History:\n{context}\n\nLatest message:\n{message}\n"
+        )
 
         try:
             raw = self._qwen(
                 [
                     {
                         "role": "system",
-                        "content": (
-                            "You are a precise intent classifier. "
-                            "Return a valid JSON object only."
-                        ),
+                        "content": "You are a precise intent classifier. Return a valid JSON object only.",
                     },
                     {"role": "user", "content": prompt},
                 ],
                 temperature=0,
-                max_tokens=120,
+                max_tokens=60,   # reduced from 120 — only need {"intent":…,"reason":…}
                 json_mode=True,
             )
 
@@ -516,19 +536,27 @@ Standalone research query:
                     }.get(v_res.get("verdict", "UNRESOLVED"), "🔍")
 
                     primary = v_res.get("primary_source") or {}
-                    pri_title = primary.get("title") or "Retrieved Literature"
+                    pri_title = primary.get("title") or ("No Matching Literature" if v_res.get("corpus_mismatch") else "Retrieved Literature")
                     pri_excerpt = primary.get("excerpt") or ""
                     pri_doi = primary.get("doi")
-                    pri_doi_str = f" ([DOI]({pri_doi}))" if pri_doi and pri_doi != "N/A" else ""
+                    pri_doi_href = (
+                        pri_doi if (pri_doi and str(pri_doi).startswith("http"))
+                        else f"https://doi.org/{pri_doi}"
+                    ) if pri_doi and pri_doi != "N/A" else ""
+                    pri_doi_str = f" ([DOI]({pri_doi_href}))" if pri_doi_href else ""
 
+                    conf_pct = int(float(v_res.get("confidence", 0.0) or 0.0) * 100)
                     answer_md = (
-                        f"### {verdict_emoji} Claim Verification: [{v_res.get('verdict')} · {int(v_res.get('confidence', 0.8) * 100)}% Confidence]\n\n"
+                        f"### {verdict_emoji} Claim Verification: [{v_res.get('verdict')} · {conf_pct}% Confidence]\n\n"
                         f"**Claim Evaluated:**\n> *\"{extracted_claim}\"*\n\n"
                         f"**Summary:** {v_res.get('summary', '')}\n\n"
                         f"**Academic Rationale:**\n{v_res.get('rationale', '')}\n\n"
-                        f"**Primary Grounding Source:**\n"
-                        f"- **Paper:** *{pri_title}*{pri_doi_str}\n"
                     )
+                    if not v_res.get("corpus_mismatch"):
+                        answer_md += (
+                            f"**Primary Grounding Source:**\n"
+                            f"- **Paper:** *{pri_title}*{pri_doi_str}\n"
+                        )
                     if primary.get("section"):
                         answer_md += f"- **Section:** {primary.get('section')}\n"
                     if pri_excerpt:
@@ -633,7 +661,7 @@ Standalone research query:
                 {"role": "user", "content": message},
             ],
             temperature=0.6,
-            max_tokens=900,
+            max_tokens=600,  # reduced from 900; chat replies don't need 900 tokens
         )
 
         return {

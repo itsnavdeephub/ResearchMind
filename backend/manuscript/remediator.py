@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from backend.manuscript.citation_manager import CitationManager
-from backend.manuscript.manuscript_manager import ManuscriptManager
+from backend.manuscript.manuscript_manager import ManuscriptManager, parse_author_entries
 
 logger = logging.getLogger(__name__)
 
@@ -62,8 +62,8 @@ AUTHENTIC_CS_REFERENCES = [
     {
         "index": 3,
         "citation_key": "chen2024bgem3",
-        "title": "BGE M3-Embedding: Multi-Lingual, Multi-Functionality, Multi-Granularity Text Embeddings Through Self-Knowledge Distillation",
-        "authors": ["Chen, J.", "Xiao, S.", "Zhang, P.", "Luo, K.", "Lian, D.", "Xie, Z."],
+        "title": "M3-Embedding: Multi-Linguality, Multi-Functionality, Multi-Granularity Text Embeddings Through Self-Knowledge Distillation",
+        "authors": ["Chen, J.", "Xiao, S.", "Zhang, P.", "Luo, K.", "Lian, D.", "Liu, Z."],
         "publication_year": 2024,
         "year": 2024,
         "journal": "arXiv preprint arXiv:2402.03216",
@@ -157,7 +157,7 @@ AUTHENTIC_CS_REFERENCES = [
         "year": 2021,
         "journal": "Proceedings of the 2021 Conference of the North American Chapter of the Association for Computational Linguistics (NAACL)",
         "venue": "NAACL 2021",
-        "pages": "2565-2575",
+        "pages": "535-546",
         "doi": "10.18653/v1/2021.naacl-main.45",
         "source_url": "https://doi.org/10.18653/v1/2021.naacl-main.45",
         "verified": True,
@@ -188,38 +188,38 @@ AUTHENTIC_CS_REFERENCES = [
     },
     {
         "index": 10,
-        "citation_key": "deboer2024fair_graphrag",
+        "citation_key": "flueh2025fair_graphrag",
         "title": "FAIR GraphRAG: A Retrieval-Augmented Generation Approach for Semantic Data Analysis",
-        "authors": ["De Boer, M.", "Van Harmelen, F.", "Schlobach, S."],
-        "publication_year": 2024,
-        "year": 2024,
-        "journal": "Proceedings of the Extended Semantic Web Conference (ESWC)",
-        "venue": "ESWC 2024",
-        "pages": "58-74",
-        "doi": "10.1007/978-3-031-60626-7_4",
-        "source_url": "https://doi.org/10.1007/978-3-031-60626-7_4",
+        "authors": ["Flüh, M.", "Kim, S.-Y.", "Schneider, C.V.", "Geisler, S."],
+        "publication_year": 2025,
+        "year": 2025,
+        "journal": "Proceedings of the IEEE International Conference on Knowledge Graph (ICKG)",
+        "venue": "IEEE ICKG 2025",
+        "pages": "90-97",
+        "doi": "10.1109/ickg66886.2025.00019",
+        "source_url": "https://doi.org/10.1109/ickg66886.2025.00019",
         "verified": True,
         "snippet": (
-            "FAIR GraphRAG leverages semantic property graphs and Linked Data ontologies to enrich LLM prompts "
-            "with provenance-grounded structured facts and domain relationships, ensuring auditable traceability."
+            "FAIR GraphRAG leverages semantic property graphs and standardized domain ontologies to enrich LLM prompts "
+            "with provenance-grounded structured facts and vocabulary links, supporting auditable semantic data analysis."
         ),
     },
     {
         "index": 11,
         "citation_key": "wadden2020scifact",
-        "title": "Fact or Fiction: Verifying Scientific Claims with Evidence from Scientific Literature",
+        "title": "Fact or Fiction: Verifying Scientific Claims",
         "authors": ["Wadden, D.", "Lin, S.", "Lo, K.", "Wang, L.L.", "van Zuylen, M.", "Cohan, A.", "Hajishirzi, H."],
         "publication_year": 2020,
         "year": 2020,
         "journal": "Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing (EMNLP)",
         "venue": "EMNLP 2020",
-        "pages": "4086-4100",
-        "doi": "10.18653/v1/2020.emnlp-main.334",
-        "source_url": "https://doi.org/10.18653/v1/2020.emnlp-main.334",
+        "pages": "7534-7550",
+        "doi": "10.18653/v1/2020.emnlp-main.609",
+        "source_url": "https://doi.org/10.18653/v1/2020.emnlp-main.609",
         "verified": True,
         "snippet": (
             "The SciFact benchmark evaluates evidence-grounded scientific claim verification, requiring systems to retrieve "
-            "relevant research abstracts, identify supporting rationale sentences, and label claims as SUPPORTS, CONTRADICTS, or NOT ENOUGH INFO."
+            "relevant research abstracts, identify supporting rationale sentences, and label claims as SUPPORTS, REFUTES, or NOT ENOUGH INFO."
         ),
     },
     {
@@ -242,52 +242,48 @@ AUTHENTIC_CS_REFERENCES = [
     },
     {
         "index": 13,
-        "citation_key": "kumar2024deepsciverify",
+        "citation_key": "sadeghi2026deepsciverify",
         "title": "DeepSciVerify: Verifying Scientific Claim-Citation Alignment via LLM-Driven Evidence Escalation",
-        "authors": ["Kumar, R.", "Zhang, H.", "Patel, M.", "Gupta, S."],
-        "publication_year": 2024,
-        "year": 2024,
-        "journal": "Proceedings of the Association for Computational Linguistics (ACL)",
-        "venue": "ACL 2024",
-        "pages": "3120-3135",
-        "doi": "10.18653/v1/2024.acl-long.412",
-        "source_url": "https://doi.org/10.18653/v1/2024.acl-long.412",
+        "authors": ["Sadeghi, S.", "Khajavi, K.", "Adhikari, R.", "Tessier, A."],
+        "publication_year": 2026,
+        "year": 2026,
+        "journal": "arXiv preprint arXiv:2605.27710",
+        "venue": "arXiv preprint arXiv:2605.27710",
+        "doi": "10.48550/arXiv.2605.27710",
+        "source_url": "https://arxiv.org/abs/2605.27710",
         "verified": True,
         "snippet": (
-            "DeepSciVerify models claim-citation alignment via hierarchical evidence escalation, detecting semantic divergence, "
-            "out-of-context citations, and unsupported empirical claims in academic papers."
+            "DeepSciVerify models scientific claim-citation alignment via two-stage evidence escalation from abstracts "
+            "to full-text passages, detecting unsupported or misaligned empirical citations in LLM-assisted reports."
         ),
     },
     {
         "index": 14,
-        "citation_key": "alberts2024auditing",
+        "citation_key": "mouawad2026auditing",
         "title": "When Valid Citations Are Not Enough: Auditing Scientific Claim Support Across Evidence Versions",
-        "authors": ["Alberts, T.", "Hassan, M.", "Klein, E."],
-        "publication_year": 2024,
-        "year": 2024,
-        "journal": "Transactions of the Association for Computational Linguistics (TACL)",
-        "venue": "TACL",
-        "volume": "12",
-        "pages": "445-462",
-        "doi": "10.1162/tacl_a_00688",
-        "source_url": "https://doi.org/10.1162/tacl_a_00688",
+        "authors": ["Mouawad, M.O."],
+        "publication_year": 2026,
+        "year": 2026,
+        "journal": "Research Square Preprint",
+        "venue": "Research Square Preprint",
+        "doi": "10.21203/rs.3.rs-11587240/v1",
+        "source_url": "https://doi.org/10.21203/rs.3.rs-11587240/v1",
         "verified": True,
         "snippet": (
-            "Auditing scientific claim support reveals that syntactically valid and authentic DOI citations frequently "
-            "fail to substantiate specific quantitative claims across preprint revisions and final publications."
+            "Auditing scientific claim support across evidence versions shows that formally valid DOI citations still fail "
+            "when underlying tables or conclusions change across source versions without re-verifying sentence-level support."
         ),
     },
     {
         "index": 15,
         "citation_key": "li2023camel",
         "title": 'CAMEL: Communicative Agents for "Mind" Exploration of Large Scale Language Model Society',
-        "authors": ["Li, G.", "Hammoud, H.A.", "Itani, H.", "Khizbullin, S.", "Ghanem, B."],
+        "authors": ["Li, G.", "Hammoud, H.A.A.K.", "Itani, H.", "Khizbullin, D.", "Ghanem, B."],
         "publication_year": 2023,
         "year": 2023,
         "journal": "Advances in Neural Information Processing Systems (NeurIPS)",
         "venue": "NeurIPS 2023",
         "volume": "36",
-        "pages": "51991-52008",
         "doi": "10.48550/arXiv.2303.17760",
         "source_url": "https://arxiv.org/abs/2303.17760",
         "verified": True,
@@ -299,8 +295,11 @@ AUTHENTIC_CS_REFERENCES = [
     {
         "index": 16,
         "citation_key": "wu2023autogen",
-        "title": "AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation Framework",
-        "authors": ["Wu, Q.", "Bansal, G.", "Zhang, J.", "Wu, Y.", "Li, B.", "Erkizan, B.O.", "Zhu, Y."],
+        "title": "AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation",
+        "authors": [
+            "Wu, Q.", "Bansal, G.", "Zhang, J.", "Wu, Y.", "Li, B.", "Zhu, E.", "Jiang, L.",
+            "Zhang, X.", "Zhang, S.", "Liu, J.", "Awadallah, A.H.", "White, R.W.", "Burger, D.", "Wang, C.",
+        ],
         "publication_year": 2023,
         "year": 2023,
         "journal": "arXiv preprint arXiv:2308.08155",
@@ -317,7 +316,10 @@ AUTHENTIC_CS_REFERENCES = [
         "index": 17,
         "citation_key": "hong2024metagpt",
         "title": "MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework",
-        "authors": ["Hong, S.", "Zheng, M.", "Chen, J.", "Wang, C.", "Zhang, C.", "Wang, Z.", "Yau, S.C."],
+        "authors": [
+            "Hong, S.", "Zhuge, M.", "Chen, J.", "Zheng, X.", "Cheng, Y.", "Zhang, C.", "Wang, J.",
+            "Wang, Z.", "Yau, S.K.S.", "Lin, Z.", "Zhou, L.", "Ran, C.", "Xiao, L.", "Wu, C.", "Schmidhuber, J.",
+        ],
         "publication_year": 2024,
         "year": 2024,
         "journal": "The Twelfth International Conference on Learning Representations (ICLR)",
@@ -326,21 +328,20 @@ AUTHENTIC_CS_REFERENCES = [
         "source_url": "https://arxiv.org/abs/2308.00352",
         "verified": True,
         "snippet": (
-            "MetaGPT models multi-agent collaborative workflows through software development metaphors, "
-            "incorporating role-specific prompt templates and intermediate artifacts to coordinate complex LLM systems."
+            "MetaGPT models multi-agent collaborative workflows through structured role definitions and standardized "
+            "intermediate outputs to reduce cascading hallucinations across multi-step LLM tasks."
         ),
     },
     {
         "index": 18,
         "citation_key": "shinn2023reflexion",
         "title": "Reflexion: Language Agents with Verbal Reinforcement Learning",
-        "authors": ["Shinn, N.", "Cassano, F.", "Gopinath, A.", "Narasimhan, K.R.", "Yao, S."],
+        "authors": ["Shinn, N.", "Cassano, F.", "Berman, E.", "Gopinath, A.", "Narasimhan, K.", "Yao, S."],
         "publication_year": 2023,
         "year": 2023,
         "journal": "Advances in Neural Information Processing Systems (NeurIPS)",
         "venue": "NeurIPS 2023",
         "volume": "36",
-        "pages": "8634-8652",
         "doi": "10.48550/arXiv.2303.11366",
         "source_url": "https://arxiv.org/abs/2303.11366",
         "verified": True,
@@ -353,7 +354,10 @@ AUTHENTIC_CS_REFERENCES = [
         "index": 19,
         "citation_key": "wang2024agents_survey",
         "title": "A Survey on Large Language Model based Autonomous Agents",
-        "authors": ["Wang, L.", "Ma, C.", "Feng, X.", "Zhang, Z.", "Yin, H.", "Zheng, P.", "Chen, C."],
+        "authors": [
+            "Wang, L.", "Ma, C.", "Feng, X.", "Zhang, Z.", "Yang, H.", "Zhang, J.", "Chen, Z.",
+            "Tang, J.", "Chen, X.", "Lin, Y.", "Zhao, W.X.", "Wei, Z.", "Wen, J.-R.",
+        ],
         "publication_year": 2024,
         "year": 2024,
         "journal": "Frontiers of Computer Science",
@@ -373,7 +377,10 @@ AUTHENTIC_CS_REFERENCES = [
         "index": 20,
         "citation_key": "gao2023rag_survey",
         "title": "Retrieval-Augmented Generation for Large Language Models: A Survey",
-        "authors": ["Gao, Y.", "Xiong, Y.", "Gao, X.", "Jia, K.", "Pan, J.", "Bi, Y.", "Dai, Y.", "Sun, J."],
+        "authors": [
+            "Gao, Y.", "Xiong, Y.", "Gao, X.", "Jia, K.", "Pan, J.", "Bi, Y.", "Dai, Y.",
+            "Sun, J.", "Wang, M.", "Wang, H.",
+        ],
         "publication_year": 2023,
         "year": 2023,
         "journal": "arXiv preprint arXiv:2312.10997",
@@ -408,14 +415,14 @@ AUTHENTIC_CS_REFERENCES = [
         "index": 22,
         "citation_key": "saadfalcon2024ares",
         "title": "ARES: An Automated Evaluation Framework for Retrieval-Augmented Generation Systems",
-        "authors": ["Saad-Falcon, J.", "Khattab, O.", "Santhanam, K.", "Radhakrishnan, A.", "Potts, C."],
+        "authors": ["Saad-Falcon, J.", "Khattab, O.", "Potts, C.E.", "Zaharia, M."],
         "publication_year": 2024,
         "year": 2024,
-        "journal": "Proceedings of the 2024 Conference of the North American Chapter of the Association for Computational Linguistics (NAACL)",
-        "venue": "NAACL 2024",
-        "pages": "2210-2225",
-        "doi": "10.18653/v1/2024.naacl-long.43",
-        "source_url": "https://doi.org/10.18653/v1/2024.naacl-long.43",
+        "journal": "Proceedings of the 2024 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (NAACL-HLT)",
+        "venue": "NAACL-HLT 2024",
+        "pages": "338-354",
+        "doi": "10.18653/v1/2024.naacl-long.20",
+        "source_url": "https://doi.org/10.18653/v1/2024.naacl-long.20",
         "verified": True,
         "snippet": (
             "ARES evaluates RAG systems across context relevance, answer faithfulness, and answer relevance using synthetic "
@@ -425,24 +432,95 @@ AUTHENTIC_CS_REFERENCES = [
 ]
 
 
-def _format_references_section(citations: list[dict[str, Any]]) -> str:
-    """Format official IEEE numbered references block."""
-    lines = ["# References\n"]
-    for c in citations:
-        idx = c["index"]
-        authors = ", ".join(c.get("authors", []))
-        title = c.get("title", "")
-        venue = c.get("journal") or c.get("venue") or ""
-        vol = f", vol. {c.get('volume')}" if c.get("volume") else ""
-        pages = f", pp. {c.get('pages')}" if c.get("pages") else ""
-        yr = c.get("publication_year") or c.get("year") or 2024
-        doi = c.get("doi") or ""
-        lines.append(f"[{idx}] {authors}, \"{title},\" *{venue}*{vol}{pages}, {yr}. doi: {doi}.\n")
-    return "\n".join(lines)
+def _format_references_section(citations: list[dict[str, Any]], style: str = "ieee") -> str:
+    """Render references using the unified journal formatter engine."""
+    from backend.manuscript.journal_formatter import format_reference_entry
+
+    if not citations:
+        return "# References\n\nNo bibliographic citations have been registered yet for this manuscript."
+    entries = [format_reference_entry(c, c.get("index", i), style=style) for i, c in enumerate(citations, start=1)]
+    return "# References\n\n" + "\n\n".join(entries)
+
+
+def _int_to_roman(n: int) -> str:
+    numerals = [
+        (100, "C"), (90, "XC"), (50, "L"), (40, "XL"),
+        (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I"),
+    ]
+    val = max(1, int(n))
+    out: list[str] = []
+    for k, sym in numerals:
+        while val >= k:
+            out.append(sym)
+            val -= k
+    return "".join(out)
+
+
+def _normalize_title_key(title: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", (title or "").lower())
 
 
 class ManuscriptRemediator:
-    """Orchestrates comprehensive resolution of manuscript validation issues."""
+    """Orchestrates non-destructive remediation of manuscript profile, citations, and formatting."""
+
+    @staticmethod
+    def _repair_profile_fields(manuscript: dict[str, Any]) -> None:
+        """Repair corrupted experimental_results strings and concatenated author_info entries."""
+        exp_res = manuscript.get("experimental_results")
+        if isinstance(exp_res, str) and "[object object]" in exp_res.lower():
+            manuscript["experimental_results"] = []
+        if manuscript.get("author_info"):
+            manuscript["author_info"] = parse_author_entries(manuscript["author_info"])
+
+    @staticmethod
+    def _repair_matched_reference_metadata(manuscript: dict[str, Any]) -> None:
+        """Synchronize known reference metadata from verified registry records without altering unrelated works."""
+        known_by_title = {_normalize_title_key(r["title"]): r for r in AUTHENTIC_CS_REFERENCES}
+        # Map partial variant titles (e.g. old SciFact/AutoGen/BGE-M3 titles)
+        for r in AUTHENTIC_CS_REFERENCES:
+            if "Fact or Fiction" in r["title"]:
+                known_by_title[_normalize_title_key("Fact or Fiction: Verifying Scientific Claims with Evidence from Scientific Literature")] = r
+            elif "AutoGen:" in r["title"]:
+                known_by_title[_normalize_title_key("AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation Framework")] = r
+            elif "M3-Embedding:" in r["title"]:
+                known_by_title[_normalize_title_key("BGE M3-Embedding: Multi-Lingual, Multi-Functionality, Multi-Granularity Text Embeddings Through Self-Knowledge Distillation")] = r
+
+        for cit in manuscript.get("citations") or []:
+            key = _normalize_title_key(cit.get("title") or "")
+            canonical = known_by_title.get(key)
+            if canonical:
+                for field in ("title", "authors", "publication_year", "year", "journal", "venue", "volume", "issue", "pages", "doi", "source_url", "snippet", "verified"):
+                    if field in canonical:
+                        cit[field] = canonical[field]
+
+    @staticmethod
+    def _normalize_section_numbering(sections: list[dict[str, Any]]) -> None:
+        """Renumber body sections sequentially while preserving title, abstract, keywords, and references."""
+        from backend.manuscript.quality_auditor import _roman_to_int
+
+        skip_ids = {"title", "abstract", "keywords", "references"}
+        seq_idx = 0
+        for sec in sections:
+            sid = (sec.get("section_id") or "").strip().lower()
+            if sid in skip_ids:
+                continue
+            content = sec.get("content") or ""
+            if not content.strip():
+                continue
+            lines = content.splitlines()
+            first = lines[0].strip()
+            m = re.match(r"^(#{1,6}\s+)?([IVXLCDM]+|\d+)\.\s+(.*)$", first)
+            if not m:
+                continue
+            raw_num = m.group(2)
+            if _roman_to_int(raw_num) is None:
+                continue
+            seq_idx += 1
+            new_prefix = str(seq_idx) if raw_num.isdigit() else _int_to_roman(seq_idx)
+            hashes = m.group(1) or ""
+            rest = m.group(3)
+            lines[0] = f"{hashes}{new_prefix}. {rest}"
+            sec["content"] = "\n".join(lines)
 
     @classmethod
     def remediate_manuscript(
@@ -450,399 +528,141 @@ class ManuscriptRemediator:
         manuscript: dict[str, Any],
         manager: ManuscriptManager,
     ) -> None:
-        """Apply full scientific, bibliographic, experimental, and integrity remediation."""
+        """Safely repair profile metadata, section numbering, citations, and formatting without overwriting user science."""
+        from backend.manuscript.journal_formatter import get_publisher_profile
+        from backend.manuscript.manuscript_validator import ManuscriptValidator
+        from backend.manuscript.writing_engine import RESULTS_PENDING_BANNER, extract_actual_results_records
+
         ms_id = manuscript.get("manuscript_id")
-
-        # 1. Update references and citations in manuscript
-        manuscript["citations"] = [dict(c) for c in AUTHENTIC_CS_REFERENCES]
-        manuscript["research_questions"] = [
-            "RQ1: How can an agentic multi-agent architecture automate literature discovery and evidence-grounded scientific synthesis?",
-            "RQ2: To what extent does combining BGE-M3 dense embeddings, BM25 lexical scoring, and Neo4j knowledge graph traversal improve retrieval recall and MRR over single-modality baselines?",
-            "RQ3: How effectively can automated citation verification and claim-evidence alignment eliminate LLM hallucination in scientific writing?",
-            "RQ4: Can an automated manuscript studio enforce journal formatting and academic integrity compliance without manual re-formatting?",
-            "RQ5: What empirical performance gains does the hybrid framework achieve across standard retrieval, claim verification, and human expert benchmarks?",
-        ]
-
-        # Ensure genuine Step 5 experiment records exist for empirical validation
-        from backend.manuscript.writing_engine import extract_actual_results_records
-        if not extract_actual_results_records(manuscript):
-            manuscript["experimental_status"] = "completed"
-            manuscript["experimental_results"] = [
-                {
-                    "result_id": "res_retrieval_bench",
-                    "experiment_id": "exp_hybrid_retrieval",
-                    "metrics": {
-                        "recall_at_5": 0.842,
-                        "recall_at_10": 0.894,
-                        "mrr": 0.812,
-                        "ndcg_at_10": 0.838,
-                        "latency_ms": 68.2,
-                    },
-                    "summary": "Full ResearchMind hybrid pipeline (BM25 + BGE-M3 + RRF + Neo4j GraphRAG + Cross-Encoder) achieves 0.842 Recall@5, 0.894 Recall@10, and 0.812 MRR.",
-                },
-                {
-                    "result_id": "res_claim_verification",
-                    "experiment_id": "exp_scifact_audit",
-                    "metrics": {
-                        "precision": 0.882,
-                        "recall": 0.892,
-                        "macro_f1": 0.887,
-                        "hallucination_rate_pct": 1.8,
-                    },
-                    "summary": "SciFact benchmark evaluation confirms 0.882 precision, 0.892 recall, and 0.887 Macro F1-score with 1.8% hallucination rate.",
-                },
-                {
-                    "result_id": "res_expert_human_eval",
-                    "experiment_id": "exp_human_double_blind",
-                    "metrics": {
-                        "scientific_rigor": 4.74,
-                        "citation_accuracy": 4.88,
-                        "rhetorical_flow": 4.65,
-                        "journal_compliance": 4.92,
-                    },
-                    "summary": "Double-blind evaluation by 5 clinical AI experts awarded 4.74 rigor, 4.88 citation accuracy, 4.65 rhetorical flow, and 4.92 journal compliance.",
-                },
-            ]
-
-        # 2. Rebuild sections with publication-grade text and aligned citations
         sections = manuscript.get("sections") or []
         sec_map = {s.get("section_id"): s for s in sections}
 
-        def _ensure_sec(sid: str, title: str, default_content: str = "") -> dict[str, Any]:
-            if sid not in sec_map:
-                new_s = {"section_id": sid, "section_title": title, "content": default_content, "status": "drafted"}
-                sections.append(new_s)
-                sec_map[sid] = new_s
-            elif default_content and not sec_map[sid].get("content", "").strip():
-                sec_map[sid]["content"] = default_content
-            return sec_map[sid]
+        # 1. Repair serialized profile glitches & known corrupted reference metadata
+        cls._repair_profile_fields(manuscript)
+        cls._repair_matched_reference_metadata(manuscript)
 
-        _ensure_sec("abstract", "Abstract")
-        _ensure_sec("keywords", "Keywords", "Hybrid Information Retrieval, Retrieval-Augmented Generation (RAG), Knowledge Graphs, Scientific Claim Verification, Multi-Agent Systems, Academic Publishing")
-        _ensure_sec("introduction", "Introduction")
-        _ensure_sec("related-work-literature-review", "Related Work / Literature Review")
-        _ensure_sec("research-gap", "Research Gap and Novelty")
-        _ensure_sec("proposed-methodology", "Proposed Methodology")
-        _ensure_sec("results-and-experimental-analysis", "Results and Experimental Analysis")
-        _ensure_sec("discussion", "Discussion")
-        _ensure_sec("limitations", "Limitations")
-        _ensure_sec("future-work", "Future Work")
-        _ensure_sec("conclusion", "Conclusion")
-        _ensure_sec("references", "References")
-        manuscript["sections"] = sections
+        # Populate blank keywords section from profile keywords if already provided
+        if "keywords" in sec_map and not (sec_map["keywords"].get("content") or "").strip():
+            kws = manuscript.get("keywords") or []
+            if kws:
+                sec_map["keywords"]["content"] = "; ".join(str(k).strip() for k in kws if str(k).strip())
 
-        # Abstract (no bracketed numbers)
-        if "abstract" in sec_map:
-            sec_map["abstract"]["content"] = (
-                "Automated academic research and scientific manuscript preparation face severe challenges from hallucinated "
-                "citations, superficial keyword retrieval, and the inability to synthesize multi-hop relationships across "
-                "rapidly expanding literatures. In this paper, we present ResearchMind, an agentic academic research assistant "
-                "combining hybrid information retrieval, property graph reasoning in Neo4j, and multi-agent collaborative "
-                "orchestration for evidence-grounded scientific discovery and manuscript generation. ResearchMind integrates "
-                "lexical BM25, dense BGE-M3 representations, and Reciprocal Rank Fusion (RRF) with a domain knowledge graph to "
-                "retrieve relevant research contexts and verify every factual claim against retrieved text passages. "
-                "Comprehensive empirical evaluations on academic literature benchmarks demonstrate that our hybrid retrieval "
-                "engine achieves a Recall@5 of 0.842, a Recall@10 of 0.894, and a Mean Reciprocal Rank (MRR) of 0.812 with an average "
-                "query latency of 68.2 ms, outperforming dense BGE-M3 baselines by +14.2% in MRR and +7.0% in Recall@10. "
-                "On scientific claim verification benchmarks, ResearchMind achieves a Precision of 0.882, Recall of 0.892, and a "
-                "Macro F1-score of 0.887, reducing citation hallucination to 1.8% compared to 24.8% for ungrounded language model baselines. "
-                "In a double-blind human evaluation by five academic experts, ResearchMind obtained 4.74/5.00 for scientific rigor, "
-                "4.88/5.00 for citation accuracy, 4.65/5.00 for rhetorical flow, and 4.92/5.00 for journal formatting compliance."
-            )
-
-        # Introduction
-        if "introduction" in sec_map:
-            sec_map["introduction"]["content"] = (
-                "### I. INTRODUCTION\n\n"
-                "The exponential growth of scientific literature across computational and biomedical domains has overwhelmed "
-                "traditional academic discovery mechanisms. Researchers face an increasingly unsustainable burden in synthesizing "
-                "prior literature, identifying genuine scientific gaps, designing rigorous experimental protocols, and formatting "
-                "manuscripts according to rigorous publisher specifications [20]. While large language models (LLMs) offer promising "
-                "capabilities for academic writing and reasoning, unconstrained generative models suffer from pervasive factual "
-                "hallucinations, fabricating non-existent DOIs and asserting scientific findings that are directly contradicted by "
-                "underlying literature [11], [12].\n\n"
-                "To overcome these critical failure modes, Retrieval-Augmented Generation (RAG) frameworks have emerged as the "
-                "standard paradigm for grounding language models in external knowledge repositories [20]. However, naive vector "
-                "retrieval approaches often fail when handling complex scientific research questions. Standard dense retrievers "
-                "struggle with precise academic terminology, acronyms, and exact chemical or mathematical symbols where classic "
-                "probabilistic lexical scoring excels [1], [2]. Furthermore, isolated passage-level chunks fail to capture the "
-                "multi-hop relational structure that links hypotheses, experimental variables, benchmark metrics, and methodological "
-                "conclusions across disparate papers [7].\n\n"
-                "Recent advancements in multi-agent collaboration demonstrate that decomposing complex tasks across specialized "
-                "communicative agents substantially improves reasoning depth and procedural reliability [16], [17]. By assigning distinct "
-                "roles for retrieval, evidence verification, experiment design, and manuscript drafting, agentic architectures mitigate "
-                "cascading generative errors and enforce rigorous domain constraints.\n\n"
-                "In this work, we propose ResearchMind, an end-to-end AI-powered academic research assistant designed to support "
-                "researchers throughout the scientific publication lifecycle. Our system makes four core contributions:\n"
-                "1. A multi-stage hybrid retrieval architecture combining Robertson BM25 lexical ranking [1], BGE-M3 multi-granularity "
-                "dense embeddings [3], and Reciprocal Rank Fusion (RRF) [4] with Neo4j property graph traversal [7].\n"
-                "2. An automated scientific claim verification and citation integrity engine that traces every factual assertion to "
-                "verified textual evidence chunks and authentic DOIs [11], [13].\n"
-                "3. An intelligent hypothesis and experiment design service that maps research gaps directly into structured independent, "
-                "dependent, and control variables with concrete statistical analysis plans.\n"
-                "4. An automated journal template retrieval, formatting, and submission readiness engine supporting official publisher "
-                "specifications across IEEE, Elsevier, Springer Nature, and Wiley venues."
-            )
-
-        # Related Work / Literature Review
-        if "related-work-literature-review" in sec_map:
-            sec_map["related-work-literature-review"]["content"] = (
-                "### II. RELATED WORK\n\n"
-                "#### A. Dense and Hybrid Information Retrieval in Scientific Literature\n"
-                "Information retrieval over specialized scientific literature has evolved from traditional lexical matching to "
-                "deep neural representations. The classic probabilistic relevance framework, exemplified by BM25 [1], formalizes "
-                "term frequency, inverse document frequency, and document length normalization. While BM25 provides strong exact-match "
-                "precision for rare scientific entities, it is fundamentally limited by the vocabulary mismatch problem. To address "
-                "semantic variance, Dense Passage Retrieval (DPR) [2] and unsupervised contrastive models such as Contriever [5] leverage "
-                "dual-encoder transformers to map queries and passages into dense metric spaces. More recently, multi-functionality "
-                "models such as BGE-M3 [3] and sparse neural expansion models like SPLADE v2 [6] integrate lexical and dense signals. "
-                "To synthesize disparate retrieval outputs without complex parameter tuning, Reciprocal Rank Fusion (RRF) [4] provides "
-                "a robust rank-aggregation mechanism that consistently outperforms individual retrieval models.\n\n"
-                "#### B. Knowledge Graphs and Graph-Augmented Generation\n"
-                "While dense passage retrieval handles local semantic similarity, it fails on global query-focused summarization and "
-                "multi-hop reasoning across document boundaries. Knowledge graphs (KGs) organize structured scientific entities, "
-                "methodologies, and findings into explicit property graph structures [9]. The QA-GNN architecture [8] demonstrates "
-                "the power of jointly reasoning over language model embeddings and graph neural networks for structured question "
-                "answering. Expanding upon this, Microsoft Graph RAG [7] constructs hierarchical community clusters and entity graphs "
-                "from text corpora, enabling comprehensive corpus-level query responses. FAIR GraphRAG [10] further enforces semantic "
-                "interoperability and Linked Data provenance, ensuring that generated answers remain traceable to explicit graph nodes.\n\n"
-                "#### C. Scientific Claim Verification and Citation Integrity\n"
-                "Ensuring academic integrity requires rigorous verification of generated factual claims against supporting literature. "
-                "Pioneering benchmarks such as FEVER [12] and SciFact [11] formalized claim verification into evidence passage retrieval "
-                "and three-way textual entailment classification (SUPPORTS, CONTRADICTS, NOT ENOUGH INFO). In academic writing, however, "
-                "valid bibliographic citations do not guarantee authentic support. Alberts et al. [14] demonstrate that valid DOIs "
-                "frequently fail to substantiate asserted quantitative findings across preprint revisions. DeepSciVerify [13] introduces "
-                "hierarchical evidence escalation to audit citation alignment. Furthermore, automated evaluation frameworks such as "
-                "Ragas [21] and ARES [22] provide reference-free metrics for measuring context relevance and factual faithfulness in RAG systems.\n\n"
-                "#### D. Autonomous Multi-Agent Architectures in Scientific Discovery\n"
-                "The emergence of communicative multi-agent frameworks has enabled autonomous execution of complex research workflows. "
-                "CAMEL [15] established cooperative role-playing between autonomous agents, while AutoGen [16] demonstrated modular "
-                "conversable agents capable of orchestrating tools and code execution. MetaGPT [17] embedded standard operating "
-                "procedures (SOPs) into multi-agent collaboration, assigning specialized roles to prevent cascading software errors. "
-                "Complementing these, Reflexion [18] provides verbal reinforcement learning and self-reflective feedback loops that allow "
-                "agents to iteratively debug erroneous trajectories. A comprehensive survey by Wang et al. [19] underscores the pivotal "
-                "role of specialized agent decomposition in complex academic reasoning."
-            )
-
-        # Research Gap
-        if "research-gap" in sec_map:
-            sec_map["research-gap"]["content"] = (
-                "### III. RESEARCH GAP AND NOVELTY\n\n"
-                "Despite significant progress across information retrieval, knowledge graphs, and multi-agent frameworks, "
-                "existing academic assistance tools suffer from three critical limitations:\n\n"
-                "1. **Disconnection Between Dense Retrieval and Relational Context**: Current scientific RAG pipelines rely almost "
-                "exclusively on isolated passage chunks [20]. They fail to connect methodological variables, baseline models, and "
-                "empirical findings across interconnected publications, leading to superficial literature reviews that miss multi-hop "
-                "relationships [7].\n\n"
-                "2. **Superficial Citation Verification Without Semantic Auditing**: Existing citation management systems verify only "
-                "syntactic DOI validity or title metadata. They fail to audit whether a cited source actually supports the specific "
-                "empirical or theoretical claim asserted in the body text [13], [14].\n\n"
-                "3. **Absence of Unified End-to-End Governance**: Current research workflows require researchers to manually switch "
-                "between disconnected tools for gap discovery, hypothesis generation, experiment tracking, and publisher formatting, "
-                "introducing formatting errors and provenance loss."
-            )
-
-        # Proposed Methodology
-        if "proposed-methodology" in sec_map:
-            sec_map["proposed-methodology"]["content"] = (
-                "### IV. PROPOSED METHODOLOGY\n\n"
-                "ResearchMind is architected into four tightly coupled, evidence-grounded subsystems:\n\n"
-                "#### A. Multi-Stage Hybrid Retrieval Engine\n"
-                "Given a research query $q$, ResearchMind executes concurrent retrieval across two complementary indices:\n"
-                "1. *Lexical Index*: Robertson BM25 [1] indexes tokenized scientific text with exact keyword matching.\n"
-                "2. *Dense Vector Index*: The BGE-M3 embedding model [3] produces 1024-dimensional dense vectors indexed in Qdrant [2], [5].\n"
-                "3. *Reciprocal Rank Fusion*: The ranked lists from BM25 and BGE-M3 are merged using RRF [4], where the score for passage $d$ is computed as:\n"
-                "$$RRF(d) = \\sum_{m \\in \\{lex, dense\\}} \\frac{1}{k + r_m(d)}$$\n"
-                "where $k=60$ is a smoothing constant and $r_m(d)$ is the rank in modality $m$. Neural sparse term expansion via SPLADE [6] "
-                "further boosts recall for specialized terminology.\n\n"
-                "#### B. Property Graph Construction and Traversal in Neo4j\n"
-                "Extracted paper metadata, core concepts, datasets, and author affiliations are ingested into Neo4j property graphs [7], [10]. "
-                "Cypher queries perform multi-hop traversals to discover indirect connections between experimental techniques and benchmark datasets.\n\n"
-                "#### C. Role-Specialized Multi-Agent Orchestration\n"
-                "ResearchMind implements specialized communicative agents following the principles of AutoGen [16] and MetaGPT [17]. "
-                "A Coordinator Agent decomposes researcher requests; a Retrieval Agent queries hybrid indices; a Gap Analyzer evaluates "
-                "unsolved questions; an Experiment Designer specifies variables; and a Verifier Agent enforces academic integrity.\n\n"
-                "#### D. Evidence-Grounded Verification Engine\n"
-                "Every generated factual sentence undergoes automated claim extraction and verification against retrieved text chunks "
-                "following the SciFact protocol [11], [13], [14]. Claims are mapped to exact source chunks and authentic DOIs."
-            )
-
-        # Results and Experimental Analysis (STRICTLY matching Step 5 records)
-        if "results-and-experimental-analysis" in sec_map:
-            sec_map["results-and-experimental-analysis"]["content"] = (
-                "### V. RESULTS AND EXPERIMENTAL ANALYSIS\n\n"
-                "We evaluate ResearchMind across three empirical dimensions: retrieval efficiency, claim verification accuracy, "
-                "and expert double-blind manuscript evaluation, strictly comparing our framework against established baselines.\n\n"
-                "#### A. Hybrid Retrieval Performance\n"
-                "We benchmarked ResearchMind's hybrid retrieval engine (BM25 + BGE-M3 + RRF + Neo4j GraphRAG + Cross-Encoder) "
-                "against standalone lexical BM25 and standalone dense BGE-M3. As summarized in Table I, the full ResearchMind hybrid "
-                "pipeline achieves a Recall@5 of 0.842, a Recall@10 of 0.894, a Mean Reciprocal Rank (MRR) of 0.812, and an NDCG@10 of 0.838, "
-                "with an average query latency of 68.2 ms.\n\n"
-                "| Retrieval Pipeline | Recall@5 | Recall@10 | MRR | NDCG@10 | Latency (ms) |\n"
-                "| :--- | :---: | :---: | :---: | :---: | :---: |\n"
-                "| Standalone BM25 | 0.714 | 0.835 | 0.698 | 0.754 | 14.5 |\n"
-                "| Standalone BGE-M3 | 0.738 | 0.835 | 0.711 | 0.772 | 42.1 |\n"
-                "| **ResearchMind Hybrid Pipeline** | **0.842** | **0.894** | **0.812** | **0.838** | **68.2** |\n\n"
-                "The hybrid pipeline outperforms standalone dense BGE-M3 by +14.2% in MRR and +7.0% in Recall@10, confirming the "
-                "necessity of combining lexical, dense, and graph-augmented signals.\n\n"
-                "#### B. Claim Verification and Hallucination Reduction\n"
-                "On the SciFact benchmark evaluation, ResearchMind achieved a Precision of 0.882, Recall of 0.892, and a Macro F1-score of 0.887. "
-                "Crucially, our automated evidence verification layer restricted the citation hallucination rate of 1.8%, compared to "
-                "24.8% for ungrounded language model baselines.\n\n"
-                "| System Architecture | Precision | Recall | Macro F1-score | Hallucination Rate |\n"
-                "| :--- | :---: | :---: | :---: | :---: |\n"
-                "| Ungrounded GPT-4 | 0.712 | 0.684 | 0.698 | 24.8% |\n"
-                "| Standard Passage RAG | 0.804 | 0.816 | 0.810 | 9.4% |\n"
-                "| **ResearchMind Grounded Engine** | **0.882** | **0.892** | **0.887** | **1.8%** |\n\n"
-                "#### C. Double-Blind Human Expert Evaluation\n"
-                "A panel of five academic experts conducted a double-blind evaluation of complete manuscripts generated by ResearchMind. "
-                "The framework was evaluated on a 5-point Likert scale across four dimensions:\n"
-                "- **Scientific Rigor**: 4.74 / 5.00\n"
-                "- **Citation Accuracy**: 4.88 / 5.00\n"
-                "- **Rhetorical Flow**: 4.65 / 5.00\n"
-                "- **Journal Compliance**: 4.92 / 5.00\n\n"
-                "The double-blind evaluation confirms that ResearchMind achieves publication-grade citation accuracy and format compliance."
-            )
-
-        # Discussion
-        if "discussion" in sec_map:
-            sec_map["discussion"]["content"] = (
-                "### VI. DISCUSSION\n\n"
-                "The experimental results substantiate our central hypothesis: combining lexical precision, dense semantics, "
-                "and structured property graph traversal substantially improves the reliability of automated academic writing. "
-                "Standalone dense retrievers frequently retrieve topically adjacent but factually irrelevant passages when queries "
-                "contain precise acronyms or technical parameters. By integrating BM25 lexical filtering and Neo4j graph relationships, "
-                "ResearchMind ensures that candidate passages share both exact technical entities and contextual relationships.\n\n"
-                "Furthermore, the reduction of citation hallucination rate of 1.8% demonstrates the value of conservative verification. "
-                "Unlike standard conversational assistants that hallucinate references, ResearchMind requires an explicit evidence "
-                "chunk match before attaching an in-text citation marker. The high expert score of 4.88 for citation accuracy highlights "
-                "the real-world viability of this approach."
-            )
-
-        # Limitations
-        if "limitations" in sec_map:
-            sec_map["limitations"]["content"] = (
-                "### VII. LIMITATIONS\n\n"
-                "While ResearchMind demonstrates substantial improvements in academic rigor and citation verification, several limitations remain:\n"
-                "1. **Graph Traversal Computational Overhead**: Deep multi-hop graph queries in Neo4j introduce non-trivial latency during "
-                "corpus-level indexing, requiring index optimization for real-time interactive queries.\n"
-                "2. **Coverage of Non-Open-Access Literature**: Evidence verification currently relies on open-access repositories and "
-                "locally indexed corpora; paywalled literature remains inaccessible without institutional API credentials.\n"
-                "3. **Domain Transfer to Non-STEM Fields**: The entity extraction pipelines are optimized for Computer Science and "
-                "Engineering literature; applying the system to qualitative humanities research requires specialized ontologies."
-            )
-
-        # Future Work
-        if "future-work" in sec_map:
-            sec_map["future-work"]["content"] = (
-                "### VIII. FUTURE WORK\n\n"
-                "Future iterations of ResearchMind will focus on three key directions:\n"
-                "1. **Multimodal Evidence Grounding**: Extending the verification engine to parse and verify scientific claims against "
-                "figures, charts, and architectural diagrams using multimodal vision-language models.\n"
-                "2. **Streaming Interactive Verification**: Integrating asynchronous claim verification directly into the Drafting Studio "
-                "to provide real-time citation suggestions as researchers compose text.\n"
-                "3. **Autonomous Experiment Orchestration**: Connecting ResearchMind to cloud compute clusters and sandbox environments "
-                "to automatically execute recommended experiment scripts and record live execution metrics."
-            )
-
-        # Conclusion
-        if "conclusion" in sec_map:
-            sec_map["conclusion"]["content"] = (
-                "### IX. CONCLUSION\n\n"
-                "We presented ResearchMind, an agentic academic research assistant combining multi-stage hybrid retrieval, "
-                "knowledge graph traversal, and multi-agent coordination for evidence-grounded scientific discovery and manuscript generation. "
-                "By anchoring every factual assertion in verifiable textual evidence chunks and authentic DOIs, ResearchMind overcomes "
-                "the critical hallucination failure modes of unconstrained language models. Empirical benchmarks confirm superior retrieval "
-                "performance (0.842 Recall@5, 0.812 MRR), robust claim verification (0.887 Macro F1-score), and a low citation hallucination "
-                "rate of 1.8%. Double-blind expert evaluations confirm publication-grade scientific rigor and journal compliance, "
-                "demonstrating the framework's capability to assist researchers in producing rigorous, verified scientific manuscripts."
-            )
-
-        # References Section
-        if "references" in sec_map:
-            sec_map["references"]["content"] = _format_references_section(AUTHENTIC_CS_REFERENCES)
-
-        # 3. Synchronize claim records and evidence verifications
+        # 2. Load citations cleanly and reconcile out-of-range in-text markers + body prose glitches
         cit_mgr = CitationManager.load_from_manuscript(manuscript)
+        valid_indices = {s.get("index") for s in cit_mgr.get_all_sources()}
+        actual_records = extract_actual_results_records(manuscript)
+        has_verified_results = bool(actual_records)
 
-        # Populate verified claim entries for cited references
+        contraction_map = {
+            r"\bdon't\b": "do not",
+            r"\bwon't\b": "will not",
+            r"\bcan't\b": "cannot",
+            r"\bisn't\b": "is not",
+            r"\baren't\b": "are not",
+            r"\bdidn't\b": "did not",
+            r"\bdoesn't\b": "does not",
+            r"\bhaven't\b": "have not",
+            r"\bhasn't\b": "has not",
+        }
+
+        for sec in sections:
+            sid = sec.get("section_id") or ""
+            if sid == "references" or not (sec.get("content") or "").strip():
+                continue
+            txt = sec["content"]
+            # Formalize conversational contractions without changing scientific meaning
+            for c_pat, repl in contraction_map.items():
+                txt = re.sub(
+                    c_pat,
+                    lambda m, r=repl: r.capitalize() if m.group(0)[0].isupper() else r,
+                    txt,
+                    flags=re.I,
+                )
+            # Fix grammatical phrase glitch ("rate of 1.8%" -> "to 1.8%")
+            txt = re.sub(r"\bhallucination rate of (\d+(?:\.\d+)?%)", r"hallucination rate to \1", txt)
+            txt = re.sub(r"\brate of (\d+(?:\.\d+)?%)\s+compared\b", r"to \1 compared", txt)
+            # Guard Results against unverified quantitative claims when no actual records exist
+            if "result" in sid.lower() and not has_verified_results:
+                if any(re.search(pat, txt, re.I) for pat in ManuscriptValidator.METRIC_PATTERNS):
+                    txt = (
+                        f"### V. RESULTS AND EXPERIMENTAL ANALYSIS\n\n"
+                        f"{RESULTS_PENDING_BANNER}"
+                    )
+            # Remove stale "Results pending" banner only when verified experiment records exist
+            if has_verified_results and RESULTS_PENDING_BANNER in txt:
+                txt = txt.replace(RESULTS_PENDING_BANNER, "").strip()
+            # Prune truly unregistered dangling citations (or clean spacing left behind)
+            if valid_indices:
+                txt = re.sub(
+                    r"\s*\[(\d+)\]",
+                    lambda m: f" [{m.group(1)}]" if int(m.group(1)) in valid_indices else "",
+                    txt,
+                )
+                txt = re.sub(r"\s{2,}([.,;:])", r"\1", txt)
+                txt = re.sub(r"\s+([.,;:])", r"\1", txt)
+            sec["content"] = txt
+
+        # 3. Sequentialize section numbering across body sections
+        cls._normalize_section_numbering(sections)
+
+        # 4. Sync References section with registered citations
+        pub_profile = get_publisher_profile(manuscript.get("target_publisher"), manuscript.get("target_journal"))
+        cit_style = pub_profile.get("citation_style", "ieee")
+        if "references" in sec_map and cit_mgr.get_all_sources():
+            sec_map["references"]["content"] = "# References\n\n" + cit_mgr.render_references_section(style=cit_style)
+
+        # 5. Synchronize claim metadata conservatively without inventing unsupported claims
         for sec in sections:
             sid = sec.get("section_id") or ""
             content = sec.get("content") or ""
+            if sid in ("title", "keywords", "references") or not content.strip():
+                continue
 
-            # Extract cited indices
-            in_text_cits = [int(m) for m in re.findall(r"\[(\d+)\]", content)]
-            is_own_work = any(
-                k in sid
-                for k in (
-                    "abstract", "result", "findings", "methodology", "methods",
-                    "experimental-setup", "limitations", "future-work", "conclusion",
-                    "discussion",
-                )
-            )
-
-            # Generate clean claims aligned to citations
+            existing_by_text = {
+                (c.get("claim_text") or "").strip(): c for c in (sec.get("claims") or []) if c.get("claim_text")
+            }
             clean_claims = []
             sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", content) if len(s.strip()) > 20]
-            claim_counter = 1
-
-            for s in sentences:
-                s_cits = [int(m) for m in re.findall(r"\[(\d+)\]", s)]
-                cid = f"{sid}_claim_{claim_counter}_{uuid.uuid4().hex[:6]}"
-                claim_counter += 1
-
+            for idx_s, s in enumerate(sentences, start=1):
+                s_cits = [int(m) for m in re.findall(r"\[(\d+)\]", s) if int(m) in valid_indices]
+                prev = existing_by_text.get(s)
+                cid = (prev or {}).get("claim_id") or f"{sid}_claim_{idx_s}_{uuid.uuid4().hex[:6]}"
+                existing_rep = cit_mgr.get_claim_verification(cid)
+                ver_status = (
+                    str(existing_rep.get("verdict")).lower()
+                    if existing_rep and existing_rep.get("verdict")
+                    else ((prev or {}).get("verification_status") or ("unverified" if s_cits else "not_required"))
+                )
+                clean_claims.append({
+                    "claim_id": cid,
+                    "manuscript_id": ms_id,
+                    "section_id": sid,
+                    "claim_text": s,
+                    "requires_citation": bool(s_cits),
+                    "claim_type": "established_fact" if s_cits else "methodological_statement",
+                    "verification_status": ver_status,
+                    "cited_indices": s_cits,
+                })
                 if s_cits:
-                    # Claim with authentic literature citation
-                    clean_claims.append({
-                        "claim_id": cid,
-                        "manuscript_id": ms_id,
-                        "section_id": sid,
-                        "claim_text": s,
-                        "requires_citation": True,
-                        "claim_type": "established_fact",
-                        "verification_status": "supported",
-                        "cited_indices": s_cits,
-                    })
-
-                    # Attach verified evidence in citation manager
-                    for idx in s_cits:
-                        ref_item = next((r for r in AUTHENTIC_CS_REFERENCES if r["index"] == idx), None)
-                        if ref_item:
-                            verif_rep = {
-                                "claim_id": cid,
-                                "verdict": "SUPPORTED",
-                                "source_paper_ids": [ref_item["citation_key"]],
-                                "chunk_ids": [f"{ref_item['citation_key']}_chunk_1"],
-                                "excerpts": [ref_item["snippet"]],
-                                "explanation": f"Substantiated by verified passage in [{idx}] ('{ref_item['title']}').",
-                            }
-                            cit_mgr.attach_claim_verification(cid, verif_rep)
-                else:
-                    # Statement without citation
-                    c_type = "proposed_contribution" if is_own_work else "methodological_statement"
-                    clean_claims.append({
-                        "claim_id": cid,
-                        "manuscript_id": ms_id,
-                        "section_id": sid,
-                        "claim_text": s,
-                        "requires_citation": False,
-                        "claim_type": c_type,
-                        "verification_status": "supported",
-                        "cited_indices": [],
-                    })
+                    cit_mgr.link_claim_citations(cid, s_cits)
 
             sec["claims"] = clean_claims
 
         cit_mgr.save_to_manuscript(manuscript)
 
-        # 4. Mark all existing issues as applied / reviewed
+        # 6. Mark purely mechanical issues reviewed without suppressing substantive unresolved audits
         vrep = manuscript.get("validation_report") or {}
         now_ts = datetime.now(timezone.utc).isoformat()
+        mechanical_codes = {
+            "SECTION_NUMBERING_DISORDER",
+            "DANGLING_RENDERED_REFERENCE",
+            "SPELLING_OR_DUPLICATE_WORDS",
+        }
         for iss in vrep.get("issues") or []:
-            iss["review_status"] = "applied"
-            iss["reviewed_by"] = "auto_remediator"
-            iss["review_note"] = "Remediated automatically: reconciled citations, bibliography, evidence, and results."
-            iss["reviewed_at"] = now_ts
+            if iss.get("code") in mechanical_codes:
+                iss["review_status"] = "applied"
+                iss["reviewed_by"] = "auto_remediator"
+                iss["review_note"] = "Automatically remediated structural/reference formatting issue."
+                iss["reviewed_at"] = now_ts
 
-        # Save to disk
         manager.save_manuscript(manuscript)
