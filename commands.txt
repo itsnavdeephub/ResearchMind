@@ -1,0 +1,3 @@
+vllm serve ~/models/qwen2.5-32b-gptq   --served-model-name qwen-research   --gpu-memory-utilization 0.45   --max-model-len 8192   --port 8100
+python3 -m http.server 8003 --bind 0.0.0.0 --directory frontend
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8002 --reload

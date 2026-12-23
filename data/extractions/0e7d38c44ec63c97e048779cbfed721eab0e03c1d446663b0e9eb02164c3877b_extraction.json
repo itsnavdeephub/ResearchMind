@@ -1,0 +1,321 @@
+{
+  "document_id": "0e7d38c44ec63c97e048779cbfed721eab0e03c1d446663b0e9eb02164c3877b",
+  "title": "Hybrid ANN-SNN Pipeline with Local Plasticity",
+  "source_file": "data/processed/0e7d38c44ec63c97e048779cbfed721eab0e03c1d446663b0e9eb02164c3877b.json",
+  "extraction_model": "qwen-research",
+  "source_sections": 16,
+  "segments_processed": 8,
+  "extraction": {
+    "datasets": [
+      {
+        "name": "64-class ImageNet benchmark",
+        "size": null,
+        "sources": [],
+        "subjects_or_variables": [
+          "64 classes"
+        ],
+        "split_or_usage": null,
+        "details": null,
+        "evidence": [
+          {
+            "section": "ABSTRACT",
+            "quote": "This approach achieves 99.09% accuracy on a 64-class ImageNet benchmark"
+          }
+        ]
+      },
+      {
+        "name": "Subset of ImageNet",
+        "size": "15,691 images for 26-class subset, 35,179 images for 64-class subset",
+        "sources": [
+          "Kaggle platform"
+        ],
+        "subjects_or_variables": [
+          "26 categories for smaller subset, 64 categories for larger subset"
+        ],
+        "split_or_usage": "80/20 training/testing split",
+        "details": "Images resized to 256×256×3 and centered. Each subset focuses on visually distinct object classes.",
+        "evidence": [
+          {
+            "section": "4.1 Dataset subsets",
+            "quote": "These subsets not only contain fewer images per class but also have all images resized to a consistent dimension."
+          },
+          {
+            "section": "4.1 Dataset subsets",
+            "quote": "Each subset is built from visually distinct object classes, ensuring a wide range of semantic concepts and appearance variations."
+          }
+        ]
+      },
+      {
+        "name": "26-class subset",
+        "size": null,
+        "sources": [],
+        "subjects_or_variables": [
+          "26 classes"
+        ],
+        "split_or_usage": "training and testing",
+        "details": "Used for initial evaluation of the hybrid architecture.",
+        "evidence": [
+          {
+            "section": "5 Experiments",
+            "quote": "First, we evaluated the hybrid architecture on the 26-class subset."
+          }
+        ]
+      },
+      {
+        "name": "64-class subset of ImageNet-1K",
+        "size": null,
+        "sources": [
+          "ImageNet-1K"
+        ],
+        "subjects_or_variables": [
+          "64 classes"
+        ],
+        "split_or_usage": "Test set derived from ImageNet-1K",
+        "details": "The dataset is a subset of ImageNet-1K, containing 64 classes.",
+        "evidence": [
+          {
+            "section": "6 Discussion",
+            "quote": "EfficientNet-B3 encoder was pretrained on the full ImageNet-1K dataset, from which our 64-class subset was drawn."
+          }
+        ]
+      },
+      {
+        "name": "64-class ImageNet subset",
+        "size": null,
+        "sources": [],
+        "subjects_or_variables": [
+          "64 classes"
+        ],
+        "split_or_usage": null,
+        "details": null,
+        "evidence": [
+          {
+            "section": "7 Conclusion",
+            "quote": "On a 64-class ImageNet subset"
+          }
+        ]
+      }
+    ],
+    "methods": [
+      {
+        "name": "Hybrid ANN-SNN pipeline",
+        "details": "The architecture couples a pretrained EfficientNet encoder with a CoLaNET spiking classifier. Activations from the encoder are converted into spike trains via rate-coding.",
+        "parameters": [
+          "local, biologically inspired learning rules"
+        ],
+        "evidence": [
+          {
+            "section": "ABSTRACT",
+            "quote": "We convert the encoder’s activations into spike trains via rate-coding and train the subsequent SNN classifier using local, biologically inspired learning rules"
+          }
+        ]
+      },
+      {
+        "name": "EfficientNet",
+        "details": "used as a fixed feature extractor for classification on new datasets",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "2 Related works",
+            "quote": "Work [10] shows that a pretrained EfficientNet can serve as a fixed feature extractor for classification on new datasets."
+          }
+        ]
+      },
+      {
+        "name": "CoLaNET",
+        "details": "a single-layer fully connected network used for classification tasks",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "2 Related works",
+            "quote": "Works [11, 12, 13] introduce the CoLaNET (Columnar Layered Network) architecture for classification tasks."
+          }
+        ]
+      },
+      {
+        "name": "EfficientNet-B3",
+        "details": "Used as the feature extraction backbone, pretrained on ImageNet.",
+        "parameters": [
+          "Approximately 10.8M parameters, 1.8B FLOPs per image in inference mode"
+        ],
+        "evidence": [
+          {
+            "section": "3.2 EfficientNet encoder",
+            "quote": "We select EfficientNet-B3, pretrained on ImageNet [17], as the feature extraction backbone."
+          }
+        ]
+      },
+      {
+        "name": "Hybrid ANN-SNN architecture",
+        "details": "Combines EfficientNet-B3 for convolutional feature extraction with CoLaNET for spike-based processing.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "4.2 Hybrid architecture",
+            "quote": "Figure 3 presents the proposed hybrid ANN-SNN architecture."
+          }
+        ]
+      },
+      {
+        "name": "Genetic Algorithm (GA)",
+        "details": "Used for hyperparameter optimization of the SNN.",
+        "parameters": [
+          "DWPOS",
+          "RELDWNEG",
+          "STABILITYRESOURCECHANGERATIO",
+          "MAXWEIGHT",
+          "MINWEIGHT",
+          "NLEARNINGGROUPS",
+          "WTHREXCESS",
+          "NSILENTSYNAPSES",
+          "SATURATION"
+        ],
+        "evidence": [
+          {
+            "section": "5.1 Network optimization",
+            "quote": "We optimized the hyperparameters using a genetic algorithm."
+          }
+        ]
+      },
+      {
+        "name": "Stochastic Descent (SD)",
+        "details": "Used for fine-tuning the best configuration found by the GA.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "5.1 Network optimization",
+            "quote": "After GA optimization, we fine-tuned the best configuration using stochastic descent (SD)."
+          }
+        ]
+      },
+      {
+        "name": "Hybrid ANN-SNN Pipeline",
+        "details": "The pipeline uses a frozen ANN encoder (EfficientNet-B3) and a spiking neural network (SNN) classifier trained with local plasticity rules.",
+        "parameters": [
+          "DWPOS: 0.0986409",
+          "RELDWNEG: 0.504279665",
+          "STABILITYRESOURCECHANGERATIO: 0.0644199",
+          "MAXWEIGHT: 1.18684",
+          "MINWEIGHT: 1.65234",
+          "NLEARNINGGROUPS: 1",
+          "WTHREXCESS: 0.0019573",
+          "NSILENTSYNAPSES: 1222",
+          "SATURATION: 2.07474"
+        ],
+        "evidence": [
+          {
+            "section": "5.2 Results",
+            "quote": "Table 1 lists the optimal parameter values found."
+          },
+          {
+            "section": "6 Discussion",
+            "quote": "we aim to demonstrate that a frozen ANN encoder can be effectively coupled with a spiking classifier initialized with zero weights and trained exclusively with local plasticity rules."
+          }
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "claim": "Achieves 99.09% accuracy on a 64-class ImageNet benchmark",
+        "values": [
+          "99.09%"
+        ],
+        "evidence": [
+          {
+            "section": "ABSTRACT",
+            "quote": "This approach achieves 99.09% accuracy on a 64-class ImageNet benchmark"
+          }
+        ]
+      },
+      {
+        "claim": "Achieved stable learning and high classification performance on the 26-class subset.",
+        "values": [
+          "exceeding 99% test accuracy"
+        ],
+        "evidence": [
+          {
+            "section": "5 Experiments",
+            "quote": "The model achieved stable learning and high classification performance, exceeding 99% test accuracy."
+          }
+        ]
+      },
+      {
+        "claim": "Accuracy metric reached 99.09% at the 11th generation and remained unchanged after the 12th generation.",
+        "values": [
+          "99.09%"
+        ],
+        "evidence": [
+          {
+            "section": "5.1 Network optimization",
+            "quote": "The accuracy metric reached 99.09% at the 11th generation and remained unchanged after the 12th generation."
+          }
+        ]
+      },
+      {
+        "claim": "Achieved classification accuracy of 99.09%",
+        "values": [
+          "99.09%"
+        ],
+        "evidence": [
+          {
+            "section": "5.2 Results",
+            "quote": "The best classification accuracy optimization reached is 99.09%."
+          }
+        ]
+      },
+      {
+        "claim": "Approximately half of the 64 classes achieve zero prediction errors",
+        "values": [],
+        "evidence": [
+          {
+            "section": "5.2 Results",
+            "quote": "Approximately half of the 64 classes achieve zero prediction errors."
+          }
+        ]
+      },
+      {
+        "claim": "Achieved 99.09% classification accuracy on a 64-class ImageNet subset",
+        "values": [
+          "99.09%"
+        ],
+        "evidence": [
+          {
+            "section": "7 Conclusion",
+            "quote": "this pipeline achieved 99.09% classification accuracy"
+          }
+        ]
+      }
+    ],
+    "explicit_limitations": [
+      {
+        "description": "The reported accuracy may partly reflect retrieval of previously learned representations rather than learning of entirely novel categories.",
+        "evidence": [
+          {
+            "section": "6 Discussion",
+            "quote": "the reported accuracy may partly reflect retrieval of previously learned representations rather than learning of entirely novel categories."
+          }
+        ]
+      },
+      {
+        "description": "The heavy ANN encoder consumes the bulk of computational resources, acting as a bottleneck from an energy-efficiency standpoint.",
+        "evidence": [
+          {
+            "section": "7 Conclusion",
+            "quote": "the heavy ANN encoder remains a bottleneck, consuming the bulk of computational resources."
+          }
+        ]
+      }
+    ],
+    "observed_failure_cases": [
+      {
+        "description": "Confusions between similar classes such as barn_spider and black_and_gold_garden_spider, analog_clock and bell_cote, and ashcan and barrel.",
+        "evidence": [
+          {
+            "section": "5.2 Results",
+            "quote": "Three errors occur between ashcan and barrel, reflecting the visual similarity of some trash cans to barrels."
+          }
+        ]
+      }
+    ]
+  }
+}

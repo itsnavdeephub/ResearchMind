@@ -1,0 +1,162 @@
+{
+  "document_id": "fbdbbc008bc3582b7c3fb1bd8412cf700a335dbb6b5326c315ddea2fe62e0ea3",
+  "title": "Quantum driven deep learning for enhanced diabetic retinopathy detection",
+  "source_file": "data/processed/fbdbbc008bc3582b7c3fb1bd8412cf700a335dbb6b5326c315ddea2fe62e0ea3.json",
+  "extraction_model": "qwen-research",
+  "source_sections": 18,
+  "segments_processed": 5,
+  "extraction": {
+    "datasets": [
+      {
+        "name": "Diabetic Retinopathy Fundus Image Dataset ('set1')",
+        "canonical_name": "EyePACS / Kaggle Diabetic Retinopathy Benchmark",
+        "url": "https://www.kaggle.com/c/diabetic-retinopathy-detection",
+        "size": "5 severity categories (64x64 standardized resolution, 32 training batches)",
+        "sources": [
+          "California HealthCare Foundation",
+          "EyePACS",
+          "Kaggle"
+        ],
+        "subjects_or_variables": [
+          "diabetic retinopathy severity levels",
+          "retinal pictures",
+          "retinal pictures and related labels",
+          "unseen retinal fundus images"
+        ],
+        "split_or_usage": "testing & training",
+        "details": "Images are standardized to 64x64 pixels and normalized to [0, 1]; Used to evaluate the model's prediction accuracy and generalization capability.; Used for diabetic retinopathy detection in the study.; The dataset was divided into 32 batches for training.",
+        "evidence": [
+          {
+            "section": "3.1. Data Collection and Preprocessing",
+            "quote": "Images are retrieved from the chosen directory, and standardization approaches are used to ensure that image dimensions are uniform."
+          },
+          {
+            "section": "3.6. Prediction on unseen data",
+            "quote": "To determine the model's real-world applicability, predictions were made on unseen retinal fundus images."
+          },
+          {
+            "section": "4. Implementation",
+            "quote": "focusing initially on diabetic retinopathy detection using the \"set1\" dataset."
+          },
+          {
+            "section": "3.4. Model Training",
+            "quote": "The training dataset, which consisted of retinal pictures and related labels, was divided into 32 batches."
+          }
+        ]
+      }
+    ],
+    "methods": [
+      {
+        "name": "Hybrid Model combining Classical CNNs with Quantum Circuits",
+        "details": "The model uses Keras and Qiskit frameworks to encode picture features into quantum states.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "Abstract",
+            "quote": "We propose a hybrid approach that combines classical CNNs with quantum circuits to capitalize on both classical and quantum information for DR classification."
+          }
+        ]
+      },
+      {
+        "name": "Hybrid Model Architecture",
+        "details": "Combines convolutional neural network layers with quantum data inputs",
+        "parameters": [
+          "Quantum circuits built using Qiskit Python package",
+          "Feature Encoding using rotating gates",
+          "Quantum Measurement to derive classical data"
+        ],
+        "evidence": [
+          {
+            "section": "3.2. Quantum circuit design and encoding",
+            "quote": "quantum circuits are built using the Qiskit Python package"
+          },
+          {
+            "section": "3.2. Quantum circuit design and encoding",
+            "quote": "The proposed hybrid model architecture smoothly combined convolutional neural network layers with quantum data inputs"
+          }
+        ]
+      },
+      {
+        "name": "Hybrid Architecture",
+        "details": "Optimized using the Adam optimizer to minimize the sparse categorical cross-entropy loss function.",
+        "parameters": [
+          "Adam optimizer",
+          "sparse categorical cross-entropy loss function",
+          "batch size of 32"
+        ],
+        "evidence": [
+          {
+            "section": "3.4. Model Training",
+            "quote": "During model training, the hybrid architecture was iteratively optimized using the Adam optimizer to lower the sparse categorical cross-entropy loss function."
+          }
+        ]
+      },
+      {
+        "name": "Quantum-Assisted Deep Learning (QSDL) Model",
+        "details": "Combines classical convolutional neural networks with quantum circuit-based feature extraction.",
+        "parameters": [
+          "sparse categorical cross-entropy loss",
+          "Adam optimizer",
+          "softmax activation for multi-class classification"
+        ],
+        "evidence": [
+          {
+            "section": "4. Implementation",
+            "quote": "Training utilizes sparse categorical cross-entropy loss and the Adam optimizer, with accuracy as the evaluation metric."
+          }
+        ]
+      },
+      {
+        "name": "create_quantum_circuit Function",
+        "details": "Scales pixel values of input image features to fit within a suitable range for quantum gates, typically [0, π], and applies rotation gates iteratively to qubits.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "4. Implementation",
+            "quote": "The implementation of a quantum circuit for image feature encoding begins with the \"create_quantum_circuit\" function..."
+          }
+        ]
+      },
+      {
+        "name": "Hybrid CNN-Quantum Model",
+        "details": "Combines classical convolutional neural networks (CNNs) with quantum computing principles for retinal image classification.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "6. Conclusion",
+            "quote": "The hybrid retinal image analysis project introduces a novel technique to picture categorization that combines classical convolutional neural networks (CNNs) with quantum computing principles."
+          }
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "claim": "The hybrid model demonstrated strong categorization capabilities across several severity categories.",
+        "values": [
+          "precision of 88.81%",
+          "recall of 89.04%",
+          "F1 score of 88.66%",
+          "overall accuracy of 89.04%"
+        ],
+        "evidence": [
+          {
+            "section": "5. Results and output screens",
+            "quote": "With a precision of 88.81%, recall of 89.04%, F1 score of 88.66%, and overall accuracy of 89.04%, the model demonstrated strong categorization capabilities across several severity categories."
+          }
+        ]
+      },
+      {
+        "claim": "Effectiveness in real-world applications, including early disease identification.",
+        "values": [],
+        "evidence": [
+          {
+            "section": "6. Conclusion",
+            "quote": "Detailed testing and validation indicate the model's effectiveness in real-world applications, including early disease identification."
+          }
+        ]
+      }
+    ],
+    "explicit_limitations": [],
+    "observed_failure_cases": []
+  }
+}

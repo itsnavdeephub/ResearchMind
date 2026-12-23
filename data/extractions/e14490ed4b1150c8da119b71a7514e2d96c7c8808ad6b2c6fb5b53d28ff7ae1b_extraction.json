@@ -1,0 +1,31 @@
+{
+  "document_id": "e14490ed4b1150c8da119b71a7514e2d96c7c8808ad6b2c6fb5b53d28ff7ae1b",
+  "filename": "e14490ed4b1150c8.pdf",
+  "title": "Grading and Anomaly Detection for Automated Retinal Image Analysis using Deep Learning",
+  "extraction": {
+    "methods": [
+      {
+        "name": "CNN-based models",
+        "details": "Convolutional Neural Network models are used for DR grading and feature fusion."
+      },
+      {
+        "name": "ensemble learning strategies",
+        "details": "Strategies involving the integration of multiple pre-trained networks with custom classifiers to enhance classification accuracy and robustness."
+      }
+    ],
+    "datasets": [
+      {
+        "name": "Kaggle",
+        "size": "88702",
+        "split_or_usage": "null"
+      }
+    ],
+    "findings": [],
+    "explicit_limitations": [
+      {
+        "description": "The need for continued research and integration into clinical practice is emphasized."
+      }
+    ],
+    "observed_failure_cases": []
+  }
+}

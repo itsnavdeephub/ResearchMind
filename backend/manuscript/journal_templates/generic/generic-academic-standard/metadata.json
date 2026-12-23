@@ -1,0 +1,140 @@
+{
+  "template_id": "tpl_fbab7470",
+  "publisher_id": "generic",
+  "journal_id": "generic-academic-standard",
+  "original_filename": "author_manual.docx",
+  "file_path": "/home/navdeep_2302618/ResearchMind/ResearchMind/backend/manuscript/journal_templates/generic/generic-academic-standard/template.docx",
+  "template_format": "docx",
+  "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "size_bytes": 36600,
+  "checksum_sha256": "bd8a05e694414cca3c0ff77e50ed90f759eb5678ede26c7b16959cc49915a4ae",
+  "source_type": "manual_researcher_upload",
+  "is_official": false,
+  "verification_status": "Source Requires Review",
+  "source_url": null,
+  "template_version": "v1",
+  "license_info": "Author copy",
+  "security_hazards_detected": [],
+  "duplicate_detected": false,
+  "versions": [
+    {
+      "version_number": 1,
+      "version_tag": "v1",
+      "checksum_sha256": "bd8a05e694414cca3c0ff77e50ed90f759eb5678ede26c7b16959cc49915a4ae",
+      "file_path": "/home/navdeep_2302618/ResearchMind/ResearchMind/backend/manuscript/journal_templates/generic/generic-academic-standard/versions/v1_author_manual.docx",
+      "stored_at": "2026-12-11T10:53:25.909181+00:00",
+      "source_url": null,
+      "source_type": "manual_researcher_upload"
+    }
+  ],
+  "extracted_guidelines": {
+    "formatting_requirements": {
+      "manuscript_requirements": {
+        "accepted_manuscript_types": [
+          "Original Research Paper",
+          "Review Paper",
+          "Conference Paper",
+          "Short Communication"
+        ],
+        "required_sections": [
+          "Abstract",
+          "Keywords",
+          "Introduction",
+          "Methodology",
+          "Results",
+          "Discussion",
+          "Conclusion",
+          "References"
+        ],
+        "optional_sections": [
+          "Limitations",
+          "Future Work",
+          "Appendix"
+        ],
+        "abstract_word_limit": [
+          150,
+          250
+        ],
+        "total_word_limit": null,
+        "page_limit": null,
+        "keyword_count": [
+          4,
+          7
+        ],
+        "title_requirements": "Concise, descriptive title without undefined acronyms.",
+        "author_information_requirements": "Full names, institutional affiliations, and corresponding author email."
+      },
+      "formatting_requirements": {
+        "page_dimensions": "8.5 x 11.0 in",
+        "margins_inches": {
+          "top": 1.0,
+          "bottom": 1.0,
+          "left": 1.25,
+          "right": 1.25
+        },
+        "font_family": "Times New Roman",
+        "font_size_pt": 11,
+        "line_spacing": 1.5,
+        "paragraph_spacing_pt": 6,
+        "column_layout": 1,
+        "heading_hierarchy": "Numbered sections with distinct bold hierarchy",
+        "section_numbering": "roman",
+        "text_alignment": "justify",
+        "page_numbering": true,
+        "header_footer_requirements": "Running title / page number in footer"
+      },
+      "figures_and_tables": {
+        "figure_resolution_dpi": 300,
+        "image_formats": [
+          "PNG",
+          "TIFF",
+          "EPS",
+          "PDF"
+        ],
+        "figure_dimensions": "Fit single or double column width without clipping",
+        "caption_placement": {
+          "figure": "below",
+          "table": "above"
+        },
+        "table_formatting": "Three-line academic table rules without vertical grids",
+        "table_numbering": "Roman or Arabic sequential",
+        "figure_numbering": "Arabic sequential (Fig. 1 / Figure 1)",
+        "supplementary_material_requirements": "Separate appendix or data repository archive if needed"
+      },
+      "citation_and_references": {
+        "citation_style": "ieee",
+        "in_text_citation_rules": "Numeric brackets [1], [2]",
+        "reference_ordering": "order_of_appearance",
+        "doi_requirements": "Include full DOI when available",
+        "bibliography_format": "IEEE",
+        "maximum_references": null
+      },
+      "declarations": {
+        "funding_statement": false,
+        "conflict_of_interest": true,
+        "ethics_approval": false,
+        "consent_statement": false,
+        "data_availability": true,
+        "code_availability": false,
+        "author_contributions": false,
+        "acknowledgements": false,
+        "ai_use_disclosure": true
+      }
+    },
+    "provenance": [
+      {
+        "requirement_key": "formatting_requirements.page_dimensions",
+        "value": "8.5 x 11.0 in",
+        "source_url": null,
+        "source_document": "template.docx",
+        "supporting_passage": "Measured DOCX section page size 8.5x11.0 in and margins.",
+        "extraction_confidence": 0.95,
+        "verification_status": "extracted_unconfirmed",
+        "last_checked": "2026-12-11T10:53:25.925916+00:00"
+      }
+    ],
+    "extracted_text_length": 30
+  },
+  "created_at": "2026-12-11T10:53:25.927639+00:00",
+  "last_checked": "2026-12-11T10:53:25.927645+00:00"
+}

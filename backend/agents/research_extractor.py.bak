@@ -1,0 +1,289 @@
+import json
+import re
+import sys
+from pathlib import Path
+
+import requests
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
+OUTPUT_DIR = PROJECT_ROOT / "data" / "extractions"
+
+QWEN_URL = "http://127.0.0.1:8100/v1/chat/completions"
+QWEN_MODEL = "qwen-research"
+
+# Conservative input size to stay within the local model's context limit.
+MAX_SECTION_CHARS = 5500
+MAX_OUTPUT_TOKENS = 1400
+TIMEOUT_SECONDS = 180
+
+
+def parse_json_response(content: str) -> dict:
+    """Parse JSON returned by Qwen, including JSON inside code fences."""
+    content = content.strip()
+    content = re.sub(r"^```(?:json)?\s*", "", content, flags=re.IGNORECASE)
+    content = re.sub(r"\s*```$", "", content)
+
+    try:
+        result = json.loads(content)
+    except json.JSONDecodeError:
+        start = content.find("{")
+        end = content.rfind("}")
+        if start == -1 or end <= start:
+            raise ValueError("Qwen did not return a valid JSON object.")
+        result = json.loads(content[start:end + 1])
+
+    if not isinstance(result, dict):
+        raise ValueError("Qwen response must be a JSON object.")
+
+    return result
+
+
+def split_sections(sections: list) -> list:
+    """Split long sections and group small sections into bounded requests."""
+    units = []
+
+    for section in sections:
+        title = str(section.get("title") or "Untitled section")
+        content = str(section.get("content") or "").strip()
+
+        if not content:
+            continue
+
+        # Split unusually long sections while retaining their heading.
+        for start in range(0, len(content), MAX_SECTION_CHARS):
+            part = content[start:start + MAX_SECTION_CHARS]
+            units.append({
+                "section": title,
+                "part": start // MAX_SECTION_CHARS + 1,
+                "text": part,
+            })
+
+    groups = []
+    current = []
+    current_size = 0
+
+    for unit in units:
+        unit_size = len(unit["text"]) + len(unit["section"]) + 40
+
+        if current and current_size + unit_size > MAX_SECTION_CHARS:
+            groups.append(current)
+            current = []
+            current_size = 0
+
+        current.append(unit)
+        current_size += unit_size
+
+    if current:
+        groups.append(current)
+
+    return groups
+
+
+def extract_from_group(title: str, group: list, group_number: int) -> dict:
+    paper_text = "\n\n".join(
+        f"SECTION: {unit['section']} (part {unit['part']})\n{unit['text']}"
+        for unit in group
+    )
+
+    prompt = f"""
+You are extracting research information from an academic paper.
+
+Paper title: {title}
+
+Use ONLY the supplied paper text. Do not invent information or use outside
+knowledge. If information is missing, return an empty list or null.
+Distinguish actual results from background claims and proposed future work.
+Keep numerical values and units exactly as reported when possible.
+Evidence quotes must be short, copied verbatim from the supplied text, and
+associated with the section heading. Never fabricate a quote.
+
+Return ONLY one valid JSON object with this structure:
+{{
+  "datasets": [
+    {{
+      "name": "dataset name or description",
+      "size": "reported size/count or null",
+      "sources": ["data sources or institutions"],
+      "subjects_or_variables": ["reported subjects, variables, or classes"],
+      "split_or_usage": "training/testing/validation/use or null",
+      "details": "other relevant dataset details",
+      "evidence": [
+        {{"section": "section heading", "quote": "exact short quote"}}
+      ]
+    }}
+  ],
+  "methods": [
+    {{
+      "name": "method, model, algorithm, or experimental approach",
+      "details": "how it was used",
+      "parameters": ["reported parameters, settings, or hyperparameters"],
+      "evidence": [
+        {{"section": "section heading", "quote": "exact short quote"}}
+      ]
+    }}
+  ],
+  "findings": [
+    {{
+      "claim": "specific result or conclusion",
+      "values": ["reported quantitative result, if any"],
+      "evidence": [
+        {{"section": "section heading", "quote": "exact short quote"}}
+      ]
+    }}
+  ],
+  "limitations": [
+    {{
+      "description": "limitation explicitly stated or clearly supported by the text",
+      "evidence": [
+        {{"section": "section heading", "quote": "exact short quote"}}
+      ]
+    }}
+  ]
+}}
+
+Use empty lists when this text segment contains no relevant information.
+Extract only what this segment supports; another segment may contain more.
+
+PAPER TEXT:
+{paper_text}
+"""
+
+    response = requests.post(
+        QWEN_URL,
+        json={
+            "model": QWEN_MODEL,
+            "messages": [
+                {
+                    "role": "system",
+                    "content": (
+                        "You are a careful scientific information extractor. "
+                        "Return valid JSON only and never invent evidence."
+                    ),
+                },
+                {"role": "user", "content": prompt},
+            ],
+            "temperature": 0.1,
+            "max_tokens": MAX_OUTPUT_TOKENS,
+        },
+        timeout=TIMEOUT_SECONDS,
+    )
+    response.raise_for_status()
+
+    payload = response.json()
+    content = payload["choices"][0]["message"]["content"]
+    return parse_json_response(content)
+
+
+def deduplicate(items: list, key_fields: tuple) -> list:
+    """Remove repeated entries without discarding distinct evidence."""
+    result = []
+    seen = set()
+
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+
+        key = tuple(
+            json.dumps(item.get(field), sort_keys=True, ensure_ascii=False)
+            for field in key_fields
+        )
+
+        if key not in seen:
+            seen.add(key)
+            result.append(item)
+
+    return result
+
+
+def extract_paper(document_id: str) -> Path:
+    source_path = PROCESSED_DIR / f"{document_id}.json"
+
+    if not source_path.is_file():
+        raise FileNotFoundError(f"Processed paper not found: {source_path}")
+
+    document = json.loads(source_path.read_text(encoding="utf-8"))
+    title = document.get("title") or document.get("filename") or document_id
+    sections = document.get("sections") or []
+
+    if not sections:
+        raise ValueError("The processed document has no sections to extract.")
+
+    groups = split_sections(sections)
+    if not groups:
+        raise ValueError("No non-empty section text was found.")
+
+    print(f"Paper: {title}")
+    print(f"Sections: {len(sections)}")
+    print(f"Qwen extraction requests: {len(groups)}")
+
+    combined = {
+        "datasets": [],
+        "methods": [],
+        "findings": [],
+        "limitations": [],
+    }
+
+    for index, group in enumerate(groups, start=1):
+        print(f"Processing segment {index}/{len(groups)}...")
+        extracted = extract_from_group(title, group, index)
+
+        for field in combined:
+            values = extracted.get(field, [])
+            if isinstance(values, list):
+                combined[field].extend(
+                    item for item in values if isinstance(item, dict)
+                )
+
+    combined["datasets"] = deduplicate(
+        combined["datasets"], ("name", "size")
+    )
+    combined["methods"] = deduplicate(
+        combined["methods"], ("name", "details")
+    )
+    combined["findings"] = deduplicate(
+        combined["findings"], ("claim",)
+    )
+    combined["limitations"] = deduplicate(
+        combined["limitations"], ("description",)
+    )
+
+    output = {
+        "document_id": document.get("document_id", document_id),
+        "title": title,
+        "source_file": str(source_path.relative_to(PROJECT_ROOT)),
+        "extraction_model": QWEN_MODEL,
+        "source_sections": len(sections),
+        "segments_processed": len(groups),
+        "extraction": combined,
+    }
+
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    output_path = OUTPUT_DIR / f"{document_id}_extraction.json"
+    output_path.write_text(
+        json.dumps(output, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+    print("\nExtraction completed.")
+    print(f"Saved to: {output_path}")
+    for field, items in combined.items():
+        print(f"{field.capitalize()}: {len(items)}")
+
+    return output_path
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        print(
+            "Usage: python -m backend.agents.research_extractor "
+            "<document_id>"
+        )
+        sys.exit(2)
+
+    try:
+        extract_paper(sys.argv[1])
+    except Exception as exc:
+        print(f"Extraction failed: {exc}", file=sys.stderr)
+        sys.exit(1)

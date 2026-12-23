@@ -1,0 +1,604 @@
+{
+  "document_id": "0fe145f5b11367291b8700bc8659b47d2df5dc9a45bbb2d4c8a2fdbb5985a5b4",
+  "title": "Synthetic Proofs with Tool-Integrated Reasoning: Contrastive Alignment for LLM Mathematics with Lean",
+  "source_file": "data/processed/0fe145f5b11367291b8700bc8659b47d2df5dc9a45bbb2d4c8a2fdbb5985a5b4.json",
+  "extraction_model": "qwen-research",
+  "source_sections": 8,
+  "segments_processed": 7,
+  "extraction": {
+    "datasets": [
+      {
+        "name": "New Proof Benchmark Dataset",
+        "canonical_name": "Synthetic Proof Benchmark",
+        "url": "https://github.com/hendrycks/math",
+        "size": "30,000 generated problems and proofs",
+        "sources": [
+          "Lean and pure-LLM environments",
+          "UC Berkeley / Dan Hendrycks"
+        ],
+        "subjects_or_variables": [
+          "mathematical reasoning tasks",
+          "mathematical structures (e.g., arithmetic, algebra, group theory, graph theory)"
+        ],
+        "split_or_usage": "training data",
+        "details": "A synthetic dataset for benchmarking mathematical reasoning in LLMs.; generated conjecture-proof pairs used for training",
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "A synthetic dataset of 30,000 generated problems and proofs for benchmarking mathematical reasoning in LLMs."
+          },
+          {
+            "section": "Document",
+            "quote": "For the synthetic data generation, we employed both Lean and pure-LLM environments."
+          },
+          {
+            "section": "Document",
+            "quote": "To support reproducibility and accelerate progress in mathematical reasoning research, we will release our complete synthetic dataset of 30,000 problems"
+          }
+        ]
+      },
+      {
+        "name": "MiniF2F",
+        "canonical_name": "MiniF2F",
+        "url": "https://arxiv.org/abs/2109.00110",
+        "size": null,
+        "sources": [
+          "arXiv"
+        ],
+        "subjects_or_variables": [
+          "mathematical reasoning tasks"
+        ],
+        "split_or_usage": "test benchmark",
+        "details": "Benchmark used to evaluate the success rate of models in generating correct proofs.",
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "aligned models achieve up to a 57% higher success rate than baselines on the MiniF2F benchmark"
+          },
+          {
+            "section": "Document",
+            "quote": "MiniF2F providing a broader range suitable for evaluating models across different skill levels"
+          },
+          {
+            "section": "Document",
+            "quote": "We evaluated our aligned models on the MiniF2F test benchmark, which consists of formal math problems disjoint from those used in training."
+          },
+          {
+            "section": "Document",
+            "quote": "miniF2F: A cross-system benchmark for formal Olympiad-level mathematics."
+          }
+        ]
+      },
+      {
+        "name": "PutnamBench",
+        "canonical_name": "PutnamBench",
+        "url": "https://arxiv.org/abs/2407.11214",
+        "size": null,
+        "sources": [
+          "arXiv"
+        ],
+        "subjects_or_variables": [
+          "exceptionally challenging problems"
+        ],
+        "split_or_usage": null,
+        "details": "features exceptionally challenging problems suitable for evaluating models",
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "PutnamBench featuring exceptionally challenging problems"
+          },
+          {
+            "section": "Document",
+            "quote": "PutnamBench: Evaluating neural theorem-provers on the Putnam Mathematical Competition."
+          }
+        ]
+      },
+      {
+        "name": "MathBench",
+        "canonical_name": "MathBench",
+        "url": "https://arxiv.org/abs/2405.12209",
+        "size": null,
+        "sources": [
+          "arXiv"
+        ],
+        "subjects_or_variables": [
+          "theory and application proficiency of LLMs"
+        ],
+        "split_or_usage": null,
+        "details": "A hierarchical mathematics benchmark.",
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "MathBench: Evaluating the theory and application proficiency of LLMs with a hierarchical mathematics benchmark."
+          }
+        ]
+      }
+    ],
+    "methods": [
+      {
+        "name": "Tree-Based Conjecture Generation",
+        "details": "Algorithm for synthetic conjecture generation using Lean.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "Tree-based algorithm for synthetic conjecture generation using Lean"
+          }
+        ]
+      },
+      {
+        "name": "Tool-Integrated Reasoning (TiR) Framework",
+        "details": "Framework for partial proof validation that does not require full formalization of the proofs.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "A Tool-Integrated Reasoning (TiR) framework for partial proof validation"
+          },
+          {
+            "section": "Document",
+            "quote": "This includes the tree-based generation algorithms, validation mechanisms, and alignment methodology described in this paper."
+          }
+        ]
+      },
+      {
+        "name": "Contrastive Preference Optimization (SimPO)",
+        "details": "Approach to align the model’s proof generation with preferred (correct) solutions.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "A contrastive preference optimization approach (SimPO) to align the model’s proof generation with preferred (correct) solutions"
+          }
+        ]
+      },
+      {
+        "name": "Tree-based algorithm for conjecture generation",
+        "details": "treats mathematical statements as nodes in a proof graph and uses known proofs to create harder related problems",
+        "parameters": [
+          "random walk of N steps",
+          "neighbor selection strategies",
+          "use of Lean hints and tooling"
+        ],
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "We propose a tree-based algorithm to generate new conjectures from existing ones."
+          }
+        ]
+      },
+      {
+        "name": "Contrastive approaches for preference optimization",
+        "details": "uses a margin γ to ensure the model scores a preferred output higher than a dispreferred one by at least a fixed gap",
+        "parameters": [
+          "margin γ"
+        ],
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "Recent contrastive approaches led to the Simple Preference Optimization (SimPO) framework, which introduces a margin γ"
+          }
+        ]
+      },
+      {
+        "name": "Tool-Integrated Reasoning",
+        "details": "allows an LLM to call formal solvers or checkers during problem solving",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "Tool-Integrated Reasoning (Gou et al., 2023) agents allow an LLM to call formal solvers or checkers during problem solving."
+          }
+        ]
+      },
+      {
+        "name": "Synthetic Conjecture Generation",
+        "details": "Generates synthetic conjectures and proofs for training.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "Algorithm 1 Synthetic Conjecture Generation"
+          }
+        ]
+      },
+      {
+        "name": "TiR-Based Validation",
+        "details": "Validates conjectures by evaluating them on randomly generated inputs.",
+        "parameters": [
+          "N (Number of random trials)",
+          "E (Input generator environment)"
+        ],
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "Algorithm 2 TiR-Based Validation"
+          }
+        ]
+      },
+      {
+        "name": "SimPO-based Objective",
+        "details": "Encourages the model to assign higher probability to correct proofs over incorrect ones.",
+        "parameters": [
+          "β = 2.0 (length normalization against overly short outputs)",
+          "γ = 0.5"
+        ],
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "The training loss follows the SimPO formula-"
+          }
+        ]
+      },
+      {
+        "name": "SimPO Objective",
+        "details": "implemented with a modified torchtune library for fine-tuning Qwen-2.5 models",
+        "parameters": [
+          "β = 2.0",
+          "γ = 0.5"
+        ],
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "The SimPO objective (using β = 2.0, γ = 0.5) was implemented with a modified torchtune library"
+          }
+        ]
+      },
+      {
+        "name": "TiR Filtering",
+        "details": "used to filter out invalid conjectures or proofs before adding them to the training data",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "Our TiR validation framework was implemented to handle a variety of mathematical structures and was used primarily to filter out invalid conjectures or proofs before they were added to the training data."
+          }
+        ]
+      },
+      {
+        "name": "Contrastive Alignment",
+        "details": "used to improve the problem-solving success rates of Qwen-2.5 models",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "Our alignment approach markedly improved the models’ problem-solving success rates."
+          }
+        ]
+      },
+      {
+        "name": "GeoGen",
+        "details": "Used to generate synthetic geometric problems, including configurations with Humpy and Dumpy points.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "B GeoGen and AlphaGeometry synthetic",
+            "quote": "We used a slightly modified version of GeoGen which included Humpy and Dumpy points and created several configurations to this algorithm."
+          }
+        ]
+      },
+      {
+        "name": "AlphaGeometry",
+        "details": "Framework used to solve and formalize geometric problems.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "B GeoGen and AlphaGeometry synthetic",
+            "quote": "Finally, we searched for the solution with AlphaGeometry."
+          }
+        ]
+      },
+      {
+        "name": "Qwen2.5",
+        "details": "Used to translate problems into AlphaGeometry language.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "B GeoGen and AlphaGeometry synthetic",
+            "quote": "we applied Qwen2.5 to translate problems to AlphaGeometry language."
+          }
+        ]
+      },
+      {
+        "name": "TiR validation function",
+        "details": "Functions generated during the TiR conjecture validation procedure.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "In this section we provide a few examples of functions that were generated during the TiR conjecture validation procedure."
+          }
+        ]
+      },
+      {
+        "name": "aquaesulian_validator",
+        "details": "Validator for an aquaesulian function.",
+        "parameters": [
+          "x: Rational number (Fraction)",
+          "y: Rational number (Fraction)"
+        ],
+        "evidence": [
+          {
+            "section": "Iterate over each node and check",
+            "quote": ": there exists a node from fractions import Fraction with degree < 5 def aquaesulian_validator (x , y ) : return 0 # Conjecture does not hold \"\"\" : no node with degree < 5 A validator for an aquaesulian function ."
+          }
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "claim": "Significant improvements in mathematical reasoning",
+        "values": [
+          "up to a 57% higher success rate"
+        ],
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "aligned models achieve up to a 57% higher success rate than baselines on the MiniF2F benchmark"
+          }
+        ]
+      },
+      {
+        "claim": "SimPO-trained models show improved performance compared to baseline models.",
+        "values": [
+          "Qwen-2.5 0.5B: 0.22 vs 0.14",
+          "Qwen-2.5 1.5B: 0.37 vs 0.29",
+          "Qwen-2.5 7B: 0.53 vs 0.47"
+        ],
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "Table 1: MiniF2F judge-accepted pass rate (0–1)."
+          }
+        ]
+      },
+      {
+        "claim": "Consistent Gains: Across all model sizes, our aligned models outperform their baselines.",
+        "values": [
+          "+57% relative improvement for the smallest model (0.5B)"
+        ],
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "The smallest model (0.5B) enjoys the largest relative gain (about +57% relative improvement)."
+          }
+        ]
+      },
+      {
+        "claim": "Scaling Effects: The benefit of synthetic training persists as model size grows, though the relative improvement is more pronounced for smaller models.",
+        "values": [],
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "The benefit of synthetic training persists as model size grows, though the relative improvement is more pronounced for smaller models."
+          }
+        ]
+      },
+      {
+        "claim": "Validation Efficacy: The TiR filtering appears effective in removing invalid proofs from the training corpus, which helps ensure the model learns from mostly correct and verifiable examples.",
+        "values": [],
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "The TiR filtering appears effective in removing invalid proofs from the training corpus, which helps ensure the model learns from mostly correct and verifiable examples."
+          }
+        ]
+      },
+      {
+        "claim": "Changes to problems are inefficient for producing new evaluation frameworks.",
+        "values": [],
+        "evidence": [
+          {
+            "section": "C Real effects of small changes in evaluation",
+            "quote": "that such changes are inefficient."
+          }
+        ]
+      },
+      {
+        "claim": "Results from table 1 are bounded within [-1, +1].",
+        "values": [
+          "[-1, +1]"
+        ],
+        "evidence": [
+          {
+            "section": "Define the function f ( this is a",
+            "quote": "results from table 1 are bounded within [−1, +1]."
+          }
+        ]
+      }
+    ],
+    "explicit_limitations": [
+      {
+        "description": "Exhaustive search in the vast search space of proofs is infeasible.",
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "Exhaustive search in this space is infeasible"
+          }
+        ]
+      },
+      {
+        "description": "Comprehensive formal checking in Lean is used only in a limited way.",
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "formal checking in Lean is used only in a limited way here and is left to future work"
+          }
+        ]
+      },
+      {
+        "description": "Purely data-driven approaches still face challenges unless guided by formal structure.",
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "purely data-driven approaches still face challenges unless guided by formal structure."
+          }
+        ]
+      },
+      {
+        "description": "The validation process does not provide an absolute soundness guarantee.",
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "Algorithm 1 Synthetic Conjecture Generation provides no absolute soundness guarantee."
+          }
+        ]
+      },
+      {
+        "description": "Adversarial counterexamples may still exist despite successful validation.",
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "adversarial counterexamples may still exist (see Limitations)."
+          }
+        ]
+      },
+      {
+        "description": "The empirical scope is intentionally narrow (Qwen-2.5, MiniF2F) to isolate pipeline effects.",
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "Our empirical scope is intentionally narrow (Qwen-2.5, MiniF2F) to isolate pipeline effects."
+          }
+        ]
+      },
+      {
+        "description": "Cross-family/benchmark validation is left for follow-up work.",
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "cross-family/benchmark validation is left for follow-up work."
+          }
+        ]
+      },
+      {
+        "description": "Extending the domain coverage beyond algebra/number theory requires domain-specific generators and metamorphic tests.",
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "domain coverage — extending E and validators beyond algebra/number theory (e.g., geometry and graphs require domain-specific generators and metamorphic tests)"
+          }
+        ]
+      },
+      {
+        "description": "Sampling-based validation provides high precision but only sampling-based guarantees.",
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "TiR offers high-precision but only sampling-based guarantees: a conjecture that passes N random trials in E may still be false (adversarial cases are possible)."
+          }
+        ]
+      },
+      {
+        "description": "Domain coverage is skewed towards algebra/number theory; other domains require specialized generators and validators.",
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "The synthetic set is skewed toward algebra/number theory; geometry, analysis, and combinatorics require domain-specific generators and validators that we do not cover here."
+          }
+        ]
+      },
+      {
+        "description": "Evaluation relies on an automated LLM judge which may have residual bias.",
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "Evaluation relies on an automated LLM judge (binary accept/reject). Despite high spot-check agreement, residual bias may affect absolute scores."
+          }
+        ]
+      },
+      {
+        "description": "Experiments target only one model family (Qwen-2.5) and one empirical scope.",
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "Experiments intentionally target one model family (Qwen-2.5) and one empirical scope."
+          }
+        ]
+      },
+      {
+        "description": "The framework for generating and solving geometric problems is computationally heavy.",
+        "evidence": [
+          {
+            "section": "B GeoGen and AlphaGeometry synthetic",
+            "quote": "this framework is computationally heavy"
+          }
+        ]
+      },
+      {
+        "description": "Creating extra evaluation data based on small changes to problems is not effective.",
+        "evidence": [
+          {
+            "section": "Define the function f ( this is a",
+            "quote": "such a method of creating extra evaluation data is not really working and affecting LLM"
+          }
+        ]
+      }
+    ],
+    "observed_failure_cases": [
+      {
+        "description": "Models that excel at answer-focused tasks often struggle with formal proofs.",
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "even models that excel at answer-focused tasks (e.g., the MATH benchmark) often struggle with formal proofs"
+          }
+        ]
+      },
+      {
+        "description": "Standard benchmarks typically rely on answer-matching approaches that fail to validate reasoning steps.",
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "standard benchmarks (Liu et al., 2024; Hendrycks et al., 2021) typically rely on answer-matching approaches that fail to validate reasoning steps"
+          }
+        ]
+      },
+      {
+        "description": "Proof search algorithms struggle with the combinatorial explosion of possibilities in complex problems.",
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "but struggle with the combinatorial explosion of possibilities in complex problems."
+          }
+        ]
+      },
+      {
+        "description": "Weaker models often produce incorrect or suboptimal solutions.",
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "(weaker models often produce incorrect or suboptimal solutions)"
+          }
+        ]
+      },
+      {
+        "description": "The Peano formal environment produced low-quality conjectures with the algorithm and was excluded from the final dataset.",
+        "evidence": [
+          {
+            "section": "Document",
+            "quote": "but it produced low-quality conjectures with our algorithm and was excluded from the final dataset."
+          }
+        ]
+      },
+      {
+        "description": "AlphaGeometry struggles with problems requiring non-trivial additional constructions, projective theorems, and lacks a numerical package for coordinate calculations.",
+        "evidence": [
+          {
+            "section": "B GeoGen and AlphaGeometry synthetic",
+            "quote": "AlphaGeometry can’t solve problems that require non-trivial additional constructions... Projective theorems (Pascal theorem, Pappus’s theorem, etc.), usually can’t be solved... There is no numerical package that could help to calculate geometrical problems in coordinates."
+          }
+        ]
+      },
+      {
+        "description": "Small changes to problems do not effectively create new evaluation frameworks.",
+        "evidence": [
+          {
+            "section": "C Real effects of small changes in evaluation",
+            "quote": "that such changes are inefficient."
+          }
+        ]
+      }
+    ]
+  }
+}

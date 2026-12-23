@@ -1,0 +1,63 @@
+{
+  "document_id": "b9740e63-392c-490a-9498-6e9ece9144d4",
+  "title": "Quantum mechanics in drug design: Progress, challenges, and future frontiers",
+  "extraction": {
+    "methods": [
+      {
+        "name": "Density Functional Theory",
+        "details": "Improvements in density functional theory are discussed, emphasizing its role in accurately modeling electronic phenomena."
+      },
+      {
+        "name": "QM/MM Implementations",
+        "details": "Modern QM/MM implementations focus on robust electrostatic embedding schemes, careful treatment of QM/MM boundaries, and rigorous validation protocols."
+      },
+      {
+        "name": "Machine-Learned Force Fields",
+        "details": "These methods aim to improve the representation of electronic phenomena in drug-target interactions beyond classical force fields."
+      },
+      {
+        "name": "Alchemical Free Energy Protocols",
+        "details": "Used to calculate free energies of binding and other thermodynamic properties with high accuracy."
+      }
+    ],
+    "datasets": [
+      {
+        "name": "SAMPL",
+        "size": "Not specified",
+        "split_or_usage": "Benchmarking study"
+      },
+      {
+        "name": "GMTKN55",
+        "size": "Not specified",
+        "split_or_usage": "Benchmarking study"
+      },
+      {
+        "name": "Pharmaceutical Consortia Datasets",
+        "size": "Not specified",
+        "split_or_usage": "Benchmarking study"
+      }
+    ],
+    "findings": [
+      {
+        "claim": "Quantum mechanical enhancements provide substantial benefits for specific challenging cases",
+        "values": []
+      },
+      {
+        "claim": "Current methodological innovations have significantly improved computational tractability while maintaining chemical accuracy",
+        "values": []
+      },
+      {
+        "claim": "Targeted applications to metal-containing systems, covalent modifications, and polarization-dominated interactions yield the highest return on computational investment",
+        "values": []
+      }
+    ],
+    "explicit_limitations": [
+      {
+        "description": "Quantum mechanical enhancements do not provide universal improvements across all drug discovery applications"
+      },
+      {
+        "description": "The critical evaluation of cost–benefit trade-offs indicates that certain applications offer higher returns on computational investment compared to others"
+      }
+    ]
+  }
+}

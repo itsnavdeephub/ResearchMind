@@ -9,35 +9,53 @@ if __name__ == "__main__":
 
     db = QdrantDatabase()
 
-    collection_name = db.COLLECTION_NAME
+    try:
+        collection_name = db.COLLECTION_NAME
 
-    print(
-        f"Deleting collection: {collection_name}"
-    )
+        print(
+            f"WARNING: This will permanently delete "
+            f"all vectors from collection: {collection_name}"
+        )
 
-    db.client.delete_collection(
-        collection_name=collection_name
-    )
+        confirmation = input(
+            "\nType RESET to continue: "
+        ).strip()
 
-    print("Collection deleted.")
+        if confirmation != "RESET":
+            print("\nReset cancelled.")
+            raise SystemExit(0)
 
-    print("Recreating collection...")
+        print(
+            f"\nDeleting collection: {collection_name}"
+        )
 
-    db.client.create_collection(
-        collection_name=collection_name,
-        vectors_config={
-            "size": db.VECTOR_SIZE,
-            "distance": "Cosine"
-        }
-    )
+        db.client.delete_collection(
+            collection_name=collection_name
+        )
 
-    print("Collection recreated.")
+        print("Collection deleted.")
 
-    print(
-        "Current vector count:",
-        db.count()
-    )
+        print("Recreating collection...")
 
-    db.client.close()
+        db.client.create_collection(
+            collection_name=collection_name,
+            vectors_config={
+                "size": db.VECTOR_SIZE,
+                "distance": "Cosine",
+            },
+        )
 
-    print("\nReset complete.")
+        print("Collection recreated.")
+
+        print(
+            "Current vector count:",
+            db.count(),
+        )
+
+        print("\nReset complete.")
+
+    finally:
+        try:
+            db.close()
+        except Exception:
+            pass

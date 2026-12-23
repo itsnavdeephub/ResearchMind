@@ -1,0 +1,36 @@
+{
+  "document_id": "fcaf6fe1f9755aed72d183af6e41c870fecbc66852f657ef98bb1af9385fe064",
+  "filename": "fcaf6fe1f9755aed.pdf",
+  "title": "Detection and classification of Diabetic Retinopathy in Retinal Images using ANN",
+  "extraction": {
+    "methods": [
+      {
+        "name": "Artificial Neural Network (ANN)",
+        "details": "The ANN is used to classify retinal images into mild, moderate, and severe cases of diabetic retinopathy based on features such as entropy, homogeneity, and areas of micro-aneurysms, exudates, and blood vessels extracted from retinal fundus images."
+      }
+    ],
+    "datasets": [
+      {
+        "name": "DIARETDB0 and DIARETDB1 color fundus databases",
+        "size": "130 images (720x576 resolution)",
+        "split_or_usage": "lesion detection and DR classification"
+      }
+    ],
+    "findings": [
+      {
+        "claim": "Classification of DR images",
+        "values": []
+      }
+    ],
+    "explicit_limitations": [
+      {
+        "description": "The paper does not explicitly mention any limitations regarding the dataset or computational constraints."
+      }
+    ],
+    "observed_failure_cases": [
+      {
+        "description": "No specific failure cases or misclassification modes are noted in the provided abstract."
+      }
+    ]
+  }
+}

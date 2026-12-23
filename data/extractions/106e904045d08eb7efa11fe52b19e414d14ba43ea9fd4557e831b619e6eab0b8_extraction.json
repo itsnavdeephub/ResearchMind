@@ -1,0 +1,36 @@
+{
+  "document_id": "106e904045d08eb7efa11fe52b19e414d14ba43ea9fd4557e831b619e6eab0b8",
+  "filename": "106e904045d08eb7.pdf",
+  "title": "Learned Pre-Processing for Automatic Diabetic Retinopathy Detection on Eye Fundus Images",
+  "extraction": {
+    "methods": [
+      {
+        "name": "Shadow Removal Layer",
+        "details": "A learned pre-processing function that removes shadows from eye fundus images by dehazing the inverted image, optimizing the transmission map estimation for a particular classification task."
+      }
+    ],
+    "datasets": [
+      {
+        "name": "Messidor",
+        "size": 1200,
+        "split_or_usage": "training / testing"
+      }
+    ],
+    "findings": [
+      {
+        "claim": "Our pre-processing method achieves a test accuracy of 90.34%",
+        "values": [
+          "90.34%"
+        ]
+      },
+      {
+        "claim": "Improvement over the baseline",
+        "values": [
+          "0.84%"
+        ]
+      }
+    ],
+    "explicit_limitations": [],
+    "observed_failure_cases": []
+  }
+}

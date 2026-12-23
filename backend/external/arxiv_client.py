@@ -1,166 +1,111 @@
+import re
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
 
 class ArxivClient:
-
-    BASE_URL = (
-        "https://export.arxiv.org/api/query"
-    )
+    BASE_URL = "https://export.arxiv.org/api/query"
 
     NAMESPACE = {
-        "atom":
-        "http://www.w3.org/2005/Atom"
+        "atom": "http://www.w3.org/2005/Atom"
     }
 
-    def search(
-        self,
-        query: str,
-        max_results: int = 10
-    ):
+    @staticmethod
+    def _clean_text(element):
+        if element is None or not element.text:
+            return None
+
+        return " ".join(element.text.split())
+
+    def search(self, query: str, max_results: int = 10):
+        query = " ".join(query.strip().split())
+
+        if not query:
+            return []
+
+        clean_query = re.sub(r"[^\w\s-]", " ", query).strip()
+        search_query = f"all:{clean_query}" if clean_query else query
 
         params = {
-
-            "search_query":
-                f"all:{query}",
-
-            "start":
-                0,
-
-            "max_results":
-                max_results,
-
-            "sortBy":
-                "submittedDate",
-
-            "sortOrder":
-                "descending"
+            "search_query": search_query,
+            "start": 0,
+            "max_results": max_results,
+            "sortBy": "relevance",
+            "sortOrder": "descending",
         }
 
         url = (
-            self.BASE_URL
-            + "?"
-            + urllib.parse.urlencode(
-                params
-            )
+            f"{self.BASE_URL}?"
+            f"{urllib.parse.urlencode(params)}"
+        )
+
+        request = urllib.request.Request(
+            url,
+            headers={"User-Agent": "ResearchMind/1.0"},
         )
 
         with urllib.request.urlopen(
-            url,
-            timeout=30
+            request,
+            timeout=30,
         ) as response:
+            xml_data = response.read()
 
-            xml_data = (
-                response.read()
-            )
-
-        root = ET.fromstring(
-            xml_data
-        )
-
+        root = ET.fromstring(xml_data)
         results = []
 
-        for entry in root.findall(
-            "atom:entry",
-            self.NAMESPACE
-        ):
-
-            entry_id = entry.find(
-                "atom:id",
-                self.NAMESPACE
+        for entry in root.findall("atom:entry", self.NAMESPACE):
+            arxiv_url = self._clean_text(
+                entry.find("atom:id", self.NAMESPACE)
             )
 
-            title = entry.find(
-                "atom:title",
-                self.NAMESPACE
+            title = self._clean_text(
+                entry.find("atom:title", self.NAMESPACE)
             )
 
-            summary = entry.find(
-                "atom:summary",
-                self.NAMESPACE
+            abstract = self._clean_text(
+                entry.find("atom:summary", self.NAMESPACE)
             )
 
-            published = entry.find(
-                "atom:published",
-                self.NAMESPACE
+            published = self._clean_text(
+                entry.find("atom:published", self.NAMESPACE)
             )
+
+            if not title or not arxiv_url:
+                continue
+
+            arxiv_id = (
+                arxiv_url.rstrip("/").split("/")[-1]
+            )
+
+            # Remove version suffix from the identifier if present.
+            arxiv_id = re.sub(r"v\d+$", "", arxiv_id)
 
             authors = []
 
             for author in entry.findall(
-                "atom:author",
-                self.NAMESPACE
+                "atom:author", self.NAMESPACE
             ):
-
-                name = author.find(
-                    "atom:name",
-                    self.NAMESPACE
+                name = self._clean_text(
+                    author.find("atom:name", self.NAMESPACE)
                 )
 
-                if name is not None:
-
-                    authors.append(
-                        name.text.strip()
-                    )
-
-            arxiv_url = (
-                entry_id.text.strip()
-                if entry_id is not None
-                else None
-            )
-
-            arxiv_id = (
-                arxiv_url
-                .rstrip("/")
-                .split("/")
-                [-1]
-                if arxiv_url
-                else None
-            )
+                if name:
+                    authors.append(name)
 
             results.append({
-
-                "source":
-                    "arxiv",
-
-                "arxiv_id":
-                    arxiv_id,
-
-                "title":
-                    (
-                        title.text.strip()
-                        if title is not None
-                        else None
-                    ),
-
-                "abstract":
-                    (
-                        summary.text.strip()
-                        if summary is not None
-                        else None
-                    ),
-
-                "published":
-                    (
-                        published.text
-                        if published is not None
-                        else None
-                    ),
-
-                "authors":
-                    authors,
-
-                "abs_url":
-                    arxiv_url,
-
-                "pdf_url":
-                    (
-                        f"https://arxiv.org/pdf/"
-                        f"{arxiv_id}.pdf"
-                        if arxiv_id
-                        else None
-                    )
+                "source": "arxiv",
+                "arxiv_id": arxiv_id,
+                "title": title,
+                "abstract": abstract,
+                "published": published,
+                "authors": authors,
+                "abs_url": (
+                    f"https://arxiv.org/abs/{arxiv_id}"
+                ),
+                "pdf_url": (
+                    f"https://arxiv.org/pdf/{arxiv_id}.pdf"
+                ),
             })
 
         return results

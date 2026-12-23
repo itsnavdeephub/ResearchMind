@@ -1,0 +1,128 @@
+{
+  "document_id": "7bef01c7af7c430b2be5a04ce44f8e047db3e7b6883a233db5824e8972a1afd8",
+  "title": "SVM vs CNN in Handwritten Digits Classification",
+  "source_file": "data/processed/7bef01c7af7c430b2be5a04ce44f8e047db3e7b6883a233db5824e8972a1afd8.json",
+  "extraction_model": "qwen-research",
+  "source_sections": 15,
+  "segments_processed": 5,
+  "extraction": {
+    "datasets": [
+      {
+        "name": "Handwritten digits dataset",
+        "size": "21555 images",
+        "sources": [],
+        "subjects_or_variables": [
+          "digits 0 to 9"
+        ],
+        "split_or_usage": "0.8 train and 0.2 test sets",
+        "details": "Images are resized to 28x28 pixels and converted to grayscale.",
+        "evidence": [
+          {
+            "section": "DATASETS",
+            "quote": "This research uses a dataset that contains 21555 images of handwritten digits 0 to 9"
+          },
+          {
+            "section": "DATASETS",
+            "quote": "The dataset is divided in training and testing set in ratio of 0.8 train and 0.2 test sets."
+          }
+        ]
+      },
+      {
+        "name": "Handwritten Digits Dataset",
+        "size": "21555",
+        "sources": [],
+        "subjects_or_variables": [
+          "handwritten digits"
+        ],
+        "split_or_usage": "80% - 20%",
+        "details": null,
+        "evidence": [
+          {
+            "section": "VI. DISCUSSION",
+            "quote": "Dataset: Total images | 21555"
+          },
+          {
+            "section": "VI. DISCUSSION",
+            "quote": "Train-Test Split | 80% -20%"
+          }
+        ]
+      }
+    ],
+    "methods": [
+      {
+        "name": "Support Vector Machine (SVM)",
+        "details": "Used for classification purposes with a regularization parameter C of 10.",
+        "parameters": [
+          "C=10"
+        ],
+        "evidence": [
+          {
+            "section": "SVM ALGORITHM",
+            "quote": "With the regularization parameter, C of 10."
+          }
+        ]
+      },
+      {
+        "name": "Convolutional Neural Network (CNN)",
+        "details": "Used for classification purposes with 10 epochs.",
+        "parameters": [
+          "10 epochs"
+        ],
+        "evidence": [
+          {
+            "section": "CNN ALGORITHM",
+            "quote": "From the dataset we used and the algorithm through 10 epochs"
+          }
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "claim": "SVM achieved an accuracy of approximately 0.90768 on the test set.",
+        "values": [
+          "0.90768"
+        ],
+        "evidence": [
+          {
+            "section": "SVM ALGORITHM",
+            "quote": "The model gave the result of about 0.90768 in accuracy."
+          }
+        ]
+      },
+      {
+        "claim": "CNN achieved a validation accuracy of 0.9569 on the test set.",
+        "values": [
+          "0.9569"
+        ],
+        "evidence": [
+          {
+            "section": "CNN ALGORITHM",
+            "quote": "our observed output is the validation accuracy of 0.9569."
+          }
+        ]
+      },
+      {
+        "claim": "CNN outperforms SVM in handwritten digit recognition.",
+        "values": [],
+        "evidence": [
+          {
+            "section": "VI. DISCUSSION",
+            "quote": "CNN can achieve higher accuracies than the SVM algorithm in handwritten digit recognition task."
+          }
+        ]
+      },
+      {
+        "claim": "Convolutional Neural Networks (CNN) achieve higher accuracy than Support Vector Machines (SVM) in handwritten digits recognition.",
+        "values": [],
+        "evidence": [
+          {
+            "section": "VII. CONCLUSION",
+            "quote": "Convolutional Neural Networks (CNN), a deep learning approach can do prediction with higher accuracies compared to Support Vector Machines (SVM)"
+          }
+        ]
+      }
+    ],
+    "explicit_limitations": [],
+    "observed_failure_cases": []
+  }
+}

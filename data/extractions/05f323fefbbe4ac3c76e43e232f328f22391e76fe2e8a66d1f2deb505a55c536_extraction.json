@@ -1,0 +1,486 @@
+{
+  "document_id": "05f323fefbbe4ac3c76e43e232f328f22391e76fe2e8a66d1f2deb505a55c536",
+  "title": "Mobile-Ready Automated Triage of Diabetic Retinopathy Using Digital Fundus Images",
+  "source_file": "data/processed/05f323fefbbe4ac3c76e43e232f328f22391e76fe2e8a66d1f2deb505a55c536.json",
+  "extraction_model": "qwen-research",
+  "source_sections": 19,
+  "segments_processed": 7,
+  "extraction": {
+    "datasets": [
+      {
+        "name": "APTOS 2019",
+        "canonical_name": "APTOS 2019",
+        "url": "https://www.kaggle.com/c/aptos2019-blindness-detection/data",
+        "size": "3,662 retinal images",
+        "sources": [
+          "Kaggle"
+        ],
+        "subjects_or_variables": [
+          "Diabetic Retinopathy severity levels",
+          "ICDR 0–4 grading scale (no DR → proliferative DR)"
+        ],
+        "split_or_usage": "training and evaluation",
+        "details": "Combined with IDRiD images for training and validation.; Class-wise distribution: 1805, 370, 999, 193, 295 images for grades 0–4 respectively.",
+        "evidence": [
+          {
+            "section": "<sup>4</sup>ashlesha.sawant@vit.edu <sup>5</sup>prajakta.musale06@gmail.com <sup>6</sup>asmita.kalamkar@vit.edu",
+            "quote": "The model is trained and validated on a combined dataset of APTOS 2019 and IDRiD images"
+          },
+          {
+            "section": "1 Introduction:",
+            "quote": "Our diagnostic model is modeled as a mobile device, using two publicly available datasets (APTOS 2019)"
+          },
+          {
+            "section": "3.1 Dataset",
+            "quote": "APTOS 2019 comprises 3,662 retinal images labeled according to the ICDR 0–4 grading scale"
+          }
+        ]
+      },
+      {
+        "name": "IDRiD",
+        "canonical_name": "IDRiD",
+        "url": "http://idrid.grand-challenge.org/",
+        "size": "516 images",
+        "sources": [
+          "Grand Challenge"
+        ],
+        "subjects_or_variables": [
+          "Diabetic Retinopathy severity levels",
+          "expert image-level DR grades"
+        ],
+        "split_or_usage": "training and evaluation",
+        "details": "Combined with APTOS 2019 images for training and validation.; Class-wise distribution: 168, 25, 168, 93, 62 images for grades 0–4 respectively.",
+        "evidence": [
+          {
+            "section": "<sup>4</sup>ashlesha.sawant@vit.edu <sup>5</sup>prajakta.musale06@gmail.com <sup>6</sup>asmita.kalamkar@vit.edu",
+            "quote": "The model is trained and validated on a combined dataset of APTOS 2019 and IDRiD images"
+          },
+          {
+            "section": "1 Introduction:",
+            "quote": "Our diagnostic model is modeled as a mobile device, using two publicly available datasets (APTOS 2019) and IDRiD"
+          },
+          {
+            "section": "3.1 Dataset",
+            "quote": "IDRiD contains 516 images with expert image-level DR grades"
+          }
+        ]
+      },
+      {
+        "name": "Combined APTOS 2019 and IDRiD Dataset",
+        "canonical_name": "Combined APTOS 2019 and IDRiD",
+        "url": "https://www.kaggle.com/c/diabetic-retinopathy-detection",
+        "size": "4,178 images",
+        "sources": [
+          "Kaggle, Grand Challenge"
+        ],
+        "subjects_or_variables": [
+          "ICDR 0–4 grading scale (no DR → proliferative DR)"
+        ],
+        "split_or_usage": "training and evaluation",
+        "details": "Class-wise distribution: 1973, 395, 1167, 286, 357 images for grades 0–4 respectively.",
+        "evidence": [
+          {
+            "section": "3.1 Dataset",
+            "quote": "resulting in a combined dataset of 4,178 images with per-class totals 1973, 395, 1167, 286, 357 for grades 0–4."
+          }
+        ]
+      }
+    ],
+    "methods": [
+      {
+        "name": "MobileNetV3",
+        "details": "Used as the backbone for the deep learning framework.",
+        "parameters": [
+          "Quadratic Weighted Kappa (QWK)",
+          "Accuracy"
+        ],
+        "evidence": [
+          {
+            "section": "<sup>4</sup>ashlesha.sawant@vit.edu <sup>5</sup>prajakta.musale06@gmail.com <sup>6</sup>asmita.kalamkar@vit.edu",
+            "quote": "We use the MobileNetV3 architecture"
+          },
+          {
+            "section": "1 Introduction:",
+            "quote": "MobileNetV3 was chosen as the backbone since it is lightweight in its design and can run efficiently"
+          },
+          {
+            "section": "4.2 Ablation Studies",
+            "quote": "MobileNetV3 (No CORAL) gives final validation Quadratic Weighted Kappa = 0.9058, Accuracy = 0.8240"
+          },
+          {
+            "section": "4.2 Ablation Studies",
+            "quote": "main MobileNetV3+CORAL average (Kappa 0.9019, Accuracy 0.8003)"
+          }
+        ]
+      },
+      {
+        "name": "Consistent Rank Logits (CORAL)",
+        "details": "Used as the head to handle the ordered nature of disease progression.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "<sup>4</sup>ashlesha.sawant@vit.edu <sup>5</sup>prajakta.musale06@gmail.com <sup>6</sup>asmita.kalamkar@vit.edu",
+            "quote": "along with a Consistent Rank Logits (CORAL) head"
+          }
+        ]
+      },
+      {
+        "name": "CORAL (Consistent Rank Logits) framework",
+        "details": "Added to increase the clinical reliability of the model's predictions by using an ordinal structure.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "1 Introduction:",
+            "quote": "we added the CORAL (Consistent Rank Logits) framework"
+          }
+        ]
+      },
+      {
+        "name": "Inception-v3",
+        "details": "Used in the seminal paper by Gulshan et al.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "2 Related Work-",
+            "quote": "the seminal paper revealed that a convolutional neural network, trained on more than 128 000 retinal images, could score as well as 54 ophthalmologists"
+          }
+        ]
+      },
+      {
+        "name": "GoogLeNet",
+        "details": "Contributed by Lam et al.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "2 Related Work-",
+            "quote": "Later Lam et al. [2] made further contributions to this direction with the help of the GoogLeNet architecture."
+          }
+        ]
+      },
+      {
+        "name": "EfficientNet-B0",
+        "details": "Fine-tuned for a balance between speed, lightweight, and high-quality performance.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "2 Related Work-",
+            "quote": "Gong et al. [3] had found that an EfficientNet-B0 fine-tuned to reach a speed, lightweight, and high-quality trade-off sweet point is higher in comparison to larger networks like ResNet or DenseNet."
+          }
+        ]
+      },
+      {
+        "name": "Hybrid Convolutional Vision Transformer",
+        "details": "Combines the advantages of CNN and Transformer.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "2 Related Work-",
+            "quote": "Zhang et al. [4] also addressed the interpretability issue of deep learning by considering a hybrid Convolutional Vision Transformer, which optimally integrates the advantages of convolutional neural network (CNN) and Transformer"
+          }
+        ]
+      },
+      {
+        "name": "Genetic Algorithm and Particle Swarm Optimization",
+        "details": "Used for hyperparameter optimization.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "2 Related Work-",
+            "quote": "Dayana and Emmanuel [5] researched on nature based algorithms such as genetic algorithm and particle swarm optimization to replace the common gradient descent based hyperparameter optimization algorithm."
+          }
+        ]
+      },
+      {
+        "name": "Salp Swarm Algorithm",
+        "details": "Used to rank an ensemble of models.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "2 Related Work-",
+            "quote": "Khan et al. [6] characterized the Salp Swarm Algorithm used to rank an ensemble of models with a precision of 88 52."
+          }
+        ]
+      },
+      {
+        "name": "MobileNetV3 + CORAL",
+        "details": "Proposed mobile-ready model for ordinal triage.",
+        "parameters": [
+          "WeightedRandomSampler for balanced minibatches",
+          "Adam optimizer",
+          "Ordinal loss with label smoothing"
+        ],
+        "evidence": [
+          {
+            "section": "2 Related Work-",
+            "quote": "MobileNetV3 + CORAL Optimized for on-device inference; explicitly models disease severity with calibrated order to minimize uncertainty."
+          },
+          {
+            "section": "Main Model-",
+            "quote": "The classifier uses a MobileNetV3 backbone...followed by a CORAL ordinal-regression head."
+          },
+          {
+            "section": "3.5 Training",
+            "quote": "Training batches were drawn with a WeightedRandomSampler...Optimization employed the Adam optimizer...CORAL ordinal head was trained with its ordinal loss combined with label smoothing."
+          }
+        ]
+      },
+      {
+        "name": "Adaptive Circular Crop",
+        "details": "Detects the largest bright connected component, fits an enclosing circle with a 5–10% margin, and crops/pads to remove dark margins and center the retina.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "3.2 Image Preprocessing",
+            "quote": "Each image was first subjected to an adaptive circular crop that detects the largest bright connected component, fits an enclosing circle (with a 5–10% margin) and crops/pads to remove dark margins and center the retina."
+          }
+        ]
+      },
+      {
+        "name": "Ben Graham Style Normalization",
+        "details": "Uses a large-sigma Gaussian blur to estimate the low-frequency background, subtracts it from the original image, and applies contrast scaling and optional CLAHE on the green channel.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "3.2 Image Preprocessing",
+            "quote": "The cropped image then underwent a Ben Graham style normalization: a large-sigma Gaussian blur was used to estimate the low-frequency background which was subtracted from the original image to remove illumination gradients and vignetting, followed by contrast scaling and optional CLAHE on the green channel to emphasize vessels and small lesions."
+          }
+        ]
+      },
+      {
+        "name": "Data Augmentation",
+        "details": "Horizontal Flip, ShiftScaleRotate, and RandomBrightnessContrast were applied during training.",
+        "parameters": [
+          "Horizontal Flip",
+          "ShiftScaleRotate",
+          "RandomBrightnessContrast"
+        ],
+        "evidence": [
+          {
+            "section": "3.3 Data Augmentation",
+            "quote": "During training, we applied Horizontal Flip, ShiftScaleRotate, and RandomBrightnessContrast to increase data diversity and reduce overfitting."
+          }
+        ]
+      },
+      {
+        "name": "ResNet-50 + Softmax",
+        "details": "Uses a ResNet-50 backbone pretrained on ImageNet, followed by a global average pooling layer and a fully connected classification head with softmax outputs for five DR grades.",
+        "parameters": [
+          "Categorical cross-entropy loss",
+          "Standard regularization (weight decay, dropout)"
+        ],
+        "evidence": [
+          {
+            "section": "Baseline Model-",
+            "quote": "The baseline is a ResNet-50 backbone...followed by a global average pooling layer and a fully connected classification head with softmax outputs for five DR grades."
+          }
+        ]
+      },
+      {
+        "name": "ResNet50",
+        "details": "Baseline model used for comparison.",
+        "parameters": [
+          "Quadratic Weighted Kappa (QWK)",
+          "Accuracy"
+        ],
+        "evidence": [
+          {
+            "section": "4.3 Baseline Model Performance",
+            "quote": "ResNet50 baseline achieved ≈0.89 Quadratic Weighted Kappa and ≈0.78 accuracy"
+          },
+          {
+            "section": "5 Discussions",
+            "quote": "versus the ResNet50 baseline"
+          },
+          {
+            "section": "6 Conclusion",
+            "quote": "outperforming a ResNet50 baseline"
+          }
+        ]
+      },
+      {
+        "name": "MobileNetV3+CORAL",
+        "details": "Combined MobileNetV3 with an ordinal CORAL head for diabetic retinopathy prediction.",
+        "parameters": [
+          "ordinal-aware loss",
+          "lightweight architecture"
+        ],
+        "evidence": [
+          {
+            "section": "5 Discussions",
+            "quote": "The MobileNetV3+CORAL model achieved strong agreement (QWK≈0.902)"
+          },
+          {
+            "section": "6 Conclusion",
+            "quote": "MobileNetV3 combined with an ordinal CORAL head delivers strong diabetic retinopathy prediction"
+          }
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "claim": "Achieves high performance on DR severity assessment.",
+        "values": [
+          "Quadratic Weighted Kappa (QWK) score of 0.9019",
+          "accuracy of 80.03%"
+        ],
+        "evidence": [
+          {
+            "section": "<sup>4</sup>ashlesha.sawant@vit.edu <sup>5</sup>prajakta.musale06@gmail.com <sup>6</sup>asmita.kalamkar@vit.edu",
+            "quote": "It achieves a Quadratic Weighted Kappa (QWK) score of 0.9019 and an accuracy of 80.03%"
+          }
+        ]
+      },
+      {
+        "claim": "Achieved high performance on diabetic retinopathy grading",
+        "values": [
+          "Quadratic Weighted Kappa of 0.9019",
+          "Accuracy of 0.8003"
+        ],
+        "evidence": [
+          {
+            "section": "4.1 Main Model Performance",
+            "quote": "the main MobileNetV3 + CORAL model achieved an average Quadratic Weighted Kappa of 0.9019 and an average accuracy of 0.8003"
+          }
+        ]
+      },
+      {
+        "claim": "MobileNetV3 without CORAL outperforms MobileNetV3+CORAL in some runs.",
+        "values": [
+          "0.9058 QWK",
+          "0.8240 Accuracy"
+        ],
+        "evidence": [
+          {
+            "section": "4.2 Ablation Studies",
+            "quote": "MobileNetV3 (No CORAL) gives final validation Quadratic Weighted Kappa = 0.9058, Accuracy = 0.8240"
+          }
+        ]
+      },
+      {
+        "claim": "MobileNetV3+CORAL outperforms ResNet50.",
+        "values": [
+          "0.9019 QWK",
+          "0.8003 Accuracy",
+          "0.89 QWK",
+          "0.78 Accuracy"
+        ],
+        "evidence": [
+          {
+            "section": "4.3 Baseline Model Performance",
+            "quote": "The main MobileNetV3+CORAL model reached 0.9019 QWK and 0.8003 accuracy, outperforming ResNet50 by \\~0.012 QWK and \\~0.020 accuracy"
+          }
+        ]
+      },
+      {
+        "claim": "Errors are mostly between adjacent severity levels.",
+        "values": [],
+        "evidence": [
+          {
+            "section": "4.4 Confusion Matrix and Error Analysis",
+            "quote": "the model frequently confuses adjacent severity levels (off-by-one)"
+          }
+        ]
+      },
+      {
+        "claim": "MobileNetV3+CORAL model achieved strong agreement",
+        "values": [
+          "QWK≈0.902"
+        ],
+        "evidence": [
+          {
+            "section": "5 Discussions",
+            "quote": "The MobileNetV3+CORAL model achieved strong agreement (QWK≈0.902)"
+          }
+        ]
+      },
+      {
+        "claim": "Improved accuracy over ResNet50 baseline",
+        "values": [
+          "accuracy 0.8003"
+        ],
+        "evidence": [
+          {
+            "section": "6 Conclusion",
+            "quote": "delivering strong diabetic retinopathy prediction (average QWK 0.9019, accuracy 0.8003)"
+          }
+        ]
+      }
+    ],
+    "explicit_limitations": [
+      {
+        "description": "High computational cost; requires massive expert-level datasets; not optimized for mobile devices.",
+        "evidence": [
+          {
+            "section": "2 Related Work-",
+            "quote": "High computational cost; requires massive expert-level datasets; not optimized for mobile devices."
+          }
+        ]
+      },
+      {
+        "description": "Uses standard Cross-Entropy loss, which treats all misclassification errors equally (ignoring disease severity).",
+        "evidence": [
+          {
+            "section": "2 Related Work-",
+            "quote": "Uses standard Cross-treats all misclassification errors equally (ignoring disease severity)."
+          }
+        ]
+      },
+      {
+        "description": "Complex multi-stage pipeline; computationally heavy for real-time edge inference.",
+        "evidence": [
+          {
+            "section": "2 Related Work-",
+            "quote": "Complex multi-stage pipeline; computationally heavy for real-time edge inference."
+          }
+        ]
+      },
+      {
+        "description": "Standard models treat all mistakes equally, which can be problematic in clinical settings.",
+        "evidence": [
+          {
+            "section": "4.2 Ablation Studies",
+            "quote": "Standard classification models treat all mistakes the same."
+          }
+        ]
+      },
+      {
+        "description": "Requires larger, diverse datasets and prospective validation before adoption",
+        "evidence": [
+          {
+            "section": "5 Discussions",
+            "quote": "Clinically, this approach can enhance automated DR screening and triage but requires larger, diverse datasets and prospective validation before adoption."
+          }
+        ]
+      },
+      {
+        "description": "Limited sensitivity for extreme classes",
+        "evidence": [
+          {
+            "section": "6 Conclusion",
+            "quote": "Future work should evaluate the model on larger, more diverse and multi-center datasets, improve sensitivity for extreme classes"
+          }
+        ]
+      }
+    ],
+    "observed_failure_cases": [
+      {
+        "description": "The model struggles with boundary cases and subtle gradations between adjacent classes.",
+        "evidence": [
+          {
+            "section": "4.4 Confusion Matrix and Error Analysis",
+            "quote": "many high-severity images were predicted as moderately severe (and vice versa)"
+          }
+        ]
+      },
+      {
+        "description": "Most errors are adjacent-class confusions and under-prediction of severe cases",
+        "evidence": [
+          {
+            "section": "5 Discussions",
+            "quote": "Confusion-matrix and worst-case analysis reveal most errors are adjacent-class confusions and under-prediction of severe cases"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>ResearchMind - AI Literature Review</title>
+    <link rel="icon" type="image/png" sizes="64x64" href="./assets/favicon-64x64.png"/>
+    <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png"/>
+    <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png"/>
+    <link rel="alternate icon" href="./favicon.ico"/>
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet"/>
+
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-highest": "#d3e4fe",
+                        "on-error-container": "#93000a",
+                        "primary-fixed-dim": "#bec6e0",
+                        "surface-container-high": "#dce9ff",
+                        "surface-bright": "#f8f9ff",
+                        "on-surface-variant": "#45464d",
+                        "surface-dim": "#cbdbf5",
+                        "inverse-on-surface": "#eaf1ff",
+                        "secondary-container": "#6063ee",
+                        "on-primary-fixed-variant": "#3f465c",
+                        "on-error": "#ffffff",
+                        "on-surface": "#0b1c30",
+                        "on-tertiary-fixed-variant": "#6900b3",
+                        "primary-fixed": "#dae2fd",
+                        "secondary-fixed-dim": "#c0c1ff",
+                        "on-secondary-fixed-variant": "#2f2ebe",
+                        "on-tertiary-fixed": "#2c0051",
+                        "on-secondary": "#ffffff",
+                        "surface": "#f8f9ff",
+                        "outline": "#76777d",
+                        "on-tertiary": "#ffffff",
+                        "primary": "#000000",
+                        "on-background": "#0b1c30",
+                        "error": "#ba1a1a",
+                        "on-primary-fixed": "#131b2e",
+                        "tertiary": "#000000",
+                        "inverse-primary": "#bec6e0",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-variant": "#d3e4fe",
+                        "inverse-surface": "#213145",
+                        "primary-container": "#131b2e",
+                        "surface-tint": "#565e74",
+                        "tertiary-fixed": "#f0dbff",
+                        "on-primary-container": "#7c839b",
+                        "secondary-fixed": "#e1e0ff",
+                        "secondary": "#4648d4",
+                        "on-tertiary-container": "#ac59fb",
+                        "outline-variant": "#c6c6cd",
+                        "surface-container": "#e5eeff",
+                        "tertiary-fixed-dim": "#ddb7ff",
+                        "on-secondary-fixed": "#07006c",
+                        "error-container": "#ffdad6",
+                        "on-secondary-container": "#fffbff",
+                        "tertiary-container": "#2c0051",
+                        "background": "#f8f9ff",
+                        "on-primary": "#ffffff",
+                        "surface-container-low": "#eff4ff"
+                    },
+
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+
+                    "spacing": {
+                        "gutter": "24px",
+                        "unit": "4px",
+                        "margin-mobile": "16px",
+                        "margin-desktop": "40px",
+                        "container-max": "1280px"
+                    },
+
+                    "fontFamily": {
+                        "display-lg": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "body-md": ["Inter"],
+                        "label-sm": ["JetBrains Mono"],
+                        "title-md": ["Inter"],
+                        "body-lg": ["Inter"]
+                    },
+
+                    "fontSize": {
+                        "display-lg": [
+                            "48px",
+                            {
+                                "lineHeight": "56px",
+                                "letterSpacing": "-0.02em",
+                                "fontWeight": "700"
+                            }
+                        ],
+
+                        "headline-lg": [
+                            "32px",
+                            {
+                                "lineHeight": "40px",
+                                "letterSpacing": "-0.01em",
+                                "fontWeight": "600"
+                            }
+                        ],
+
+                        "headline-lg-mobile": [
+                            "24px",
+                            {
+                                "lineHeight": "32px",
+                                "fontWeight": "600"
+                            }
+                        ],
+
+                        "body-md": [
+                            "14px",
+                            {
+                                "lineHeight": "22px",
+                                "fontWeight": "400"
+                            }
+                        ],
+
+                        "label-sm": [
+                            "12px",
+                            {
+                                "lineHeight": "16px",
+                                "letterSpacing": "0.02em",
+                                "fontWeight": "500"
+                            }
+                        ],
+
+                        "title-md": [
+                            "20px",
+                            {
+                                "lineHeight": "28px",
+                                "fontWeight": "600"
+                            }
+                        ],
+
+                        "body-lg": [
+                            "16px",
+                            {
+                                "lineHeight": "26px",
+                                "fontWeight": "400"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(226, 232, 240, 0.5);
+        }
+
+        .ai-gradient-text {
+            background: linear-gradient(135deg, #4648d4, #ac59fb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Typing cursor animation */
+        #typing-cursor {
+            display: inline-block;
+            margin-left: 3px;
+            animation: blink 0.7s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% {
+                opacity: 1;
+            }
+
+            51%, 100% {
+                opacity: 0;
+            }
+        }
+
+        .bento-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .bento-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1),
+                        0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+    </style>
+</head>
+
+<body class="bg-background text-on-background font-body-md min-h-screen flex flex-col relative overflow-x-hidden">
+
+    <!-- TopNavBar -->
+    <nav class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-md dark:bg-surface-dim/80 border-b border-outline-variant/30 shadow-sm">
+
+        <div class="flex items-center justify-between px-margin-desktop py-4 max-w-container-max mx-auto">
+
+            <a href="homepage.html" class="flex items-center shrink-0">
+                <img src="./assets/researchmind-logo.png" alt="ResearchMind - AI Academic Assistant" class="h-10 sm:h-11 w-auto object-contain"/>
+            </a>
+
+            <div class="hidden md:flex gap-8 font-body-lg text-body-lg font-medium">
+
+                <a class="text-secondary font-bold border-b-2 border-secondary pb-1" href="lreuse.html?mode=home">
+                    Overview
+                </a>
+
+                <a class="text-on-surface-variant font-medium hover:text-secondary transition-colors duration-200" href="lreuse.html?mode=chat">
+                    AI Assistant
+                </a>
+
+                <a class="text-on-surface-variant font-medium hover:text-secondary transition-colors duration-200" href="lreuse.html?mode=papers">
+                    Explore Papers
+                </a>
+
+                <a class="text-on-surface-variant font-medium hover:text-secondary transition-colors duration-200" href="lreuse.html?mode=gaps">
+                    Gap Analyzer
+                </a>
+
+                <a class="text-on-surface-variant font-medium hover:text-secondary transition-colors duration-200" href="lreuse.html?mode=compare">
+                    Compare Papers
+                </a>
+
+            </div>
+
+            <div class="flex items-center gap-4">
+                <a href="lreuse.html" class="bg-[linear-gradient(135deg,#4648d4,#ac59fb)] text-white px-5 py-2 rounded-full font-medium text-sm hover:opacity-90 transition-opacity flex items-center gap-1.5 shadow-sm">
+                    <span class="material-symbols-outlined text-[18px]">smart_toy</span>
+                    <span>Launch Assistant</span>
+                </a>
+            </div>
+
+        </div>
+    </nav>
+
+
+    <!-- Main Content Canvas -->
+    <main class="flex-grow pt-[100px] pb-24">
+
+        <!-- Hero Section -->
+        <section class="relative max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop pt-20 pb-32 text-center">
+
+            <!-- Background Decorative Elements -->
+            <div class="absolute inset-0 pointer-events-none overflow-hidden -z-10">
+
+                <div class="absolute top-[10%] left-[20%] w-[500px] h-[500px] bg-secondary/10 rounded-full blur-[100px]"></div>
+
+                <div class="absolute top-[20%] right-[10%] w-[400px] h-[400px] bg-tertiary-container/10 rounded-full blur-[120px]"></div>
+
+            </div>
+
+
+            <!-- Animated Main Heading -->
+            <h1 class="font-display-lg text-[48px] md:text-[64px] leading-tight font-bold tracking-tight text-on-surface max-w-4xl mx-auto mb-6">
+
+                <span id="typing-text"></span><span id="typing-brand" class="ai-gradient-text"></span><span id="typing-cursor">|</span>
+
+            </h1>
+
+
+            <p class="font-title-md text-title-md text-on-surface-variant max-w-3xl mx-auto mb-12">
+                Multi-Agent GraphRAG Framework for Automated Literature Review, Citation Verification, Research Gap Discovery, and Report Generation.
+            </p>
+
+
+            <!-- Large Search Bar -->
+            <div class="max-w-2xl mx-auto mb-12 relative">
+
+                <form onsubmit="event.preventDefault(); goTosearch();" class="glass-panel rounded-full p-2 flex items-center shadow-lg relative z-10 group transition-all duration-300 focus-within:ring-2 focus-within:ring-secondary focus-within:shadow-[0_0_20px_rgba(70,72,212,0.15)]">
+
+                    <span class="material-symbols-outlined text-outline ml-4 mr-2" data-icon="search">
+                        search
+                    </span>
+
+                    <input
+                        id="searchInput"
+                        class="flex-grow bg-transparent border-none focus:ring-0 text-on-surface font-body-lg text-body-lg placeholder-outline-variant h-12 outline-none"
+                        placeholder="Enter a research topic, claim, or paste a paper URL..."
+                        type="text"
+                        autocomplete="off"
+                    />
+
+                    <button
+                        type="submit"
+                        class="bg-[linear-gradient(135deg,#4648d4,#ac59fb)] text-on-secondary px-6 py-3 rounded-full font-title-md text-title-md font-medium active:scale-95 transition-transform flex items-center gap-2 cursor-pointer shadow-md"
+                    >
+
+                        <span class="material-symbols-outlined text-[20px]">
+                            auto_awesome
+                        </span>
+
+                        Analyze
+
+                    </button>
+
+                </form>
+
+                <script>
+                    function goTosearch() {
+                        const input = document.getElementById('searchInput');
+                        const query = input ? input.value.trim() : '';
+                        if (query) {
+                            window.location.href = 'lreuse.html?query=' + encodeURIComponent(query) + '&auto=1';
+                        } else {
+                            window.location.href = 'lreuse.html?mode=home';
+                        }
+                    }
+                </script>
+
+            </div>
+
+
+            <!-- Primary Buttons -->
+            <div class="flex flex-wrap justify-center gap-4">
+
+                <button onclick="window.location.href='lreuse.html?mode=chat'" class="glass-panel text-on-surface px-8 py-3 rounded-lg font-title-md text-title-md font-medium flex items-center gap-2 hover:bg-surface-container transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-secondary">smart_toy</span>
+                    <span>Start Research</span>
+                </button>
+
+                <button onclick="window.location.href='lreuse.html?action=upload'" class="glass-panel text-on-surface px-8 py-3 rounded-lg font-title-md text-title-md font-medium flex items-center gap-2 hover:bg-surface-container transition-colors cursor-pointer">
+
+                    <span class="material-symbols-outlined text-purple-600" data-icon="upload_file">
+                        upload_file
+                    </span>
+
+                    <span>Upload PDF</span>
+
+                </button>
+
+                <button onclick="window.location.href='lreuse.html?mode=papers'" class="glass-panel text-on-surface px-8 py-3 rounded-lg font-title-md text-title-md font-medium flex items-center gap-2 hover:bg-surface-container transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-blue-600">search</span>
+                    <span>Explore Papers</span>
+                </button>
+
+                <button onclick="window.location.href='lreuse.html?mode=gaps'" class="glass-panel text-on-surface px-8 py-3 rounded-lg font-title-md text-title-md font-medium flex items-center gap-2 hover:bg-surface-container transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-emerald-600">troubleshoot</span>
+                    <span>Gap Analyzer</span>
+                </button>
+
+                <button onclick="window.location.href='lreuse.html?mode=compare'" class="glass-panel text-on-surface px-8 py-3 rounded-lg font-title-md text-title-md font-medium flex items-center gap-2 hover:bg-surface-container transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-amber-600">compare_arrows</span>
+                    <span>Compare Papers</span>
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- Feature Grid (Bento) -->
+        <section class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-20">
+
+            <div class="text-center mb-16">
+
+                <h2 class="font-headline-lg text-headline-lg text-on-surface mb-4">
+                    Comprehensive Academic Intelligence
+                </h2>
+
+                <p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mx-auto">
+                    A unified framework designed to accelerate discovery and ensure rigorous verification.
+                </p>
+
+            </div>
+
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-[280px]">
+
+
+                <!-- Feature 1: GraphRAG (Large Card) -->
+                <div onclick="window.location.href='lreuse.html?query=Synthesize+literature+using+Knowledge+GraphRAG&auto=1'" class="bento-card glass-panel rounded-xl p-8 md:col-span-2 md:row-span-2 flex flex-col relative overflow-hidden bg-white cursor-pointer hover:border-secondary transition-all">
+
+                    <div
+                        class="absolute right-0 top-0 w-[400px] h-[400px] opacity-20 pointer-events-none mix-blend-multiply"
+                        data-alt="A highly complex, abstract network graph visualization showing interconnected nodes and edges representing academic concepts. The nodes are glowing with subtle Indigo and deep Purple hues. The lines connecting them are crisp, step-like geometric lines, emphasizing technical precision. The background is a clean, bright, light-mode minimalist canvas. Professional corporate modern aesthetic."
+                        style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBBawsaGk0zZLe8emKml_0AFydVCj702rwXNzdIPUhGVLpNBrr3W3db6dOYu5JdPRc_gDFkfroiIHeVXokAOge9R_dL9ZWi5uqWDm981qCNG71IxeaJTuHu10kvX-K2WHccs5TOu6g--KscXyTdohQcaCGuAf3BqiRYEEE9z-S8oDM7hVu_wcGjlfGEMQY9cVGhYAY6eKeLbeX58qHPqjmQ-R3u_SDD875NEL2gPq3BI089rzIVgci-')"
+                    ></div>
+
+                    <div class="bg-surface-container-high w-12 h-12 rounded-lg flex items-center justify-center mb-6 text-secondary z-10">
+
+                        <span class="material-symbols-outlined text-[28px]" data-icon="hub">
+                            hub
+                        </span>
+
+                    </div>
+
+                    <h3 class="font-headline-lg text-headline-lg text-on-surface mb-3 z-10">
+                        Knowledge GraphRAG
+                    </h3>
+
+                    <p class="font-body-lg text-body-lg text-on-surface-variant max-w-md z-10">
+                        Constructs deep semantic networks from vast document repositories, enabling the AI to synthesize complex relationships across hundreds of papers, avoiding the limitations of simple vector search.
+                    </p>
+
+                </div>
+
+
+                <!-- Feature 2: PDF Analysis -->
+                <div onclick="window.location.href='lreuse.html?action=upload'" class="bento-card glass-panel rounded-xl p-6 flex flex-col bg-white cursor-pointer hover:border-purple-400 transition-all">
+
+                    <div class="bg-surface-container-high w-10 h-10 rounded-lg flex items-center justify-center mb-4 text-secondary">
+
+                        <span class="material-symbols-outlined text-[24px]" data-icon="picture_as_pdf">
+                            picture_as_pdf
+                        </span>
+
+                    </div>
+
+                    <h3 class="font-title-md text-title-md text-on-surface mb-2">
+                        Deep PDF Parsing
+                    </h3>
+
+                    <p class="font-body-md text-body-md text-on-surface-variant">
+                        Extract text, tables, figures, and mathematical formulas from complex academic layouts with high fidelity.
+                    </p>
+
+                </div>
+
+
+                <!-- Feature 3: Citation Verification -->
+                <div onclick="window.location.href='lreuse.html?mode=verify'" class="bento-card glass-panel rounded-xl p-6 flex flex-col bg-white cursor-pointer hover:border-blue-400 transition-all">
+
+                    <div class="bg-surface-container-high w-10 h-10 rounded-lg flex items-center justify-center mb-4 text-secondary">
+
+                        <span class="material-symbols-outlined text-[24px]" data-icon="fact_check">
+                            fact_check
+                        </span>
+
+                    </div>
+
+                    <h3 class="font-title-md text-title-md text-on-surface mb-2">
+                        Citation Verification
+                    </h3>
+
+                    <p class="font-body-md text-body-md text-on-surface-variant">
+                        Automatically trace claims back to their original source text to prevent hallucinations and ensure academic integrity.
+                    </p>
+
+                </div>
+
+
+                <!-- Feature 4: Multi-Agent Reasoning -->
+                <div onclick="window.location.href='lreuse.html?mode=chat'" class="bento-card glass-panel rounded-xl p-8 md:col-span-2 flex flex-col justify-center bg-white relative overflow-hidden cursor-pointer hover:border-secondary transition-all">
+
+                    <div
+                        class="absolute right-[-10%] top-[-20%] w-[300px] h-[300px] opacity-10 pointer-events-none"
+                        data-alt="Abstract representation of multiple artificial intelligence agents collaborating. Shown as several sleek, glowing geometric prisms interacting on a clean white surface. Soft shadows, high-key lighting, modern clean corporate aesthetic. Touches of Indigo and Mint colors."
+                        style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDFApYKcrPPhQnpuFshkywhJ9gKv-M1Zgzs1vUrq2hwwUJmMz2YHoujBneNpHPLQwyTwWuyjwuO7hn0Nw-c0NGy58chezrm99EIvYvPgNCG-NTOBkPHrY6KBf0hjt61WxMusXDw-RbbudsFltbGK0dj1Ximlykw-ms3LFh2o3ECfABs_ACDXM0JrSuyOroEsioji7kIOcjkMmPkY5DpHpsvqvgYx5_mdFP1WyGIvVXrU68epF_zRMY4')"
+                    ></div>
+
+                    <div class="flex items-center gap-4 mb-4 z-10">
+
+                        <div class="bg-surface-container-high w-10 h-10 rounded-lg flex items-center justify-center text-secondary">
+
+                            <span class="material-symbols-outlined text-[24px]" data-icon="psychology">
+                                psychology
+                            </span>
+
+                        </div>
+
+                        <h3 class="font-headline-lg text-[24px] text-on-surface">
+                            Multi-Agent Reasoning
+                        </h3>
+
+                    </div>
+
+                    <p class="font-body-lg text-body-lg text-on-surface-variant max-w-xl z-10">
+                        Deploy specialized AI agents for different tasks: one agent reviews methodology, another analyzes data results, while a third synthesizes the findings into a coherent report.
+                    </p>
+
+                </div>
+
+
+                <!-- Feature 5: Gap Discovery -->
+                <div onclick="window.location.href='lreuse.html?mode=gaps'" class="bento-card glass-panel rounded-xl p-6 flex flex-col bg-white cursor-pointer hover:border-emerald-400 transition-all">
+
+                    <div class="bg-surface-container-high w-10 h-10 rounded-lg flex items-center justify-center mb-4 text-secondary">
+
+                        <span class="material-symbols-outlined text-[24px]" data-icon="query_stats">
+                            query_stats
+                        </span>
+
+                    </div>
+
+                    <h3 class="font-title-md text-title-md text-on-surface mb-2">
+                        Research Gap Discovery
+                    </h3>
+
+                    <p class="font-body-md text-body-md text-on-surface-variant">
+                        Identify unaddressed questions and conflicting methodologies across literature to formulate novel research proposals.
+                    </p>
+
+                </div>
+
+
+                <!-- Feature 6: Experiment Rec -->
+                <div onclick="window.location.href='lreuse.html?mode=compare'" class="bento-card glass-panel rounded-xl p-6 flex flex-col bg-white cursor-pointer hover:border-amber-400 transition-all">
+
+                    <div class="bg-surface-container-high w-10 h-10 rounded-lg flex items-center justify-center mb-4 text-secondary">
+
+                        <span class="material-symbols-outlined text-[24px]" data-icon="science">
+                            science
+                        </span>
+
+                    </div>
+
+                    <h3 class="font-title-md text-title-md text-on-surface mb-2">
+                        Experiment Design
+                    </h3>
+
+                    <p class="font-body-md text-body-md text-on-surface-variant">
+                        Generate suggested experimental setups and variable selections based on identified literature gaps.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- Footer -->
+    <footer class="w-full py-12 bg-surface-container-lowest dark:bg-surface-container-low border-t border-outline-variant/20">
+
+        <div class="max-w-container-max mx-auto px-margin-desktop flex flex-col md:flex-row justify-between items-center gap-6 md:gap-0">
+
+            <div class="flex items-center shrink-0">
+                <img src="./assets/researchmind-logo.png" alt="ResearchMind - AI Academic Assistant" class="h-8 sm:h-9 w-auto object-contain"/>
+            </div>
+
+            <div class="flex gap-6 font-label-sm text-label-sm text-on-surface-variant dark:text-on-surface">
+
+                <a class="hover:text-secondary transition-colors opacity-80 hover:opacity-100" href="#">
+                    Privacy Policy
+                </a>
+
+                <a class="hover:text-secondary transition-colors opacity-80 hover:opacity-100" href="#">
+                    Terms of Service
+                </a>
+
+                <a class="hover:text-secondary transition-colors opacity-80 hover:opacity-100" href="#">
+                    Citation Guide
+                </a>
+
+            </div>
+
+            <div class="font-label-sm text-label-sm text-on-surface-variant dark:text-on-surface opacity-80 hover:opacity-100">
+                © 2026 ResearchMind AI. For academic use only.
+            </div>
+
+        </div>
+
+    </footer>
+
+
+    <!-- Typing Animation -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const text = "Automate Your Literature Review with ";
+            const brand = "ResearchMind";
+
+            const textElement = document.getElementById("typing-text");
+            const brandElement = document.getElementById("typing-brand");
+
+            let i = 0;
+            let j = 0;
+
+            function typeMainText() {
+
+                if (i < text.length) {
+
+                    textElement.textContent += text.charAt(i);
+
+                    i++;
+
+                    setTimeout(typeMainText, 60);
+
+                } else {
+
+                    typeBrandText();
+
+                }
+
+            }
+
+            function typeBrandText() {
+
+                if (j < brand.length) {
+
+                    brandElement.textContent += brand.charAt(j);
+
+                    j++;
+
+                    setTimeout(typeBrandText, 60);
+
+                }
+
+            }
+
+            typeMainText();
+
+        });
+    </script>
+
+</body>
+</html>

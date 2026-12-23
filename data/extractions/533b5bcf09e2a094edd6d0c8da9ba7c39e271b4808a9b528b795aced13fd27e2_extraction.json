@@ -1,0 +1,797 @@
+{
+  "document_id": "533b5bcf09e2a094edd6d0c8da9ba7c39e271b4808a9b528b795aced13fd27e2",
+  "title": "Diabetic Retinopathy Detection Using Quantum Transfer Learning",
+  "source_file": "data/processed/533b5bcf09e2a094edd6d0c8da9ba7c39e271b4808a9b528b795aced13fd27e2.json",
+  "extraction_model": "qwen-research",
+  "source_sections": 32,
+  "segments_processed": 14,
+  "extraction": {
+    "datasets": [
+      {
+        "name": "APTOS 2019 Blindness Detection",
+        "canonical_name": "APTOS 2019 Blindness Detection",
+        "url": "https://www.kaggle.com/c/aptos2019-blindness-detection",
+        "size": null,
+        "sources": [
+          "Kaggle"
+        ],
+        "subjects_or_variables": [
+          "retina fundus images",
+          "Diabetic Retinopathy stages"
+        ],
+        "split_or_usage": "Training",
+        "details": "Dataset used for detecting Diabetic Retinopathy stages.",
+        "evidence": [
+          {
+            "section": "Abstract",
+            "quote": "we utilize the APTOS 2019 Blindness Detection dataset, available on Kaggle."
+          },
+          {
+            "section": "4.2. Dataset Loading",
+            "quote": "APTOS 2019 Blindness Detection has the original dataset."
+          },
+          {
+            "section": "4.2. Dataset Loading",
+            "quote": "These photos have been scaled to 224x224 pixels"
+          }
+        ]
+      },
+      {
+        "name": "Kaggle Diabetic Retinopathy",
+        "canonical_name": "Kaggle Diabetic Retinopathy",
+        "url": "https://www.kaggle.com/c/diabetic-retinopathy-detection/data",
+        "size": "2000 photos",
+        "sources": [
+          "Kaggle"
+        ],
+        "subjects_or_variables": [
+          "Diabetic Retinopathy",
+          "fundus images of the retina",
+          "retinal images"
+        ],
+        "split_or_usage": "training",
+        "details": "None; Used for detecting blindness in diabetic retinopathy.; used for training with three deep learning models: FNN, DNN, and CNN; Used for training the hybrid model.",
+        "evidence": [
+          {
+            "section": "2. LITERATURE REVIEW",
+            "quote": "On the Kaggle dataset, Wan et al. [16] used transfer learning with models such as AlexNet and VggNet"
+          },
+          {
+            "section": "2. LITERATURE REVIEW",
+            "quote": "Gangwar et al. [8] used a model that used the pretrained Inception-Resnet-V2 with additional custom CNN layers to detect blindness in the Messidor-1 diabetic retinopathy dataset"
+          },
+          {
+            "section": "2. LITERATURE REVIEW",
+            "quote": "Dutta et al. [17] used the Kaggle dataset with three deep learning models: FNN, DNN, and CNN, picking 2000 photos from the dataset for training"
+          },
+          {
+            "section": "3.6. Classical - to - Quantum Transfer Learning",
+            "quote": "The hybrid model is trained, keeping A’ constant, on the Kaggle Dataset containing fundus images of the retina."
+          }
+        ]
+      },
+      {
+        "name": "APTOS 2019",
+        "canonical_name": "APTOS 2019",
+        "url": "https://www.kaggle.com/c/aptos2019-blindness-detection/data",
+        "size": null,
+        "sources": [
+          "Kaggle"
+        ],
+        "subjects_or_variables": [
+          "Diabetic Retinopathy"
+        ],
+        "split_or_usage": null,
+        "details": "Used for detecting blindness in diabetic retinopathy.",
+        "evidence": [
+          {
+            "section": "2. LITERATURE REVIEW",
+            "quote": "The model performed better on APTOS 2019 dataset with accuracy of 82.18%"
+          },
+          {
+            "section": "2. LITERATURE REVIEW",
+            "quote": "Gangwar et al. [8] used a model that used the pretrained Inception-Resnet-V2 with additional custom CNN layers to detect blindness in the Messidor-1 diabetic retinopathy dataset and APTOS 2019 blindness detection (Kaggle dataset)"
+          }
+        ]
+      },
+      {
+        "name": "DiaretDB1",
+        "canonical_name": "DiaretDB1",
+        "url": "https://www.kaggle.com/c/diabetic-retinopathy-detection",
+        "size": "89 retina fundus images",
+        "sources": [
+          "California HealthCare Foundation",
+          "EyePACS",
+          "Kaggle"
+        ],
+        "subjects_or_variables": [
+          "DR",
+          "DR lesions",
+          "Diabetic Retinopathy",
+          "EX",
+          "MA",
+          "MA detection",
+          "Referable DR",
+          "blood vessel segmentation",
+          "five DR stages",
+          "four DR stages",
+          "glaucomatous",
+          "healthy",
+          "mild DR",
+          "normal",
+          "normal retina",
+          "referral annotations"
+        ],
+        "split_or_usage": "Test",
+        "details": "Used for testing referable diabetic retinopathy.; Used for testing diabetic retinopathy.; Images are 1500 x 1152 pixels at 50-degree FOV, annotated by four medical experts.; Resolutions ranging from 433 x 289 to 5184 x 3456 pixels. Ground truths available for training images.; Includes two sets: E-ophtha EX and E-ophtha MA.; Images are at a 45-degree FOV, annotated to five DR stages, with 757 images annotated for DR lesions.; Images are 565 x 584 pixels at a 45-degree FOV, featuring seven mild DR and normal retina images.; Images are 3504 x 2336 pixels, including 15 DR, 15 healthy, and 15 glaucomatous images.; Images are at a 45-degree FOV, annotated to four DR stages.; Images are at a 45-degree FOV.; Images are 700 x 605 pixels at a 35-degree FOV, with 10 normal images.; Images are 1280 x 960 pixels at a 30-degree FOV.; Images are at a 50-degree FOV.; Images are at a 45-degree FOV, sizes ranging from 768 x 576 to 1389 x 1383 pixels.; Images are 857 × 569 pixels, with 98 images graded as referral.",
+        "evidence": [
+          {
+            "section": "2. LITERATURE REVIEW",
+            "quote": "Gondal et al. [19] created a CNN model for referable DR that was trained on the Kaggle dataset and tested on DiaretDB1."
+          },
+          {
+            "section": "2. LITERATURE REVIEW",
+            "quote": "[21] constructed a CNN model with dropout regularization on the Kaggle dataset and tested it on the DRIVE and STARE datasets, reaching 94% accuracy."
+          },
+          {
+            "section": "4.1. Comparison of Datasets",
+            "quote": "Comprises 89 retina fundus images (1500 x 1152 pixels) at 50-degree FOV, including 84 DR and 5 normal images, annotated by four medical experts."
+          },
+          {
+            "section": "4.1. Comparison of Datasets",
+            "quote": "Features 88,702 high-resolution images with resolutions ranging from 433 x 289 to 5184 x 3456 pixels. The dataset is classified into five DR stages, with training images’ ground truths available."
+          },
+          {
+            "section": "4.1. Comparison of Datasets",
+            "quote": "Includes two sets, E-ophtha EX with 47 EX images and 35 normal, and E-ophtha MA with 148 MA images and 233 normal."
+          },
+          {
+            "section": "4.1. Comparison of Datasets",
+            "quote": "Contains 13,673 fundus images at a 45-degree FOV, annotated to five DR stages, with 757 images annotated for DR lesions."
+          },
+          {
+            "section": "4.1. Comparison of Datasets",
+            "quote": "Used for blood vessel segmentation, this dataset includes 40 images at a 45-degree FOV, with sizes of 565 x 584 pixels, featuring seven mild DR and normal retina images."
+          },
+          {
+            "section": "4.1. Comparison of Datasets",
+            "quote": "Offers 45 images for blood vessel segmentation (3504 x 2336 pixels), including 15 DR, 15 healthy, and 15 glaucomatous images."
+          },
+          {
+            "section": "4.1. Comparison of Datasets",
+            "quote": "Features 1200 fundus color images at a 45-degree FOV, annotated to four DR stages."
+          },
+          {
+            "section": "4.1. Comparison of Datasets",
+            "quote": "Comprises 1748 images at a 45-degree FOV."
+          },
+          {
+            "section": "4.1. Comparison of Datasets",
+            "quote": "Used for blood vessel segmentation, includes 20 images at a 35-degree FOV, sized 700 x 605 pixels, with 10 normal images."
+          },
+          {
+            "section": "4.1. Comparison of Datasets",
+            "quote": "Provided for blood vessel segmentation, this set includes 28 images (1280 x 960 pixels) at a 30-degree FOV."
+          },
+          {
+            "section": "4.1. Comparison of Datasets",
+            "quote": "Contains 516 fundus images at a 50-degree FOV, annotated to five DR stages."
+          },
+          {
+            "section": "4.1. Comparison of Datasets",
+            "quote": "Offers 100 retina images at a 45-degree FOV, sizes ranging from 768 x 576 to 1389 x 1383 pixels, annotated for MA detection."
+          },
+          {
+            "section": "4.1. Comparison of Datasets",
+            "quote": "Features 435 retina images (857 × 569 pixels), providing referral annotations, with 98 images graded as referral."
+          }
+        ]
+      }
+    ],
+    "methods": [
+      {
+        "name": "Quantum Transfer Learning",
+        "details": "Hybrid quantum-classical model using pre-trained classical neural networks for feature extraction and a Variational Quantum Classifier for classification.",
+        "parameters": [
+          "ResNet-18, ResNet34, ResNet50, ResNet101, ResNet152, Inception V3 for feature extraction",
+          "Variational Quantum Classifier for classification"
+        ],
+        "evidence": [
+          {
+            "section": "Abstract",
+            "quote": "Our proposed methodology leverages this hybrid quantum transfer learning technique to detect DR."
+          },
+          {
+            "section": "Abstract",
+            "quote": "We employ the ResNet-18, ResNet34, ResNet50, ResNet101, ResNet152 and Inception V3, pre-trained classical neural networks, for the initial feature extraction."
+          },
+          {
+            "section": "Abstract",
+            "quote": "For the classification stage, we use a Variational Quantum Classifier."
+          },
+          {
+            "section": "3.2. Quantum Transfer Learning",
+            "quote": "Quantum transfer learning is a novel approach that leverages pre-trained quantum models to enhance the training and performance of new quantum tasks"
+          },
+          {
+            "section": "4. IMPLEMENTATION AND RESULT",
+            "quote": "Implementing the Quantum Transfer Learning model for Diabetic Retinopathy (DR) detection involves a synergistic blend of classical and quantum computing, leveraging pre-processed data from a classical network and driving classification through a quantum circuit."
+          }
+        ]
+      },
+      {
+        "name": "Quantum-based Deep CNN",
+        "details": "Enhances the accuracy of the suggested system by utilizing an optimized multiple-qubit gate quantum neural network.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "1. INTRODUCTION",
+            "quote": "To carry out DR classification using the suggested quantum-based Deep CNN, which enhances the accuracy of the suggested system by utilizing an optimized multiple-qubit gate quantum neural network;"
+          }
+        ]
+      },
+      {
+        "name": "Inception-V3",
+        "details": "Used for DR classification",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "2. LITERATURE REVIEW",
+            "quote": "Mohammadian [15] applied fine-tuning on pre-trained models like Inception-V3 and Xception for DR classification"
+          }
+        ]
+      },
+      {
+        "name": "Xception",
+        "details": "Used for DR classification",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "2. LITERATURE REVIEW",
+            "quote": "Mohammadian [15] applied fine-tuning on pre-trained models like Inception-V3 and Xception for DR classification"
+          }
+        ]
+      },
+      {
+        "name": "VggNet-s",
+        "details": "Achieved the highest accuracy score among pre-trained models",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "2. LITERATURE REVIEW",
+            "quote": "Highest accuracy score was that of VggNet-s model, which reached 95.68%"
+          }
+        ]
+      },
+      {
+        "name": "Variational Quantum Classifier",
+        "details": "Used in a quantum hybrid model",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "2. LITERATURE REVIEW",
+            "quote": "Inception-V3 and Variational Quantum Classifier"
+          }
+        ]
+      },
+      {
+        "name": "Inception-Resnet-V2",
+        "details": "Pretrained model with additional custom CNN layers for detecting blindness in diabetic retinopathy.",
+        "parameters": [
+          "filters of sizes 3x3, 5x5, 7x7, and 9x9"
+        ],
+        "evidence": [
+          {
+            "section": "2. LITERATURE REVIEW",
+            "quote": "Gangwar et al. [8] used a model that used the pretrained Inception-Resnet-V2 with additional custom CNN layers to detect blindness in the Messidor-1 diabetic retinopathy dataset and APTOS 2019 blindness detection (Kaggle dataset)."
+          }
+        ]
+      },
+      {
+        "name": "Quantum Variational Circuit (QVC)",
+        "details": "Used for reducing a 512-feature vector to four features in a hybrid classical-quantum model for Alzheimer’s detection.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "2. LITERATURE REVIEW",
+            "quote": "A pre-trained ResNet 34 was used for feature extraction, and a quantum variational circuit (QVC) was used to reduce a 512-feature vector to four features."
+          }
+        ]
+      },
+      {
+        "name": "CNN Model",
+        "details": "Created for referable DR, trained on the Kaggle dataset and tested on DiaretDB1.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "2. LITERATURE REVIEW",
+            "quote": "Gondal et al. [19] created a CNN model for referable DR that was trained on the Kaggle dataset and tested on DiaretDB1."
+          }
+        ]
+      },
+      {
+        "name": "Deep Convolutional Neural Network (DCNN)",
+        "details": "Used for two stages of DR, employing a local-global network strategy for lesion highlighting and grading.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "2. LITERATURE REVIEW",
+            "quote": "Yang et al. [37] investigated the use of a Deep Convolutional Neural Network (DCNN) for two stages of DR, using a local-global network strategy for lesion highlighting and grading."
+          }
+        ]
+      },
+      {
+        "name": "Variational Quantum Classifier (VQC)",
+        "details": "developed with embedding layers U(x), variational circuit V(θ), and final measurements",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "3.1. Quantum Computing vs. Classical Computing",
+            "quote": "We presented three essential components (embedding layers U(x), variational circuit V(θ), and final measurements) on which the Variational Quantum Classifier (VQC) is developed"
+          }
+        ]
+      },
+      {
+        "name": "ResNet18",
+        "details": "Used as a pre-trained model for feature extraction in the classical model foundation and pre-processing stages.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "3.2.1. Classical Model Foundation",
+            "quote": "The classical model foundation for this approach involves the selection of a pre-trained network such as ResNet18"
+          },
+          {
+            "section": "3.3. Classical Pre-Processing",
+            "quote": "utilizing a pre-trained model like ResNet18’s architecture to preprocess these images"
+          },
+          {
+            "section": "3.6. Classical - to - Quantum Transfer Learning",
+            "quote": "As pre-trained network A we use ResNet18, a deep residual neural network introduced by Microsoft [38] which is pre-trained on the ImageNet dataset."
+          }
+        ]
+      },
+      {
+        "name": "Quantum Circuit Integration",
+        "details": "A hybrid system combining classical deep learning with quantum computing to enhance computational power and tackle complex image processing tasks.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "3.2.2. Quantum Circuit Integration",
+            "quote": "a sophisticated hybrid system is formulated. This hybrid model combines the strengths of classical deep learning with the unique capabilities of quantum computing."
+          }
+        ]
+      },
+      {
+        "name": "Transfer Learning Method",
+        "details": "General transfer learning method involving pre-training on dataset DA, removing final layers, connecting a new trainable network B, and training B with a new dataset DB.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "3.3. Classical Pre-Processing",
+            "quote": "Take a network A that has been pre-trained on a dataset D<sub>A</sub> and for a given task T<sub>A</sub>."
+          }
+        ]
+      },
+      {
+        "name": "Quantum Circuit for Classification",
+        "details": "The method involves reshaping quantum weights to fit variational layers, initializing qubits in a balanced superposition using Hadamard gates, and encoding input data through rotations around the y-axis.",
+        "parameters": [
+          "(q depth, n qubits)",
+          "RY layer(q input features)"
+        ],
+        "evidence": [
+          {
+            "section": "3.4. Quantum Circuit for Classification",
+            "quote": "The flat array of quantum weights q weights flat is reshaped to fit the structure of the variational layers, with dimensions (q depth, n qubits)."
+          },
+          {
+            "section": "3.4. Quantum Circuit for Classification",
+            "quote": "Then, it rotates each qubit around the y-axis by an angle corresponding to the input features (RY layer(q input features))."
+          }
+        ]
+      },
+      {
+        "name": "Quantum Circuit with Variational Layers",
+        "details": "The circuit uses a sequence of variational layers, each consisting of an entangling layer followed by a rotation layer.",
+        "parameters": [
+          "q depth (depth of the quantum circuit)",
+          "CNOT gates for entanglement",
+          "RY gates for rotations"
+        ],
+        "evidence": [
+          {
+            "section": "half the rotation angle. −i denotes the imaginary unit.",
+            "quote": "The circuit iteratively applies a sequence of variational layers, each consisting of an entangling layer followed by a rotation layer."
+          }
+        ]
+      },
+      {
+        "name": "Hybrid Quantum-Classical Model",
+        "details": "A Classical Network (A') extracts features from input data using a truncated pre-trained network like ResNet18, which are then fed into a Quantum Network (B) for classification.",
+        "parameters": [
+          "Gradient descent for parameter adjustment",
+          "ResNet18 for feature extraction"
+        ],
+        "evidence": [
+          {
+            "section": "3.5. Hybrid Model Structure",
+            "quote": "In dual network integration, a Classical Network (A') extracts features from input data using a truncated pre-trained network like ResNet18. These features are then fed into a Quantum Network (B) for classification using a quantum circuit."
+          }
+        ]
+      },
+      {
+        "name": "Dual Network Integration",
+        "details": "Combines a Classical Network (truncated ResNet18) for feature extraction and a Quantum Network for classification.",
+        "parameters": [
+          "gradient descent and its variants for optimizing quantum circuit parameters"
+        ],
+        "evidence": [
+          {
+            "section": "3.5.1. Dual Network Integration",
+            "quote": "the Classical Network (referred to as A’) and the Quantum Network (referred to as B)"
+          },
+          {
+            "section": "3.5.2. Training & Optimization",
+            "quote": "various techniques are employed, including gradient descent and its variants"
+          }
+        ]
+      },
+      {
+        "name": "Quantum Circuit",
+        "details": "Variational quantum circuit sandwiched between two classical layers, used for classification.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "3.6. Classical - to - Quantum Transfer Learning",
+            "quote": "Such features are classified by a 4-qubit “dressed quantum circuit” B, i.e., a variational quantum circuit sandwiched between two classical layers"
+          },
+          {
+            "section": "3.8. Algorithm Steps",
+            "quote": "Quantum Classification: In-depth classification of features by the quantum circuit."
+          },
+          {
+            "section": "3.8. Algorithm Steps",
+            "quote": "Training and Validation: Iterative optimization of the quantum circuit with a focus on reducing classification errors."
+          }
+        ]
+      },
+      {
+        "name": "Classical Network",
+        "details": "Used for detailed feature extraction from DR images.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "3.8. Algorithm Steps",
+            "quote": "Data Pre-processing: Detailed feature extraction from DR images using the classical network."
+          }
+        ]
+      },
+      {
+        "name": "Variational Quantum Circuit",
+        "details": "Used for embedding, variational, and measurement layers in the quantum part of the hybrid model.",
+        "parameters": [
+          "Hadamard Gate",
+          "S (Phase) Gate",
+          "S† (Dagger) Gate",
+          "RX Gate",
+          "RY Gate",
+          "CNOT Gate",
+          "CZ (Controlled-Z) Gate",
+          "SWAP Gate",
+          "Controlled RX, RY, RZ Gates"
+        ],
+        "evidence": [
+          {
+            "section": "4.3. Variational quantum circuit",
+            "quote": "The structure is typical of a variational quantum circuit:"
+          }
+        ]
+      },
+      {
+        "name": "Dressed Quantum Circuit",
+        "details": "A custom torch.nn.Module combining classical pre-processing, activation function, scaling, quantum circuit, and post-processing layers.",
+        "parameters": [
+          "nn.Linear",
+          "torch.tanh",
+          "np.pi/2.0 scaling",
+          "quantum net",
+          "nn.Linear"
+        ],
+        "evidence": [
+          {
+            "section": "4.4. Dressed quantum circuit",
+            "quote": "This is a concatenation of:"
+          }
+        ]
+      },
+      {
+        "name": "Hybrid Classical-Quantum Model",
+        "details": "Combines pre-trained classical networks with a trainable dressed quantum circuit.",
+        "parameters": [
+          "ResNet18",
+          "ResNet34",
+          "ResNet50",
+          "ResNet101",
+          "ResNet152",
+          "Inception V3",
+          "Transfer Learning Method"
+        ],
+        "evidence": [
+          {
+            "section": "4.5. Hybrid classical-quantum Model",
+            "quote": "We are now ready to construct our comprehensive hybrid classical-quantum network."
+          }
+        ]
+      },
+      {
+        "name": "Cross-Entropy Loss Function",
+        "details": "Used for measuring the disparity between predicted and actual class probabilities.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "4.6. Training and Results",
+            "quote": "For classification tasks, the cross-entropy loss function is conventionally employed due to its effectiveness in measuring the disparity between predicted and actual class probabilities."
+          }
+        ]
+      },
+      {
+        "name": "Adam Optimizer",
+        "details": "Chosen for its robust performance and efficient adaptation to varying learning rates.",
+        "parameters": [
+          "learning rate scheduler that decreases the learning rate by a factor of gamma every 10 epochs"
+        ],
+        "evidence": [
+          {
+            "section": "4.6. Training and Results",
+            "quote": "we initialize the Adam optimizer...Additionally, we incorporate a learning rate scheduler to dynamically adjust the learning rate throughout training."
+          }
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "claim": "Achieved high accuracy with ResNet-18",
+        "values": [
+          "97% accuracy"
+        ],
+        "evidence": [
+          {
+            "section": "Abstract",
+            "quote": "Our hybrid quantum model has shown remarkable results, achieving an accuracy of 97% for ResNet-18."
+          }
+        ]
+      },
+      {
+        "claim": "Accuracy of quantum hybrid model",
+        "values": [
+          "93%-96%"
+        ],
+        "evidence": [
+          {
+            "section": "2. LITERATURE REVIEW",
+            "quote": "Accuracy of 93%-96% on the quantum hybrid model"
+          }
+        ]
+      },
+      {
+        "claim": "Accuracy of classical model",
+        "values": [
+          "85%"
+        ],
+        "evidence": [
+          {
+            "section": "2. LITERATURE REVIEW",
+            "quote": "85% accuracy rate on the classical model"
+          }
+        ]
+      },
+      {
+        "claim": "Accuracy of fine-tuned Inception-V3 and Xception models",
+        "values": [
+          "87.12%",
+          "74.49%"
+        ],
+        "evidence": [
+          {
+            "section": "2. LITERATURE REVIEW",
+            "quote": "Fine-tuned the Inception-V3 and Xception pre-trained models to classify the DR data set into two classes. Accuracy score of 87.12% and 74.49% achieved."
+          }
+        ]
+      },
+      {
+        "claim": "Accuracy of VggNet-s model",
+        "values": [
+          "95.68%"
+        ],
+        "evidence": [
+          {
+            "section": "2. LITERATURE REVIEW",
+            "quote": "Highest accuracy score was that of VggNet-s model, which reached 95.68%"
+          }
+        ]
+      },
+      {
+        "claim": "Accuracy of deep neural network",
+        "values": [
+          "86.3%"
+        ],
+        "evidence": [
+          {
+            "section": "2. LITERATURE REVIEW",
+            "quote": "the deep neural network scored 86.3%"
+          }
+        ]
+      },
+      {
+        "claim": "Accuracy of VggNet-16 model",
+        "values": [
+          "78.3%"
+        ],
+        "evidence": [
+          {
+            "section": "2. LITERATURE REVIEW",
+            "quote": "the VggNet-16 scored 78.3% accuracy"
+          }
+        ]
+      },
+      {
+        "claim": "Performance on APTOS 2019 dataset",
+        "values": [
+          "82.18%"
+        ],
+        "evidence": [
+          {
+            "section": "2. LITERATURE REVIEW",
+            "quote": "The model performed better on APTOS 2019 dataset with accuracy of 82.18%"
+          }
+        ]
+      },
+      {
+        "claim": "Precision of hybrid classical-quantum model",
+        "values": [
+          "99.1%"
+        ],
+        "evidence": [
+          {
+            "section": "2. LITERATURE REVIEW",
+            "quote": "A hybrid classical-quantum model was proposed achieving a precision of 99.1%"
+          }
+        ]
+      },
+      {
+        "claim": "Sensitivity and specificity of CNN model",
+        "values": [
+          "93.6%",
+          "97.6%"
+        ],
+        "evidence": [
+          {
+            "section": "2. LITERATURE REVIEW",
+            "quote": "The performance of the CNN model is evaluated based on binary classification resulting in sensitivity 93.6% and specificity 97.6% on Di-aretDB1"
+          }
+        ]
+      },
+      {
+        "claim": "Overall kappa score accuracy",
+        "values": [
+          "0.74"
+        ],
+        "evidence": [
+          {
+            "section": "2. LITERATURE REVIEW",
+            "quote": "The overall kappa score accuracy is 0.74"
+          }
+        ]
+      },
+      {
+        "claim": "Achieved 93.65% specificity, 54.47% sensitivity, and 83.68% accuracy on VGG16.",
+        "values": [
+          "93.65% specificity",
+          "54.47% sensitivity",
+          "83.68% accuracy"
+        ],
+        "evidence": [
+          {
+            "section": "2. LITERATURE REVIEW",
+            "quote": "Achieved the best results on VGG16 and achieved 93.65% specificity, 54.47% sensitivity, and 83.68% accuracy."
+          }
+        ]
+      },
+      {
+        "claim": "Achieved 82.18% accuracy on the APTOS 2019 dataset.",
+        "values": [
+          "82.18% accuracy"
+        ],
+        "evidence": [
+          {
+            "section": "2. LITERATURE REVIEW",
+            "quote": "On the APTOS 2019 dataset, this model achieved an accuracy of 82.18%"
+          }
+        ]
+      },
+      {
+        "claim": "Achieved 99.1% training accuracy for Alzheimer’s detection.",
+        "values": [
+          "99.1% training accuracy"
+        ],
+        "evidence": [
+          {
+            "section": "2. LITERATURE REVIEW",
+            "quote": "The model had a training accuracy of 99.1"
+          }
+        ]
+      },
+      {
+        "claim": "Achieved accuracies of 93-96% on several quantum simulation systems.",
+        "values": [
+          "93-96% accuracy"
+        ],
+        "evidence": [
+          {
+            "section": "2. LITERATURE REVIEW",
+            "quote": "This model achieved accuracies of 93-96% when tested on several quantum simulation systems."
+          }
+        ]
+      },
+      {
+        "claim": "Achieved 93.6% sensitivity and 97.6% specificity on DiaretDB1.",
+        "values": [
+          "93.6% sensitivity",
+          "97.6% specificity"
+        ],
+        "evidence": [
+          {
+            "section": "2. LITERATURE REVIEW",
+            "quote": "yielding 93.6% sensitivity and 97.6% specificity on DiaretDB1."
+          }
+        ]
+      },
+      {
+        "claim": "Achieved 94% accuracy on the DRIVE and STARE datasets.",
+        "values": [
+          "94% accuracy"
+        ],
+        "evidence": [
+          {
+            "section": "2. LITERATURE REVIEW",
+            "quote": "[21] constructed a CNN model with dropout regularization on the Kaggle dataset and tested it on the DRIVE and STARE datasets, reaching 94% accuracy."
+          }
+        ]
+      },
+      {
+        "claim": "Achieved a kappa score accuracy of 0.74.",
+        "values": [
+          "0.74 kappa score accuracy"
+        ],
+        "evidence": [
+          {
+            "section": "2. LITERATURE REVIEW",
+            "quote": "[22] used CNN on the Kaggle dataset as well, using preprocessing techniques such as nonlocal mean denoising, and found a kappa score accuracy of 0.74."
+          }
+        ]
+      },
+      {
+        "claim": "Enhanced diagnostic capabilities for diabetic retinopathy detection",
+        "values": [],
+        "evidence": [
+          {
+            "section": "3.7. Application to DR Detection",
+            "quote": "This approach enhances diagnostic capabilities, enabling early detection and intervention for effective patient care."
+          }
+        ]
+      }
+    ],
+    "explicit_limitations": [],
+    "observed_failure_cases": [
+      {
+        "description": "Difficulty in reliably diagnosing the moderate stage of DR.",
+        "evidence": [
+          {
+            "section": "2. LITERATURE REVIEW",
+            "quote": "[36] presented a CNN architecture for distinguishing the five stages of DR, but had difficulty reliably diagnosing the moderate stage."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,98 +1,97 @@
+import re
 from pathlib import Path
 
 from fastapi import (
     APIRouter,
     UploadFile,
     File,
-    HTTPException
+    HTTPException,
 )
+from fastapi.concurrency import run_in_threadpool
 
-from backend.ingestion.service import process_pdf
+from backend.api.routes import pipeline
 
 
 router = APIRouter(
     prefix="/api",
-    tags=["Documents"]
+    tags=["Documents"],
 )
 
 
 UPLOAD_DIR = Path("data/pdfs")
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+MAX_FILE_SIZE = 50 * 1024 * 1024  # 50 MB
 
-UPLOAD_DIR.mkdir(
-    parents=True,
-    exist_ok=True
-)
+
+def _sanitize_filename(filename: str) -> str:
+    """Sanitize filename to prevent directory traversal and invalid characters."""
+    base = Path(filename).name
+    clean = re.sub(r"[^\w.-]", "_", base)
+    if not clean.lower().endswith(".pdf"):
+        clean += ".pdf"
+    return clean
 
 
 @router.post("/upload")
 async def upload_pdf(
-    file: UploadFile = File(...)
+    file: UploadFile = File(...),
 ):
-
     if not file.filename:
         raise HTTPException(
             status_code=400,
-            detail="No filename provided."
+            detail="No filename provided.",
         )
 
-    if not file.filename.lower().endswith(".pdf"):
+    clean_filename = _sanitize_filename(file.filename)
+    if not clean_filename.lower().endswith(".pdf"):
         raise HTTPException(
             status_code=400,
-            detail="Only PDF files are supported."
+            detail="Only PDF files are supported.",
         )
 
-    file_path = (
-        UPLOAD_DIR /
-        file.filename
-    )
+    file_path = UPLOAD_DIR / clean_filename
 
     try:
-
         contents = await file.read()
+        if len(contents) > MAX_FILE_SIZE:
+            raise HTTPException(
+                status_code=413,
+                detail=f"File exceeds maximum allowed size of {MAX_FILE_SIZE // (1024*1024)}MB.",
+            )
 
-        with open(
-            file_path,
-            "wb"
-        ) as buffer:
+        if not contents.startswith(b"%PDF-"):
+            raise HTTPException(
+                status_code=400,
+                detail="File is not a valid PDF document (missing PDF magic header).",
+            )
 
+        with open(file_path, "wb") as buffer:
             buffer.write(contents)
-
+    except HTTPException:
+        raise
     except Exception as e:
-
         raise HTTPException(
             status_code=500,
-            detail=f"Failed to save PDF: {str(e)}"
+            detail=f"Failed to save PDF: {str(e)}",
         )
-
-    # -------------------------------
-    # MinerU processing
-    # -------------------------------
 
     try:
+        # Run indexing in threadpool; pipeline.index_document internally handles MinerU parsing and vector indexing once
+        index_result = await run_in_threadpool(pipeline.index_document, str(file_path))
+        doc = index_result.get("document", {})
 
-        result = process_pdf(
-            str(file_path)
-        )
-
+        return {
+            "status": "success",
+            "filename": clean_filename,
+            "message": "PDF parsed and indexed successfully.",
+            "parser": "MinerU",
+            "output_directory": doc.get("mineru_output"),
+            "document_id": doc.get("document_id"),
+            "indexed_chunks": index_result.get("indexed_chunks"),
+            "embeddings_file": index_result.get("embeddings_file"),
+        }
     except Exception as e:
-
         raise HTTPException(
             status_code=500,
-            detail=f"MinerU processing failed: {str(e)}"
+            detail=f"PDF processing pipeline failed: {str(e)}",
         )
-
-    return {
-        "status": "success",
-        "filename": file.filename,
-        "message": "PDF parsed successfully.",
-        "parser": "MinerU",
-        "output_directory": result[
-            "output_directory"
-        ],
-        "markdown_file": result[
-            "markdown_file"
-        ],
-        "json_files": result[
-            "json_files"
-        ]
-    }

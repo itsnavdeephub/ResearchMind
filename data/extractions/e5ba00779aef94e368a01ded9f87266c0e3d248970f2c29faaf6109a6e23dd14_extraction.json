@@ -1,0 +1,327 @@
+{
+  "document_id": "e5ba00779aef94e368a01ded9f87266c0e3d248970f2c29faaf6109a6e23dd14",
+  "title": "AS-FedBridge: Pseudo-Spike Bridge Distillation for Heterogeneous ANN-SNN Federated Learning",
+  "source_file": "data/processed/e5ba00779aef94e368a01ded9f87266c0e3d248970f2c29faaf6109a6e23dd14.json",
+  "extraction_model": "qwen-research",
+  "source_sections": 19,
+  "segments_processed": 12,
+  "extraction": {
+    "datasets": [
+      {
+        "name": "Four unnamed datasets",
+        "size": null,
+        "sources": [],
+        "subjects_or_variables": [],
+        "split_or_usage": null,
+        "details": "Used to demonstrate the performance of AS-FedBridge across different conditions.",
+        "evidence": [
+          {
+            "section": "Abstract",
+            "quote": "Across four datasets, AS-FedBridge consistently demonstrates advanced accuracy"
+          }
+        ]
+      },
+      {
+        "name": "CIFAR-10",
+        "size": null,
+        "sources": [],
+        "subjects_or_variables": [
+          "non-IID subsets"
+        ],
+        "split_or_usage": null,
+        "details": "Used for empirical validation of representational mismatch in mixed ANN-SNN federations.",
+        "evidence": [
+          {
+            "section": "Introduction",
+            "quote": "Our analysis reveals a lack of topological similarity via Centered Kernel Alignment (CKA) (Kornblith et al. 2019), a massive distribution distance via Maximum Mean Discrepancy (MMD), and optimization conflicts evidenced by degraded Gradient Cosine Similarity."
+          }
+        ]
+      },
+      {
+        "name": "CIFAR-100",
+        "size": null,
+        "sources": [],
+        "subjects_or_variables": [
+          "non-IID subsets"
+        ],
+        "split_or_usage": null,
+        "details": "Used for empirical validation of representational mismatch in mixed ANN-SNN federations.",
+        "evidence": [
+          {
+            "section": "Introduction",
+            "quote": "Our analysis reveals a lack of topological similarity via Centered Kernel Alignment (CKA) (Kornblith et al. 2019), a massive distribution distance via Maximum Mean Discrepancy (MMD), and optimization conflicts evidenced by degraded Gradient Cosine Similarity."
+          }
+        ]
+      },
+      {
+        "name": "Tiny-ImageNet",
+        "size": null,
+        "sources": [],
+        "subjects_or_variables": [],
+        "split_or_usage": "ten clients follow a Dirichlet partition with α = 0.1, and each client retains a private local test split",
+        "details": null,
+        "evidence": [
+          {
+            "section": "Experimental Setup",
+            "quote": "We conduct extensive evaluations across three static vision benchmarks (CIFAR-10, CIFAR-100, Tiny-ImageNet) and one neuromorphic dataset (CIFAR10-DVS)"
+          }
+        ]
+      },
+      {
+        "name": "CIFAR10-DVS",
+        "size": null,
+        "sources": [],
+        "subjects_or_variables": [],
+        "split_or_usage": "ten clients follow a Dirichlet partition with α = 0.1, and each client retains a private local test split",
+        "details": null,
+        "evidence": [
+          {
+            "section": "Experimental Setup",
+            "quote": "We conduct extensive evaluations across three static vision benchmarks (CIFAR-10, CIFAR-100, Tiny-ImageNet) and one neuromorphic dataset (CIFAR10-DVS)"
+          }
+        ]
+      }
+    ],
+    "methods": [
+      {
+        "name": "AS-FedBridge",
+        "details": "A federated learning framework tailored for mixed ANN-SNN clients featuring a lightweight Bridge equipped with a Pseudo-Spike Interface.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "Abstract",
+            "quote": "we propose AS-FedBridge, a novel federated learning framework tailored for mixed ANN-SNN clients."
+          }
+        ]
+      },
+      {
+        "name": "Bidirectional Bridge Distillation",
+        "details": "Combines the broadcast Bridge body with the private head of each client. Involves extraction and injection processes for both ANN and SNN clients.",
+        "parameters": [
+          "distillation temperature τ",
+          "Temporal Efficient Training (TET)",
+          "Noise-smoothed Logits Distillation (NLD)"
+        ],
+        "evidence": [
+          {
+            "section": "Bidirectional Bridge Distillation",
+            "quote": "At round r, each client combines the broadcast Bridge body ω<sup>r</sup> with its private head ψ<sub>i</sub>"
+          },
+          {
+            "section": "Bidirectional Bridge Distillation",
+            "quote": "Given the time-step logits {Zt}T i t=1, let Z¯i = T−1 PT t=1 Zi t and perturb only their temporal average"
+          }
+        ]
+      },
+      {
+        "name": "Centered Kernel Alignment (CKA)",
+        "details": "Used to correlate representation similarity with model accuracy.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "Mechanism Analysis",
+            "quote": "We utilize Centered Kernel Alignment (CKA)"
+          }
+        ]
+      },
+      {
+        "name": "Gradient Cosine Similarity",
+        "details": "Evaluates gradient consistency to link optimization consistency with final model performance.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "Mechanism Analysis",
+            "quote": "Figure 5 evaluates gradient cosine similarity"
+          }
+        ]
+      },
+      {
+        "name": "FedAvg",
+        "details": "Baseline federated averaging method used for comparison.",
+        "parameters": [],
+        "evidence": [
+          {
+            "section": "Necessity of Mixed ANN-SNN Collaboration",
+            "quote": "Binary-ANN FedAvg 41.25 3.85† 0"
+          }
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "claim": "Positive correlation between ANN-SNN alignment and collaborative FL performance",
+        "values": [],
+        "evidence": [
+          {
+            "section": "Abstract",
+            "quote": "Our empirical analysis demonstrates a positive correlation between the degree of ANN-SNN alignment and the collaborative FL performance."
+          }
+        ]
+      },
+      {
+        "claim": "Advanced accuracy across four datasets",
+        "values": [],
+        "evidence": [
+          {
+            "section": "Abstract",
+            "quote": "Across four datasets, AS-FedBridge consistently demonstrates advanced accuracy"
+          }
+        ]
+      },
+      {
+        "claim": "Mitigation of extreme scale, architecture, and client heterogeneity challenges",
+        "values": [],
+        "evidence": [
+          {
+            "section": "Abstract",
+            "quote": "mitigating extreme scale, architecture, and client heterogeneity challenge."
+          }
+        ]
+      },
+      {
+        "claim": "Highly controllable trade-off between model performance and resource efficiency",
+        "values": [],
+        "evidence": [
+          {
+            "section": "Abstract",
+            "quote": "our framework enables a highly controllable trade-off between model performance and resource efficiency."
+          }
+        ]
+      },
+      {
+        "claim": "Naive FL triggers poor transfer in mixed federations",
+        "values": [],
+        "evidence": [
+          {
+            "section": "Introduction",
+            "quote": "Consequently, naive FL triggers poor transfer, decimating the performance of mixed federations (Figure 1a)."
+          }
+        ]
+      },
+      {
+        "claim": "AS-FedBridge mitigates representation misalignment between ANN and SNN, resolving optimization conflicts and achieving superior accuracy against advanced baselines.",
+        "values": [],
+        "evidence": [
+          {
+            "section": "Introduction",
+            "quote": "Experiments demonstrate that AS-FedBridge mitigates representation misalignment between ANN and SNN, resolving optimization conflicts and achieving superior accuracy against advanced baselines."
+          }
+        ]
+      },
+      {
+        "claim": "AS-FedBridge provides a unified feature-compatible space preventing gradient conflicts.",
+        "values": [],
+        "evidence": [
+          {
+            "section": "Mechanism Analysis",
+            "quote": "By providing a unified feature compatible space, our framework prevents continuous ANNs and sparse SNNs updates from inducing gradient conflicts"
+          }
+        ]
+      },
+      {
+        "claim": "AS-FedBridge captures layer-dependent temporal firing features effectively.",
+        "values": [],
+        "evidence": [
+          {
+            "section": "Mechanism Analysis",
+            "quote": "This structural variation demonstrates that the Bridge successfully captures layerdependent temporal firing features"
+          }
+        ]
+      },
+      {
+        "claim": "AS-FedBridge outperforms all baselines in mixed ANN-SNN federated learning.",
+        "values": [
+          "91.12%",
+          "71.64%",
+          "56.12%",
+          "82.06%"
+        ],
+        "evidence": [
+          {
+            "section": "Main Results with Mixed ANN and SNN",
+            "quote": "AS-FedBridge comprehensively outperforms all baselines with peak average accuracies of 91.12%, 71.64%, 56.12%, and 82.06% across the four datasets."
+          }
+        ]
+      },
+      {
+        "claim": "AS-FedBridge maintains high accuracy across different numbers of SNN clients.",
+        "values": [
+          "near 70% accuracy"
+        ],
+        "evidence": [
+          {
+            "section": "Main Results with Mixed ANN and SNN",
+            "quote": "AS-FedBridge maintains a highly stable trajectory near 70% accuracy across all group ratios."
+          }
+        ]
+      },
+      {
+        "claim": "AS-FedBridge provides a flexible performance-efficiency tradeoff.",
+        "values": [
+          "71.64% accuracy at T = 4"
+        ],
+        "evidence": [
+          {
+            "section": "Necessity of Mixed ANN-SNN Collaboration",
+            "quote": "modulating T enables accuracy enhancements without expanding the parameter footprint"
+          }
+        ]
+      },
+      {
+        "claim": "AS-FedBridge achieves state-of-the-art accuracy and exceptional computational efficiency under severe heterogeneity.",
+        "values": [],
+        "evidence": [
+          {
+            "section": "Conclusion",
+            "quote": "Extensive experiments demonstrate that our framework achieves state-of-the-art accuracy and exceptional computational efficiency under severe heterogeneity."
+          }
+        ]
+      },
+      {
+        "claim": "Removing the personalized Bridge head causes a 3.49 drop in accuracy.",
+        "values": [
+          "3.49 drop"
+        ],
+        "evidence": [
+          {
+            "section": "Ablation Study",
+            "quote": "Removing the personalized Bridge head causes a 3.49 drop, highlighting its function in mitigating representational personalized divergence."
+          }
+        ]
+      },
+      {
+        "claim": "Excluding the Pseudo-spike Interface decreases accuracy by 1.81.",
+        "values": [
+          "1.81 decrease"
+        ],
+        "evidence": [
+          {
+            "section": "Ablation Study",
+            "quote": "Finally, excluding the Pseudo-spike Interface decreases accuracy by 1.81, confirming the efficiency of the firing-rate alignment mechanisms previously captured in Figure 6."
+          }
+        ]
+      }
+    ],
+    "explicit_limitations": [],
+    "observed_failure_cases": [
+      {
+        "description": "Directly aligning ANN and SNN signals induces severe representational mismatch and optimization conflicts",
+        "evidence": [
+          {
+            "section": "Introduction",
+            "quote": "Directly aligning these divergent signals induces severe representational mismatch and optimization conflicts."
+          }
+        ]
+      },
+      {
+        "description": "Parameter aggregations like FedAvg suffer collapse due to architectural misalignment.",
+        "evidence": [
+          {
+            "section": "Main Results with Mixed ANN and SNN",
+            "quote": "parameter aggregations like FedAvg suffer collapse directly caused by architectural misalignment."
+          }
+        ]
+      }
+    ]
+  }
+}
